@@ -1,4 +1,0 @@
-# TU 0.3.2 — targeted ABSA and reviewed report families
-
-Run from engine: `PYTHONPATH=src python examples/build_tu_stage2.py` then `PYTHONPATH=src python examples/build_tu_stage3.py`; `PYTHONPATH=src pytest -q`.
-Requires private case files already present in config plus config/local/aspect_stage3.tsv and event_reviews.json. Never commit these inputs or outputs. The 42 candidate pairs were reviewed in dialogue; registry schema and original spans are validated retrospectively, not a recorded API invocation. Eight report/article families are supported by complete pairwise agreement; this does not verify the reported claims or identify unique incidents. Raw Buzz is preserved. ABSA is selective (164 observations, 128 posts), no exhaustive review or precision claim. Stage1 sentiment remains unchanged. Unclear triage remains pending semantic review. No new frontend or remote push in this checkpoint.

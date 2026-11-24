@@ -5,6 +5,10 @@ from typing import Protocol, Iterable
 import hashlib, json, re
 import pandas as pd
 
+def post_text(headline, content):
+    return headline if headline == content else headline + '\n' + content
+
+
 @dataclass(frozen=True)
 class Post:
     id: int
@@ -33,7 +37,7 @@ class Post:
         return self.original_sentiment if self.revised_sentiment is None else self.revised_sentiment
     @property
     def text(self):
-        return self.headline if self.headline == self.content else self.headline+'\n'+self.content
+        return post_text(self.headline, self.content)
     @property
     def fingerprint(self):
         return hashlib.sha256((self.headline+'\0'+self.content).encode()).hexdigest()

@@ -4,7 +4,7 @@ import json
 
 def attach_review_hints(root, data, client):
     # Candidate scores are advisory metadata, outside the historical analytics snapshot.
-    candidates=json.loads((root/'outputs_review_model/predictions.json').read_text(encoding='utf8'))
+    candidates=json.loads((root/'case/review_model/predictions.json').read_text(encoding='utf8'))
     by_id={int(p['id']):p for p in client['posts']}
     if len(candidates)!=len(by_id) or {r['post_id'] for r in candidates}!=set(by_id) or any(r['fingerprint']!=by_id[r['post_id']]['fingerprint'] for r in candidates):
         raise ValueError('Review model predictions do not match the source snapshot')

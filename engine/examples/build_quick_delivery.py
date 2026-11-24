@@ -7,9 +7,9 @@ from consumer_intelligence.exchange import analyze_request
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'examples/web'
 
 def render_quick(data):
-    css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in json.loads((WEB/'tokens.json').read_text(encoding='utf8')).items())+'}'+(WEB/'theme.css').read_text(encoding='utf8')+(WEB/'stage10.css').read_text(encoding='utf8')
+    css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in json.loads((WEB/'tokens.json').read_text(encoding='utf8')).items())+'}'+(WEB/'theme.css').read_text(encoding='utf8')+(WEB/'classic.css').read_text(encoding='utf8')
     payload=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    return ((WEB/'stage10.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'stage10.js').read_text(encoding='utf8')).replace('__DATA__',payload)
+    return ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8')).replace('__DATA__',payload)
         .replace('CONSUMER INTELLIGENCE / 2024.09.22–24','CONSUMER INTELLIGENCE / QUICK DELIVERY')
         .replace('iPhone 16 · TU Intelligence Dashboard','Quick Delivery · 原始情感分析')
         .replace('原始情感与复验情感可切换 · 问题证据为定向分析','仅使用源文件 sentiment_c · 未运行模型或问题编码')
@@ -57,7 +57,7 @@ def build_deck(data,target,post_ids=None):
     target=Path(target);target.parent.mkdir(parents=True,exist_ok=True);p.save(target)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('--sheet',default='0');p.add_argument('--mapping',type=Path);p.add_argument('--out',type=Path,default=ROOT/'outputs_tu13/Quick_Delivery.html');p.add_argument('--deck',type=Path);p.add_argument('--request',type=Path);p.add_argument('--response',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('--sheet',default='0');p.add_argument('--mapping',type=Path);p.add_argument('--out',type=Path,default=ROOT.parent/'delivery/Quick_Delivery.html');p.add_argument('--deck',type=Path);p.add_argument('--request',type=Path);p.add_argument('--response',type=Path);a=p.parse_args()
     d=raw_snapshot(a.source,sheet=int(a.sheet) if a.sheet.isdigit() else a.sheet,mapping=json.loads(a.mapping.read_text(encoding='utf8')) if a.mapping else None)
     if a.request:
         if not a.response:p.error('--response required with --request')

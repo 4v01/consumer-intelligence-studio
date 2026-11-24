@@ -4,7 +4,7 @@ from consumer_intelligence.workbench import load,validate_decisions
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture(scope='module')
 def bundle():
-    if not (ROOT/'outputs_tu5/dual_channel_queue.json').exists():pytest.skip('Private fixture absent')
+    if not (ROOT/'case/review/dual_channel_queue.json').exists():pytest.skip('Private fixture absent')
     return load(ROOT)
 def test_workbench_snapshot(bundle):
     data,_=bundle
@@ -33,11 +33,10 @@ def test_external_skill_survives_merge_and_load(tmp_path, bundle):
     data, specs = bundle
     root = tmp_path/'engine'
     root.mkdir()
-    for name in ('config','outputs_tu','outputs_tu3','outputs_tu6'):
+    for name in ('config','case/source','case/labels','case/coding','case/repeats'):
         shutil.copytree(ROOT/name,root/name)
-    shutil.copy2(ROOT.parent/'AC Quiz(1).xlsx',tmp_path)
-    out = root/'outputs_tu5'
-    shutil.copytree(ROOT/'outputs_tu5', out)
+    out = root/'case/review'
+    shutil.copytree(ROOT/'case/review', out)
     row = next(r for r in data['queue'] if r['task_id'].startswith('sentiment:') and r['skill'] is None)
     task = row['task']
     result = dict(post_id=task['post_id'], fingerprint=task['fingerprint'], label='Neutral',

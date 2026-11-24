@@ -77,7 +77,9 @@ function validateExchange(r){
          (association===null?profile.corrected_cramers_v!==null:!near(profile.corrected_cramers_v,association)))
         throw Error('渠道分析口径不一致');
       const channels=new Map(profile.channels.map(x=>[x.platform,x]));
-      for(const [name,row] of rows){const x=channels.get(name);if(!x||x.buzz!==row.buzz||x.negative!==row.negative||!near(x.negative_rate,row.negative/row.buzz))throw Error('平台计数不一致')}
+      for(const [name,row] of rows){const x=channels.get(name);if(!x||x.buzz!==row.buzz||x.negative!==row.negative||!near(x.negative_rate,row.negative/row.buzz))throw Error('平台计数不一致');
+        if(x.wilson_95!==undefined && (!Array.isArray(x.wilson_95) || x.wilson_95.length!==2 ||
+          !row.interval.every((v,i)=>near(x.wilson_95[i],v)))) throw Error('渠道区间不一致');}
     }
     const member=issueTopics;
     const values=(p,k)=>k==='topic'?[...(member.get(+p.id)||new Set(['未编码']))]:[k==='sentiment'?sentimentOf(p,r.filters.sentiment_basis||'revised_sentiment'):k==='sentiment_c'?String(p.sentiment_c):p[k]];
@@ -247,6 +249,13 @@ function channelComparison(posts,basis=state.sentiment_basis) {
   const r=channels.size-1,c=labels.size-1;
   const denominator=n>1?Math.min(r-r*r/(n-1),c-c*c/(n-1)):0;
   const association=denominator>0?Math.sqrt(Math.max(0,chi2/n-r*c/(n-1))/denominator):null;
+  for (const row of channels.values()) {
+    const n = row.buzz, rate = row.negative / n, z = 1.959963984540054;
+    const denominator = 1 + z*z/n, center = rate + z*z/(2*n);
+    const radius = z * Math.sqrt(rate*(1-rate)/n + z*z/(4*n*n));
+    row.interval = [row.negative === 0 ? 0 : (center-radius)/denominator,
+                    row.negative === n ? 1 : (center+radius)/denominator];
+  }
   const rows=[...channels].sort(([a,x],[b,y])=>y.buzz-x.buzz||(a<b?-1:a>b?1:0));
   return {association,rows};
 }
@@ -256,10 +265,10 @@ function renderChannelComparison(posts) {
   return `<section class="panel span-12"><div class="search-header"><div><h3>各平台的负面占比</h3>
     <div class="subtle">${esc(basisName())} · 分母为当前范围内该平台的帖子数</div></div>
     <button id="exportChannels">导出渠道表</button></div>
-    ${table(['平台','帖子数','负面帖','平台内负面占比'],rows.map(([name,r])=>[
-      `<button class="chart-btn" data-platform="${esc(name)}">${esc(name)}</button>`,r.buzz,r.negative,pct(r.negative,r.buzz)]))}
+    ${table(['平台','帖子数','负面帖','平台内负面占比','95% Wilson 区间'],rows.map(([name,r])=>[
+      `<button class="chart-btn" data-platform="${esc(name)}">${esc(name)}</button>`,r.buzz,r.negative,pct(r.negative,r.buzz),r.interval.map(v=>(100*v).toFixed(1)+'%').join(' – ')]))}
     <p class="subtle">平台与全部情感类别的关联强度（偏差校正 Cramér’s V）${association===null?'无法估计，当前平台、类别或样本数不足。':
-      association.toFixed(3)+'。取值 0–1，越大表示平台间的情感构成差异越大。'} 此处按帖子计数。</p></section>`;
+      association.toFixed(3)+'。取值 0–1，越大表示平台间的情感构成差异越大。'} 区间按独立帖子计算。转发和定向采集会影响代表性。</p></section>`;
 }
 
 let explorerView="pivot";
@@ -323,8 +332,8 @@ function bindAll(posts, issues, aspects){
   if($('exportPosts')) $('exportPosts').onclick=()=>csv('filtered_posts.csv',[['id','date','platform','sentiment_c','revised_sentiment','active_sentiment','sentiment_basis','historical_tu','sentiment_source','headline','content','url'],...posts.map(p=>[p.id,p.date,p.platform,p.sentiment_c,D.raw_only?'':Number(p.revised_sentiment),Number(sentimentOf(p)),state.sentiment_basis||'revised_sentiment',D.raw_only?'':Number(p.historical_sentiment??p.revised_sentiment),p.sentiment_source,p.headline,p.content,p.url])]);
   if($('exportPostsSide')) $('exportPostsSide').onclick=()=>csv('filtered_posts.csv',[['id','date','platform','sentiment_c','revised_sentiment','active_sentiment','sentiment_basis','historical_tu','sentiment_source','headline','content','url'],...posts.map(p=>[p.id,p.date,p.platform,p.sentiment_c,D.raw_only?'':Number(p.revised_sentiment),Number(sentimentOf(p)),state.sentiment_basis||'revised_sentiment',D.raw_only?'':Number(p.historical_sentiment??p.revised_sentiment),p.sentiment_source,p.headline,p.content,p.url])]);
   if($('exportChannels')) $('exportChannels').onclick=()=>csv('channel_sentiment.csv',[
-    ['platform','buzz','negative','negative_rate','sentiment_basis','applied_reviews'],
-    ...channelComparison(posts).rows.map(([name,r])=>[name,r.buzz,r.negative,r.negative/r.buzz,state.sentiment_basis||'revised_sentiment',reviewDesk.applied.length])]);
+    ['platform','buzz','negative','negative_rate','sentiment_basis','applied_reviews','wilson_low','wilson_high'],
+    ...channelComparison(posts).rows.map(([name,r])=>[name,r.buzz,r.negative,r.negative/r.buzz,state.sentiment_basis||'revised_sentiment',reviewDesk.applied.length,...r.interval])]);
   if($('exportPivot')) $('exportPivot').onclick=()=>csv('pivot.csv',window.currentPivot||[['无数据']]);
   document.querySelectorAll('[data-export-current]').forEach(b=>b.onclick=()=>csv('issue_scope.csv',[['post_id','topic','subtopics','has_span','evidence'],...issues.map(i=>[i.post_id,i.topic,(i.subtopics||[]).join(' / '),i.has_span,i.observations?.filter(o=>o.span).map(o=>o.span).join('；')||''])]));
   if($('exportRequest')) $('exportRequest').onclick=()=>{lastRequest=requestObj(); response=null; downloadJson('analysis_request.json', lastRequest); notice='请求已导出，等待 Python 响应。'; render()};
@@ -332,7 +341,7 @@ function bindAll(posts, issues, aspects){
   if($('exportSnapshot')) $('exportSnapshot').onclick=()=>downloadJson('dashboard_snapshot.json', {...D,posts:reviewDesk.historical,...(reviewDesk.applied.length?{reviews:reviewDesk.applied}:{})});
   if($('exportIssues')) $('exportIssues').onclick=()=>csv('filtered_issues.csv',[['post_id','topic','subtopics','has_span','evidence'],...issues.map(i=>[i.post_id,i.topic,(i.subtopics||[]).join(' / '),i.has_span,i.observations?.filter(o=>o.span).map(o=>o.span).join('；')||''])]);
   if($('exportAspects')) $('exportAspects').onclick=()=>csv('filtered_aspects.csv',[['post_id','aspect','subaspect','polarity','evidence_type','span'],...aspects.map(a=>[a.post_id,a.aspect,a.subaspect,a.polarity,a.evidence_type,a.span])]);
-  if($('copyCommand')) $('copyCommand').onclick=async()=>{try{await navigator.clipboard.writeText(D.raw_only?'python examples/build_quick_delivery.py "'+(D.source_file||'input.xlsx')+'" --request analysis_request.json --response analysis_response.json':'python examples/build_tu_stage10.py --request analysis_request.json --response analysis_response.json'); notice='命令已复制';}catch{notice='浏览器限制剪贴板，请手动复制命令';} render()};
+  if($('copyCommand')) $('copyCommand').onclick=async()=>{try{await navigator.clipboard.writeText(D.raw_only?'python examples/build_quick_delivery.py "'+(D.source_file||'input.xlsx')+'" --request analysis_request.json --response analysis_response.json':'python examples/build_classic.py --request analysis_request.json --response analysis_response.json'); notice='命令已复制';}catch{notice='浏览器限制剪贴板，请手动复制命令';} render()};
   if($('runPython')) $('runPython').onclick=async()=>{
     if(!['127.0.0.1','localhost'].includes(location.hostname)||location.protocol!=='http:'){notice=D.raw_only?'当前为离线文件；启动 serve_release.py --source 原始文件 或使用 JSON 往返。':'当前为离线文件，请启动 python examples/serve_release.py 后从本地地址打开。'; render(); return}
     lastRequest=requestObj(); response=null; notice='正在调用本地 Python…'; render();

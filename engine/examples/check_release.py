@@ -9,7 +9,7 @@ from pptx import Presentation
 from consumer_intelligence.workbench import load
 from consumer_intelligence.exchange import client_snapshot,analyze_request
 from serve_release import make_handler
-ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'outputs_tu13'; HTML=(OUT/'TU_Dashboard.html').read_text(); snap=client_snapshot(load(ROOT)[0]); master=(OUT/'TU_Deck.pptx').read_bytes();
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'build/compat'; HTML=(OUT/'TU_Dashboard.html').read_text(); snap=client_snapshot(load(ROOT)[0]); master=(ROOT/'case/report/TU_Deck.pptx').read_bytes();
 results=[]
 def check(name,condition=True):
     assert condition,name; results.append(name); print('PASS',name,flush=True)
@@ -52,5 +52,5 @@ with tempfile.TemporaryDirectory() as temp:
         dl.value.save_as(OUT/'Empty_Copy_QA.pptx');t=texts(OUT/'Empty_Copy_QA.pptx');check('empty export zero counts and undefined rate',t[8]=='0' and t[12]=='—' and t[16]=='0');page.click('#cclose');page.click('#resetFilter');page.click('#openComposer');page.click('#fullCopy');page.locator('[data-chart="absa"]').drag_to(page.locator('[data-slot="daily"]'));check('drag updates selected slot',page.locator('[data-slot="daily"] .replacement').count()==1);page.click('#undo');check('undo restores original slot',page.locator('[data-slot="daily"] .replacement').count()==0);page.click('#export')
         with page.expect_download() as dl:page.click('#generate')
         dl.value.save_as(OUT/'Full_Copy.pptx');t=texts(OUT/'Full_Copy.pptx');check('full export original metrics',t[8]=='1000' and t[12]=='13.2%');page.click('#cclose');page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(200);page.screenshot(path=str(OUT/'Mobile_QA.png'));check('mobile no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth+2'));check('zero browser JS errors',not errors);browser.close()
-check('read-only master unchanged',(OUT/'TU_Deck.pptx').read_bytes()==master)
+check('read-only master unchanged',(ROOT/'case/report/TU_Deck.pptx').read_bytes()==master)
 print(f'{len(results)} release checks passed',flush=True)

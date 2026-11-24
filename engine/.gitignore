@@ -30,3 +30,5 @@ local_validated*.jsonl
 *.db
 *.model
 *.model.*
+
+/build/

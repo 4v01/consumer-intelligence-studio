@@ -2,7 +2,7 @@
 
 ## 第一次打开，先复现一个数字
 
-1. 解压整个 ZIP。在 `engine/outputs_tu13/` 中双击 **TU_Dashboard_Studio.html**。
+1. 解压整个 ZIP。在 `delivery/` 中双击 **TU_Dashboard_Studio.html**。
 2. 在「声量总览」确认范围为 **1,000 帖**。默认 TU 复验的负面占比应为 **13.2%**。点击情感图例中的「负面」，当前范围变为 **132 帖**。
 3. 点击「清除全部」，切到「TI 原始」，再点负面。此时应为 **540 帖**。两次统计针对同一批原帖，差异来自标签口径。
 4. 清除筛选并切回 TU。点击 09.23 的日期柱，可看到 **493 帖**。点击问题主题可继续看子问题、证据和原帖。顶部的范围标签支持单独清除条件。
@@ -44,7 +44,7 @@ python -X utf8 examples/serve_release.py --port 8765
 假设新文件位于项目根目录并命名为 `new_data.xlsx`，可运行以下单行命令。输出放在独立目录中，方便与案例区分。
 
 ```bash
-python -X utf8 examples/build_quick_delivery.py "../new_data.xlsx" --sheet 0 --mapping config/my_mapping.json --out outputs_new/Quick_Delivery.html --deck outputs_new/Quick_Delivery.pptx
+python -X utf8 examples/build_quick_delivery.py "../new_data.xlsx" --sheet 0 --mapping config/my_mapping.json --out build/new/Quick_Delivery.html --deck build/new/Quick_Delivery.pptx
 ```
 
 打开生成的 HTML，先核对帖子数、日期、平台和值域，再使用 PPTX。这个入口直接统计原始 TI。完整案例的历史 TU、原帖指纹、训练划分与问题标签绑定当前案例；换产品时，先建立对应的 TU 标注和独立评估集。保留原始案例可作为回归基准。
@@ -65,7 +65,7 @@ python -X utf8 examples/build_quick_delivery.py "../new_data.xlsx" --sheet 0 --m
 **练习**：打开 `studio.css`，找到 `.header-meta #openComposer`，调整报告按钮的背景色并保存。执行以下命令，输出一份预览 HTML。
 
 ```bash
-python -X utf8 examples/build_studio.py --out outputs_preview/My_Studio.html
+python -X utf8 examples/build_studio.py --out build/preview/My_Studio.html
 ```
 
 打开预览并检查桌面和手机宽度。确认后，重建默认文件并验收；再次启动本地服务时看到的就是这份默认文件。
@@ -79,7 +79,7 @@ python -X utf8 examples/check_studio.py
 
 ## 自主升级二：新增 Skill 结果或比较模型
 
-**追加 Skill 判断**。使用与当前案例盲任务相匹配的返回文件，保留任务、prompt 哈希、模型来源与原文证据。在开发副本中执行下列命令，再查看 `outputs_tu5/skill_import_errors.json`。有错误时先定位对应任务。经验证的结果会在重建后的复核队列中显示。
+**追加 Skill 判断**。使用与当前案例盲任务相匹配的返回文件，保留任务、prompt 哈希、模型来源与原文证据。在开发副本中执行下列命令，再查看 `case/review/skill_import_errors.json`。有错误时先定位对应任务。经验证的结果会在重建后的复核队列中显示。
 
 ```bash
 python -X utf8 examples/dual_channel_tasks.py --results results.jsonl
@@ -90,20 +90,29 @@ python -X utf8 examples/build_studio.py
 
 ```bash
 python -m pip install -e ".[local]"
-python -X utf8 examples/tune_review_sentiment.py --out outputs_model_trial
+python -X utf8 examples/tune_review_sentiment.py --out build/model_trial
 ```
 
-将试验的 `evaluation.json` 与 `outputs_review_model/evaluation.json` 并排比较，先看五类 Macro-F1、负面和混合召回及各类样本数，再看准确率和 Skill 试点一致性。历史留出记录已被复用，决定推广前另用按日期或产品隔离的人工标注数据验证。当前版本的主候选仍为原模型。
+将试验的 `evaluation.json` 与 `case/review_model/evaluation.json` 并排比较，先看五类 Macro-F1、负面和混合召回及各类样本数，再看准确率和 Skill 试点一致性。历史留出记录已被复用，决定推广前另用按日期或产品隔离的人工标注数据验证。当前版本的主候选仍为原模型。
 
-若要让试验作为**调优候选**出现在 Studio，先备份 `outputs_review_model/`，再在开发副本中用试验的 `predictions.json`、`evaluation.json` 成对替换，并重建 Studio。构建器校验每帖 ID 与正文指纹。模型候选的变更与分析师批准的人工标签分别记录。[模型评估协议](engine/TRAINING.md)
+若要让试验作为**调优候选**出现在 Studio，先备份 `case/review_model/`，再在开发副本中用试验的 `predictions.json`、`evaluation.json` 成对替换，并重建 Studio。构建器校验每帖 ID 与正文指纹。模型候选的变更与分析师批准的人工标签分别记录。[模型评估协议](docs/TRAINING.md)
+
+## 对新数据做聚类和主题探索
+
+在 engine 目录执行以下命令。列映射沿用上文的 JSON。结果写入 build，案例快照可继续用于核对。
+
+```bash
+python -m consumer_intelligence.cli "../new_data.xlsx" --mapping config/my_mapping.json --out build/explore --segments --topics 6 --cluster
+```
+
+从 `summary.json` 核对总帖数，在 `analysis.json` 看 NMF 主题关键词和近重复组，再打开 `segments.json`。其中 scores 给出每个候选簇数的轮廓系数，posts 按源行 ID 列出簇号。挑选同簇的多条原帖阅读后，再给簇命名。文本不足时 k 和簇号为空。Studio 里的聚类图使用随包案例的全量语料，CLI 用本次提供的文件单独拟合。
 
 ## 版本交接、验收与回退
 
-1. 在开发副本记录版本名、改动文件、测试结果和模型是否变更。项目根目录的 `RELEASE_NOTES.md` 可接着写。
-2. 在 `engine/` 先运行 `python -X utf8 -m pytest -q tests`，再运行 `python -X utf8 examples/build_release.py`、`python -X utf8 examples/check_studio.py`。改动公共统计或导出时，再执行 README 中的经典页面和 TI 回归命令。
-3. 用无草稿的临时浏览器窗口打开 Studio，核对全量 1,000 帖、TI 负面 540 帖、TU 负面 132 帖。测试草稿仅用于验收，交付包里保留业务确认过的内容。
-4. 保留当前可用版本，将新版的项目目录完整压缩。打包时排除本地 `.venv`、缓存、密钥和无关的个人试验输出。保留随包案例依赖的 `engine/outputs*` 历史资产。给接收方注明新版本的入口和数据口径。
-5. 升级出问题时关闭服务，切回旧项目目录并重新启动。页面改动可恢复旧源码并重新构建。草稿或布局应导入匹配的数据快照；复核草稿来自其他浏览器时先导入、核对条数，再决定是否应用。
+1. 用 Git 分支开发，先在原页面导出复核草稿与布局。日常只改源码和配置。
+2. 在 engine 下运行 `python -m pytest -q tests`、`python examples/build_release.py`、`python examples/check_studio.py`。涉及图表重拟合、经典看板或原始 TI 时，按 README 运行对应检查。
+3. 从 delivery 打开重建的 Studio，核对 1,000 帖、TI 负面 540、TU 负面 132。将源码、配套案例输入和通过验收的交付文件提交在同一版本；本地 build 留作试验。
+4. 需要比对旧版时，按 README 的 Git worktree 命令检出对应标签。草稿与布局导入时要匹配数据快照。
 
 | 遇到的情况 | 检查方法 |
 |---|---|

@@ -1,10 +1,35 @@
-"""Canonical release builder: replay the frozen TU snapshot; optional refit of chart models."""
-import argparse, os, subprocess, sys
+"""Rebuild Studio and Quick Delivery from the case snapshot, then check native export."""
+import argparse
+import os
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]
-p=argparse.ArgumentParser();p.add_argument('--refit-charts',action='store_true');a=p.parse_args()
-env={**os.environ,'PYTHONUTF8':'1','OPENBLAS_NUM_THREADS':'2','OMP_NUM_THREADS':'2'}
-for cmd in (['build_tu_stage10.py'], ['chart_library.py'] if a.refit_charts else [], ['build_composer13.py','--reuse'], ['build_studio.py'], ['build_native_default.py'], ['build_quick_delivery.py',str(ROOT.parent/'AC Quiz(1).xlsx'),'--out',str(ROOT/'outputs_tu13/Quick_Delivery.html'),'--deck',str(ROOT/'outputs_tu13/Quick_Delivery.pptx')]):
-    if cmd: subprocess.run([sys.executable,str(ROOT/'examples'/cmd[0]),*cmd[1:]],cwd=ROOT,env=env,check=True)
-subprocess.run([sys.executable,str(ROOT/'examples/check_native_export.py')],cwd=ROOT,env=env,check=True)
-print('Release built:',ROOT/'outputs_tu13')
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+DELIVERY = ROOT.parent / 'delivery'
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refit-charts', action='store_true')
+    args = parser.parse_args()
+    env = {**os.environ, 'PYTHONUTF8': '1', 'OPENBLAS_NUM_THREADS': '2', 'OMP_NUM_THREADS': '2'}
+
+    def run(script, *arguments):
+        subprocess.run([sys.executable, ROOT / 'examples' / script, *arguments],
+                       cwd=ROOT, env=env, check=True)
+
+    run('build_classic.py')
+    if args.refit_charts:
+        run('chart_library.py')
+    run('build_report_assets.py')
+    run('build_studio.py')
+    run('build_native_default.py')
+    run('build_quick_delivery.py', ROOT / 'case/source/AC Quiz(1).xlsx',
+        '--out', DELIVERY / 'Quick_Delivery.html', '--deck', DELIVERY / 'Quick_Delivery.pptx')
+    run('check_native_export.py')
+    print('Release built:', DELIVERY)
+
+
+if __name__ == '__main__':
+    main()

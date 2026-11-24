@@ -48,7 +48,7 @@ def main():
         from build_quick_delivery import render_quick
         snap=raw_snapshot(a.source,sheet=int(a.sheet) if a.sheet.isdigit() else a.sheet,mapping=json.loads(a.mapping.read_text(encoding='utf8')) if a.mapping else None);html=render_quick(snap).encode('utf8')
     else:
-        data,_=load(ROOT);snap=client_snapshot(data);html=(ROOT/'outputs_tu13/TU_Dashboard_Studio.html').read_bytes()
+        data,_=load(ROOT);snap=client_snapshot(data);html=(ROOT.parent/'delivery/TU_Dashboard_Studio.html').read_bytes()
     if snap['snapshot_sha256'].encode() not in html: raise SystemExit('Rebuild dashboard before serving')
     print(f'Local TU dashboard: http://127.0.0.1:{a.port}', flush=True)
     with ThreadingHTTPServer(('127.0.0.1',a.port),make_handler(snap,html)) as srv: srv.serve_forever()

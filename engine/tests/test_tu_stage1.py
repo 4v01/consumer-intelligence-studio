@@ -6,7 +6,7 @@ from consumer_intelligence.tu import *
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture(scope='module')
 def case():
-    ti=Pipeline([MentionExtractor(),AnnotationClassifier(ROOT/'config/ti_annotations.json')]).run(Reader().read(ROOT.parent/'AC Quiz(1).xlsx'))
+    ti=Pipeline([MentionExtractor(),AnnotationClassifier(ROOT/'config/ti_annotations.json')]).run(Reader().read(ROOT/'case/source/AC Quiz(1).xlsx'))
     h=load_historical(ti,ROOT/'config/historical_tu.csv'); a=load_annotations(ti,h,ROOT/'config/stage1_labels.json'); obs=load_aspects(ti,ROOT/'config/aspect_seed.tsv');return ti,h,a,obs
 
 def test_full_source_pairing_and_isolation(case):

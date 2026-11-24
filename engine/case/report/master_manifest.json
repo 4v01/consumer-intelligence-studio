@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "template": "ca3b79ef7a9ec7beaa7907ef6b2946fde81093fe1461ade3878e4d137c49bebb",
+    "surface": "0d42f5e30c0b21133ba6e9d1cfed085b78adb3c24b16a8c7c2abd0e5ecc4019d",
+    "builder": "6c1f2965ddf8c9d9fb8133dceac1f8184c8f556a8bf99381b4d5364314b156b9"
+  },
+  "files": {
+    "TU_Deck.pptx": "db589440e1b238a6dc5643dbea4bc049901b4bbefaff54a41cc7b317652b76bb",
+    "Deck.png": "cb4513f4a026a4da1d6e2cbf58ea22f84960318472767b1086195e8ad4cab07c"
+  }
+}

@@ -13,7 +13,7 @@ from consumer_intelligence.exchange import client_snapshot
 from consumer_intelligence.workbench import load
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'outputs_tu13'
+OUT = ROOT / 'case/report'
 WEB = ROOT / 'examples/web'
 STUDIO = WEB / 'studio'
 
@@ -32,12 +32,12 @@ def encode(path):
 
 
 def report_data(snapshot_id):
-    chart_manifest = json.loads(read(ROOT / 'outputs_tu12/chart_manifest.json'))
+    chart_manifest = json.loads(read(ROOT / 'case/report/chart_manifest.json'))
     master_manifest = json.loads(read(OUT / 'master_manifest.json'))
     if chart_manifest['snapshot'] != snapshot_id:
         raise ValueError('Chart snapshot mismatch. Run build_release.py --refit-charts.')
     for name, expected in chart_manifest['files'].items():
-        source = OUT / Path(name).relative_to('outputs_tu12')
+        source = OUT / Path(name).relative_to('case/report')
         if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
             raise ValueError(f'Chart asset changed: {source}. Rebuild the release.')
     for name, expected in master_manifest['files'].items():
@@ -62,8 +62,8 @@ def build(target):
     composer = read(STUDIO/'composer.js').replace('__COMPOSER_DATA__', inline_json(report_data(client['snapshot_sha256'])))
     tokens = json.loads(read(WEB/'tokens.json'))
     variables = ''.join(f'--{k}:{v}{"px" if k == "radius" else ""};' for k,v in tokens.items())
-    parts = dict(BASE_CSS=':root{'+variables+'}'+read(WEB/'theme.css')+read(WEB/'stage10.css'),
-                 COMPOSER_CSS=read(WEB/'composer12.css'), STUDIO_CSS=read(STUDIO/'icons.css')+read(STUDIO/'studio.css'),
+    parts = dict(BASE_CSS=':root{'+variables+'}'+read(WEB/'theme.css')+read(WEB/'classic.css'),
+                 COMPOSER_CSS=read(WEB/'composer.css'), STUDIO_CSS=read(STUDIO/'icons.css')+read(STUDIO/'studio.css'),
                  DATA=inline_json(client,compact=True), APP_JS=read(STUDIO/'review.js')+'\n'+read(STUDIO/'dashboard.js'),
                  ZIP_JS=read(ROOT/'third_party/jszip.min.js'), REPORT_JS=composer)
     template = read(STUDIO/'shell.html')
@@ -80,5 +80,5 @@ def build(target):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, default=OUT/'TU_Dashboard_Studio.html')
+    parser.add_argument('--out', type=Path, default=ROOT.parent/'delivery/TU_Dashboard_Studio.html')
     build(parser.parse_args().out)

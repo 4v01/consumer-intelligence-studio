@@ -9,7 +9,7 @@ from consumer_intelligence.workbench import load
 from consumer_intelligence.exchange import client_snapshot
 from serve_release import make_handler
 snap=client_snapshot(load(root)[0])
-html=(root/'outputs_tu13/TU_Dashboard_Studio.html').read_bytes()
+html=(root.parent/'delivery/TU_Dashboard_Studio.html').read_bytes()
 srv=ThreadingHTTPServer(('127.0.0.1',0),make_handler(snap,html))
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 try:
@@ -30,6 +30,13 @@ try:
   page.click('[data-clear-chip="platform"]');count(1000)
   page.locator('.rank-row[data-topic]').first.click();assert page.locator('.subtopic-list').is_visible()
   page.click('#resetFilter');tab('overview');page.click('[data-channel-detail]');assert page.get_by_role('heading',name='各平台的负面占比').is_visible()
+  assert page.get_by_role('columnheader',name='95% Wilson 区间').is_visible()
+  with page.expect_download() as f:page.click('#exportChannels')
+  channel_file=Path(tmp)/'channels.csv';f.value.save_as(channel_file)
+  with channel_file.open(encoding='utf-8-sig') as inp:channels=list(csv.DictReader(inp))
+  assert sum(int(row['buzz']) for row in channels)==1000
+  for row in channels:
+   assert 0 <= float(row['wilson_low']) <= float(row['negative_rate']) <= float(row['wilson_high']) <= 1
   page.click('[data-explore="records"]');page.click('[data-post]');page.click('#close')
   tab('aspects');tab('events');tab('review')
   page.select_option('#reviewMode','model');entry=page.locator('[data-review-id]').first

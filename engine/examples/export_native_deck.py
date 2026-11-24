@@ -17,8 +17,8 @@ from pptx.util import Inches, Pt
 from pptx.enum.shapes import MSO_SHAPE
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'outputs_tu13'
-SOURCE=ROOT.parent/'AC Quiz(1).xlsx'
+OUT=ROOT/'case/report'
+SOURCE=ROOT/'case/source/AC Quiz(1).xlsx'
 COLORS=['B64C3D','8392A3','287A59','9A681D','B9BBC4','0066CC']
 BASIS_LABELS={'sentiment_c':'TI 原始情感','revised_sentiment':'TU 历史复验'}
 SUPPORTED={'rank','platform','daily','line','absa','evidence','platform_sent','sentiment','aspect_stack'}
@@ -226,5 +226,5 @@ def export(layout_path:Path,target:Path,snapshot=None):
     return {'output':str(target),'posts':len(posts),'native_charts':sum(s.has_chart for s in slide.shapes),'image_charts':sum(s.shape_type==13 for s in slide.shapes),'basis':basis}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--layout',type=Path,required=True);p.add_argument('--out',type=Path,default=OUT/'TU_Native_Deck.pptx');a=p.parse_args();print(json.dumps(export(a.layout,a.out),ensure_ascii=False,indent=2))
+    p=argparse.ArgumentParser();p.add_argument('--layout',type=Path,required=True);p.add_argument('--out',type=Path,default=ROOT.parent/'delivery/TU_Native_Deck.pptx');a=p.parse_args();print(json.dumps(export(a.layout,a.out),ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

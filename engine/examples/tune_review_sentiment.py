@@ -16,16 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def run(out):
-    posts = Reader().read(ROOT.parent / 'AC Quiz(1).xlsx').posts
+    posts = Reader().read(ROOT/'case/source/AC Quiz(1).xlsx').posts
     ids = [p.id for p in posts]
     positions = {pid: i for i, pid in enumerate(ids)}
-    hist = pd.read_csv(ROOT / 'outputs_tu/TU.csv').set_index('id').loc[ids]
+    hist = pd.read_csv(ROOT / 'case/labels/TU.csv').set_index('id').loc[ids]
     if hist.fingerprint.tolist() != [p.fingerprint for p in posts]:
         raise ValueError('Training snapshot mismatch')
     labels = np.array([LABELS[n] for n in hist.revised_sentiment])
     texts = np.array([p.text for p in posts], dtype=object)
     groups = groups_for(posts, hist.cluster.to_dict())
-    directory = ROOT / 'outputs_tu5'
+    directory = ROOT / 'case/review'
     split = json.loads((directory / 'split_manifest.json').read_text())
     train, test, pilot = (np.array([positions[k] for k in split[key]]) for key in
                           ('train_ids', 'weak_test_ids', 'pilot_ids'))
@@ -68,6 +68,6 @@ def run(out):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--out', type=Path, default=ROOT / 'outputs_review_model')
+    parser.add_argument('--out', type=Path, default=ROOT / 'case/review_model')
     with threadpool_limits(limits=2):
         run(parser.parse_args().out)

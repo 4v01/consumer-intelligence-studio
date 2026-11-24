@@ -10,4 +10,4 @@ print(Analytics(ti).deep_dive('触控与显示'))
 if len(sys.argv)>2:
     tu=ImportedSentiment(sys.argv[2]).apply(ti)
     print(compare(ti,tu))
-    ReportExporter().export(tu,root/'outputs_tu')
+    ReportExporter().export(tu,root/'build/api_example')

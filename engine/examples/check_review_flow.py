@@ -24,7 +24,7 @@ def main():
     post = next(p for p in snap['posts'] if p['revised_sentiment'] != '-1' and p['content'].strip())
     number = int(post['id'])
     expected = 1 + sum(p['revised_sentiment'] == '-1' for p in snap['posts'])
-    html = (ROOT/'outputs_tu13/TU_Dashboard.html').read_bytes()
+    html = (ROOT/'build/compat/TU_Dashboard.html').read_bytes()
     server = ThreadingHTTPServer(('127.0.0.1', 0), make_handler(snap, html))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

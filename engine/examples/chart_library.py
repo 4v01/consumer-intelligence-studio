@@ -11,11 +11,11 @@ from scipy.interpolate import PchipInterpolator
 from scipy.stats import chi2_contingency
 from PIL import Image, ImageChops
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.decomposition import TruncatedSVD, NMF
-from sklearn.cluster import KMeans
-from sklearn.metrics import silhouette_score
+from sklearn.decomposition import NMF
+from consumer_intelligence.core import post_text
+from consumer_intelligence.segmentation import segment_texts
 from consumer_intelligence.workbench import load
-ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'outputs_tu12'; AS=OUT/'charts'; AS.mkdir(parents=True,exist_ok=True)
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'case/report'; AS=OUT/'charts'; AS.mkdir(parents=True,exist_ok=True)
 plt.rcParams.update({'font.family':'Noto Sans CJK SC','font.size':10,'axes.spines.top':False,'axes.spines.right':False,'axes.unicode_minus':False,'figure.facecolor':'white','axes.facecolor':'white','axes.labelcolor':'#62626B','xtick.color':'#62626B','ytick.color':'#62626B'})
 from matplotlib import font_manager
 import subprocess
@@ -58,9 +58,25 @@ f,ax=figax(); c=pd.crosstab(p[p.platform.isin(plat)].platform,p[p.platform.isin(
 for yy0,xx0 in np.ndindex(res.shape):ax.text(xx0,yy0,f'{res[yy0,xx0]:.1f}',ha='center',va='center',fontsize=8,color='white' if abs(res[yy0,xx0])>.65*lim else '#1d1d1f')
 save('residual','平台 × 情感 Pearson 残差','交叉与关联','观察值与独立性期望值的标准化差；定向语料不可外推总体',f,detail={'chi_square_descriptive':float(chi),'cramers_v':float(np.sqrt(chi/(c.values.sum()*min(c.shape[0]-1,c.shape[1]-1))))})
 # exploratory models, fitted to full corpus, not a supervised benchmark
-text=(p.headline.fillna('')+' '+p.content.fillna('')).tolist(); X=TfidfVectorizer(analyzer='char',ngram_range=(2,3),min_df=2,max_features=12000).fit_transform(text); svd=TruncatedSVD(n_components=32,random_state=42); Z=svd.fit_transform(X); model=KMeans(n_clusters=6,n_init=10,random_state=42).fit(Z); sil=float(silhouette_score(Z,model.labels_));f,ax=figax();ax.scatter(Z[:,0],Z[:,1],c=model.labels_,cmap='tab10',s=7,alpha=.65);ax.set(xlabel='LSA 1',ylabel='LSA 2');save('cluster','LSA + KMeans 文本簇','机器学习探索',f'32维 LSA、K=6；同语料轮廓系数 {sil:.3f}，不代表真实事件或准确率',f,detail={'silhouette':sil,'k':6,'seed':42})
-f,ax=figax();ax.plot(np.arange(1,33),np.cumsum(svd.explained_variance_ratio_),color=BLUE);ax.set(xlabel='LSA 维数',ylabel='累计解释方差比');save('svd','LSA 累计解释方差','机器学习探索','TruncatedSVD，语料内描述',f)
-from sklearn.feature_extraction.text import TfidfVectorizer
+text = [post_text(row.headline, row.content) for row in p.itertuples()]
+segments, coordinates, variance = segment_texts(text)
+if segments['k'] is None:
+    raise ValueError('Case text cannot support the segmentation chart')
+labels = segments.pop('labels')
+included = [label for label in labels if label is not None]
+sil = segments['silhouette']
+f, ax = figax()
+ax.scatter(coordinates[:, 0], coordinates[:, 1], c=included, cmap='tab10', s=7, alpha=.65)
+ax.set(xlabel='LSA 1', ylabel='LSA 2')
+save('cluster', 'LSA + KMeans 文本簇', '机器学习探索',
+     f"比较 K=2–8，选中 K={segments['k']}，语料内轮廓系数 {sil:.3f}。按全文相似度分组。",
+     f, detail=segments)
+f, ax = figax()
+ax.plot(np.arange(1, len(variance) + 1), np.cumsum(variance), color=BLUE)
+ax.set(xlabel='LSA 维数', ylabel='累计解释方差比')
+save('svd', 'LSA 累计解释方差', '机器学习探索', 'TruncatedSVD，语料内描述', f)
+X = TfidfVectorizer(analyzer='char', ngram_range=(2, 3), min_df=2,
+                    max_features=12000).fit_transform(text)
 nm=NMF(n_components=6,init='nndsvda',random_state=42,max_iter=300); W=nm.fit_transform(X);f,ax=figax();s=pd.Series(W.argmax(axis=1)).value_counts().sort_index();ax.bar([f'T{x+1}' for x in s.index],s.values,color=BLUE);ax.set_ylabel('主因子帖子数');save('nmf','NMF 潜在主题规模','机器学习探索','最大载荷因子分配；未人工命名，不等同问题分类',f,detail={'reconstruction_error':float(nm.reconstruction_err_)})
 (OUT/'catalog.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2));print('Charts:',len(manifest),'silhouette',sil)
 

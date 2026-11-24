@@ -9,7 +9,7 @@ from consumer_intelligence.workbench import load
 from consumer_intelligence.exchange import client_snapshot
 from serve_release import make_handler
 from export_native_deck import export
-ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'outputs_tu13'
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'build/compat'
 
 def main():
     snap=client_snapshot(load(ROOT)[0]);f={k:'' for k in ('date','platform','sentiment','topic','subtopic','evidence','q','sentiment_basis','other_sentiment')}

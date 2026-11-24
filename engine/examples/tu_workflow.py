@@ -8,7 +8,7 @@ from consumer_intelligence import Reader, Pipeline, MentionExtractor, Annotation
 ROOT=Path(__file__).resolve().parents[1]
 
 def ti_data():
-    return Pipeline([MentionExtractor(), AnnotationClassifier(ROOT/'config/ti_annotations.json')]).run(Reader().read(ROOT.parent/'AC Quiz(1).xlsx'))
+    return Pipeline([MentionExtractor(), AnnotationClassifier(ROOT/'config/ti_annotations.json')]).run(Reader().read(ROOT/'case/source/AC Quiz(1).xlsx'))
 
 def prepare(ti,out):
     out.mkdir(parents=True,exist_ok=True)

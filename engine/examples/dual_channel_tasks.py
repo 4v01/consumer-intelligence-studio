@@ -10,7 +10,7 @@ from consumer_intelligence.review_workflow import blind_task,ingest_skill
 from consumer_intelligence.dual_channel import compare_sentiment,compare_aspects,review_status
 ROOT=Path(__file__).resolve().parents[1]
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--results',type=Path,action='append',default=[]);p.add_argument('--source',type=Path,default=ROOT.parent/'AC Quiz(1).xlsx');p.add_argument('--out',type=Path,default=ROOT/'outputs_tu5');a=p.parse_args();out=a.out
+    p=argparse.ArgumentParser();p.add_argument('--results',type=Path,action='append',default=[]);p.add_argument('--source',type=Path,default=ROOT/'case/source/AC Quiz(1).xlsx');p.add_argument('--out',type=Path,default=ROOT/'case/review');a=p.parse_args();out=a.out
     posts=Reader().read(a.source).posts;target='iPhone 16 系列';taxonomy=json.loads((ROOT/'config/taxonomy.v1.json').read_text())['topics'];specs={k:PromptSpec.load(ROOT/f'config/prompts/{k}.v1.json') for k in ('sentiment','absa','event_pair')};rows=json.loads((out/'post_predictions.json').read_text());local={r['post_id']:r for r in rows};aspects=json.loads((out/'aspect_segment_candidates.json').read_text());events=json.loads((out/'event_predictions_refined.json').read_text());event_local={r['pair_id']:r for r in events};tasks={};seen=set()
     for post in posts:
         if local[post.id]['fingerprint']!=post.fingerprint:raise ValueError('Post changed since local prediction')
