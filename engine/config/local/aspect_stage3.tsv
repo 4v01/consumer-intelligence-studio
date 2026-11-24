@@ -1,0 +1,33 @@
+id	aspect	subaspect	polarity	evidence_type	span	issue_status	source
+30	价格与维修	维修成本	Negative	观点	Pro系列换电池费用比上代还贵了一点	成本不满	stage3_dialogue_excerpt
+30	价格与维修	维修便利性	Positive	报道	电池更易取出	非问题	stage3_dialogue_excerpt
+41	做工与耐用	耐用性担忧	Negative	观点	容易修是不是意味着容易坏	主观担忧	stage3_dialogue_excerpt
+68	升级与设计	创新价值	Negative	观点	惊喜很少	体验不满	stage3_dialogue_excerpt
+80	系统与连接	应用显示	Positive	亲述	小红书被挡住的现象自己就好了	非问题	stage3_dialogue_excerpt
+80	发热与电池	续航	Neutral	亲述	还剩百分之49	非问题	stage3_dialogue_excerpt
+81	价格与维修	配置价值	Negative	观点	这配置还有更差的地步么	价值不满	stage3_dialogue_excerpt
+91	价格与维修	维修便利性	Positive	报道	在维修便捷性上走在了Pro系列的前头	非问题	stage3_dialogue_excerpt
+95	价格与维修	价格波动	Negative	观点	苹果16上市就破发	价格担忧	stage3_dialogue_excerpt
+98	升级与设计	创新价值	Negative	观点	确实没啥太多的创新	价值不满	stage3_dialogue_excerpt
+129	供货与售后	发货等待	Negative	亲述	能不能早点发货	交付不满	stage3_dialogue_excerpt
+133	供货与售后	发货等待	Negative	亲述	什么时候发货	交付不满	stage3_dialogue_excerpt
+173	升级与设计	创新价值	Negative	观点	新增了一些安卓团队四五年前就有的功能	价值不满	stage3_dialogue_excerpt
+175	触控与显示	误触	Negative	亲述	确实有遇到过一些误触问题	体验异常	stage3_dialogue_excerpt
+175	触控与显示	屏幕边框	Positive	观点	正面观感非常的棒	非问题	stage3_dialogue_excerpt
+260	供货与售后	发货等待	Negative	亲述	早上8:43 没有	交付不满	stage3_dialogue_excerpt
+378	触控与显示	屏幕观感	Positive	亲述	一次就买到三星屏就满意啦	非问题	stage3_dialogue_excerpt
+378	供货与售后	发货速度	Positive	亲述	官网发货还是很快的	非问题	stage3_dialogue_excerpt
+542	系统与连接	系统卡顿	Negative	观点	出现卡顿	问题描述待核	stage3_dialogue_excerpt
+542	发热与电池	发热	Negative	观点	烫手	问题描述待核	stage3_dialogue_excerpt
+577	触控与显示	色偏	Negative	观点	看起来黄的很	问题描述待核	stage3_dialogue_excerpt
+594	发热与电池	充电速度	Negative	观点	充电拉垮了	问题描述待核	stage3_dialogue_excerpt
+633	价格与维修	价格水平	Negative	观点	虽然很贵	成本不满	stage3_dialogue_excerpt
+725	宣传与预期	镜头涂层宣传	Negative	报道	苹果官网删除 iPhone 16 系列手机后置镜头配备“抗反射镜头涂层”	问题报道	stage3_dialogue_excerpt
+736	供货与售后	发货速度	Positive	亲述	提前发货了	非问题	stage3_dialogue_excerpt
+741	价格与维修	维修成本	Negative	报道	相机键设计引发维修成本担忧	成本担忧	stage3_dialogue_excerpt
+758	供货与售后	缺货	Negative	亲述	16Promax全没货	交付不满	stage3_dialogue_excerpt
+786	触控与显示	断触	Negative	观点	断触断的跟神金病一样	问题描述待核	stage3_dialogue_excerpt
+871	供货与售后	缺货	Negative	观点	苹果16没货了	问题描述待核	stage3_dialogue_excerpt
+891	发热与电池	重度续航	Negative	测试	表现处于中下水平	体验不满	stage3_dialogue_excerpt
+931	供货与售后	发货等待	Negative	亲述	我的怎么还没提前	交付不满	stage3_dialogue_excerpt
+991	升级与设计	配色	Positive	观点	这个新颜色确实赏心悦目	非问题	stage3_dialogue_excerpt

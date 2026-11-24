@@ -1,0 +1,2 @@
+PASS: full copy, filtered 132-post copy, six replacement slots, drag/undo, PPTX KPI verification, layout reimport, zero JS errors
+PASS: filtered PPTX rendered and visually reviewed

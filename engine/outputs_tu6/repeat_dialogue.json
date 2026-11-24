@@ -1,0 +1,1280 @@
+[
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "e6c424ec321c4e6926aa0cf78597c576ee6e14a9e1d4d0ff0b370ee6cc6e95f7",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 4,
+      "fingerprint": "a138de6c3758875fd37c714018e0be14c5a7d33cfee3c2bf15d413e95c240ff7",
+      "label": "Positive",
+      "evidence_span": "吖抢到了",
+      "reason": "购机成功表达喜悦，非产品性能评价"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "e6c424ec321c4e6926aa0cf78597c576ee6e14a9e1d4d0ff0b370ee6cc6e95f7",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 4,
+      "fingerprint": "a138de6c3758875fd37c714018e0be14c5a7d33cfee3c2bf15d413e95c240ff7",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "8fd706b8626972da41481585f982de3009dce8ef7314a5ecae4ea7277af6f265",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 104,
+      "fingerprint": "05e19e7e11a994e01300bdedd414d743d1b83ec6b2c5c16f003b9c06e95b8dbc",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "情感表达未指向产品"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "8fd706b8626972da41481585f982de3009dce8ef7314a5ecae4ea7277af6f265",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 104,
+      "fingerprint": "05e19e7e11a994e01300bdedd414d743d1b83ec6b2c5c16f003b9c06e95b8dbc",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "3997b745052a2d45b4e76ca5254bb5b57317e679d8fd7680d39bb2fa3b617531",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 113,
+      "fingerprint": "af84c3e3e3273410db640c8c873bbd1c5ec0d2052ff13f100c4c27985211e1ba",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "视频测评未展示结论"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "3997b745052a2d45b4e76ca5254bb5b57317e679d8fd7680d39bb2fa3b617531",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 113,
+      "fingerprint": "af84c3e3e3273410db640c8c873bbd1c5ec0d2052ff13f100c4c27985211e1ba",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "57772702cf0f6f0c30b334122a3552460a99f5731f93bd3be38d48e66ca72a67",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 153,
+      "fingerprint": "e2c0364b3755e55ee3d1aed44a6f32642ab4ac8cc00daadaef3f0ff59b43a2a5",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "提问，无具体评价"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "57772702cf0f6f0c30b334122a3552460a99f5731f93bd3be38d48e66ca72a67",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 153,
+      "fingerprint": "e2c0364b3755e55ee3d1aed44a6f32642ab4ac8cc00daadaef3f0ff59b43a2a5",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "929a0119a83414d6169c0bad48249b4527976e8597c0ae2c7ca3902cd5255732",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 169,
+      "fingerprint": "d69fa7ba3bb0754a22e93c8df04fbd04b192dc0e1557f8fe20c7eeb28c1353be",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "认可的是旧机购买机会"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "929a0119a83414d6169c0bad48249b4527976e8597c0ae2c7ca3902cd5255732",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 169,
+      "fingerprint": "d69fa7ba3bb0754a22e93c8df04fbd04b192dc0e1557f8fe20c7eeb28c1353be",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "4634e60a88f94e531e5343db17d1f14730bdda88858a51731a81868ecaaa3710",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 171,
+      "fingerprint": "5b2c567461f2af6bdf1e7d62759ce4d997075dff5c4dc5a55cd1a3d9c86f5acf",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "促销问句"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "4634e60a88f94e531e5343db17d1f14730bdda88858a51731a81868ecaaa3710",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 171,
+      "fingerprint": "5b2c567461f2af6bdf1e7d62759ce4d997075dff5c4dc5a55cd1a3d9c86f5acf",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "27a951fc97f655cc201faa9023dd052f09090a1b7d4ff5a39600350056c6b209",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 301,
+      "fingerprint": "3059b01a50c21e928bce8b1fc66105e47945c9082e3127996f70e96abbc3a0cd",
+      "label": "Negative",
+      "evidence_span": "这严重影响了用户的体验",
+      "reason": "文章自身明确负面判断"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "27a951fc97f655cc201faa9023dd052f09090a1b7d4ff5a39600350056c6b209",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 301,
+      "fingerprint": "3059b01a50c21e928bce8b1fc66105e47945c9082e3127996f70e96abbc3a0cd",
+      "observations": [
+        {
+          "topic": "触控与显示",
+          "subtopic": "断触／无响应",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "report",
+          "issue_status": "reported",
+          "span": "滑动操作却往往出现无反应的情况"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "166bfc088d5054fd971085cd81c7efae89816640aba53db16c5a8f84b72e743c",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 321,
+      "fingerprint": "8e5afb853a33e1ab909aad5a095cd05b2147316a80b350bfdbdafdf54a416e40",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "无评价"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "166bfc088d5054fd971085cd81c7efae89816640aba53db16c5a8f84b72e743c",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 321,
+      "fingerprint": "8e5afb853a33e1ab909aad5a095cd05b2147316a80b350bfdbdafdf54a416e40",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "d6201af15212eb010f0a1767c31487e2ac5eb06adfb3f0db70151ed58b19804a",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 344,
+      "fingerprint": "597536de42f96ff7c8aac537a697e61699c0a72f5495b3a60e9031b4a71f77ba",
+      "label": "Positive",
+      "evidence_span": "更出色的通信体验",
+      "reason": "作者整体看好技术方向，转述他人疑虑"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "d6201af15212eb010f0a1767c31487e2ac5eb06adfb3f0db70151ed58b19804a",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 344,
+      "fingerprint": "597536de42f96ff7c8aac537a697e61699c0a72f5495b3a60e9031b4a71f77ba",
+      "observations": [
+        {
+          "topic": "系统与连接",
+          "subtopic": "通信性能",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "report",
+          "issue_status": "none",
+          "span": "提升信号稳定性和网络速度"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "6fe7ea7ff6f8ef9d80b7c08efe429a22a8382adce89375dacb6a94e51e3f2726",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 358,
+      "fingerprint": "482160a56dd30f9dca86b97c9b235ae861c332091f317714c0b02d5f6dc4b881",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "评价透明壳选择而非手机"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "6fe7ea7ff6f8ef9d80b7c08efe429a22a8382adce89375dacb6a94e51e3f2726",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 358,
+      "fingerprint": "482160a56dd30f9dca86b97c9b235ae861c332091f317714c0b02d5f6dc4b881",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "9292a4a9ad8d667b030b77b9000239d711538103acda9378dda2d5f52fd47651",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 359,
+      "fingerprint": "09df5375ef61ad214887bd0936330bb769ee0e49106475f0a16193b7d0542deb",
+      "label": "Negative",
+      "evidence_span": "我现在看到iPhone16就有点心慌",
+      "reason": "明确安全担忧"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "9292a4a9ad8d667b030b77b9000239d711538103acda9378dda2d5f52fd47651",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 359,
+      "fingerprint": "09df5375ef61ad214887bd0936330bb769ee0e49106475f0a16193b7d0542deb",
+      "observations": [
+        {
+          "topic": "安全争议",
+          "subtopic": "电池安全担忧",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "opinion",
+          "issue_status": "concern",
+          "span": "我现在看到iPhone16就有点心慌"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "365d51f422ea41a06dbcc463e48c5454687155d943842673d09dbf7ea38e8f17",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 407,
+      "fingerprint": "6b9c92796bd86495ea5e2119ec3d29f2597517a0dd2ec5cfe9eac5ab6e9e77cc",
+      "label": "Negative",
+      "evidence_span": "iPhone16pm真的没有合适的膜吗",
+      "reason": "表达适配不满"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "365d51f422ea41a06dbcc463e48c5454687155d943842673d09dbf7ea38e8f17",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 407,
+      "fingerprint": "6b9c92796bd86495ea5e2119ec3d29f2597517a0dd2ec5cfe9eac5ab6e9e77cc",
+      "observations": [
+        {
+          "topic": "配件体验",
+          "subtopic": "贴膜适配",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "opinion",
+          "issue_status": "concern",
+          "span": "iPhone16pm真的没有合适的膜吗"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "adba359297addebc134ee0a0e654b8337faaa210b5ab11659f7c0cff2dc4392f",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 538,
+      "fingerprint": "165f55dc124878c52bb6a39d667ee1fecf70cd637395b7c00114daf49f41ed21",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "话题标签与旧机购机评价"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "adba359297addebc134ee0a0e654b8337faaa210b5ab11659f7c0cff2dc4392f",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 538,
+      "fingerprint": "165f55dc124878c52bb6a39d667ee1fecf70cd637395b7c00114daf49f41ed21",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "81a5426e4d26e9eac50ca4e173072283f9fd9951378d519e395d89d32c1c722e",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 586,
+      "fingerprint": "ba69cd01226707bcd8bb346e0c9ec8b34aed83be6f2e2e953212bdc680bc59c8",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "对索要行为不满"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "81a5426e4d26e9eac50ca4e173072283f9fd9951378d519e395d89d32c1c722e",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 586,
+      "fingerprint": "ba69cd01226707bcd8bb346e0c9ec8b34aed83be6f2e2e953212bdc680bc59c8",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "8b28e4f7de0887eddf3535ac437e60df71bf3d8058a27bc474998277921dfd15",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 596,
+      "fingerprint": "3095908f0eda2a3abc2fa9f2762daa8d7595ffc1925bb289c61ae26ec3cd2d5b",
+      "label": "Negative",
+      "evidence_span": "侧边按键刚上手好尴尬",
+      "reason": "购买意愿并不等于认可属性"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "8b28e4f7de0887eddf3535ac437e60df71bf3d8058a27bc474998277921dfd15",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 596,
+      "fingerprint": "3095908f0eda2a3abc2fa9f2762daa8d7595ffc1925bb289c61ae26ec3cd2d5b",
+      "observations": [
+        {
+          "topic": "升级与设计",
+          "subtopic": "配色",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "opinion",
+          "issue_status": "preference",
+          "span": "沙漠金略土略土"
+        },
+        {
+          "topic": "影像与相机",
+          "subtopic": "侧边按键",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "opinion",
+          "issue_status": "preference",
+          "span": "侧边按键刚上手好尴尬"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "b5730ffa649285519e175e5e5b0723dfcdac86dbee95432faf3eec682b449cb7",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 607,
+      "fingerprint": "7407733f17ed62d16b877e5d23a926eb63e2cb5ecc84ead738d10b6639c07dd6",
+      "label": "Negative",
+      "evidence_span": "到手不到1小时就出现了这样的卡顿",
+      "reason": "直接体验"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "b5730ffa649285519e175e5e5b0723dfcdac86dbee95432faf3eec682b449cb7",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 607,
+      "fingerprint": "7407733f17ed62d16b877e5d23a926eb63e2cb5ecc84ead738d10b6639c07dd6",
+      "observations": [
+        {
+          "topic": "系统与连接",
+          "subtopic": "卡顿",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "experienced",
+          "span": "到手不到1小时就出现了这样的卡顿"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "d4f617e513fead36e782ed479172fcf93ac2b6f40952d308cab55a76cdf156ab",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 677,
+      "fingerprint": "dca555ebcebd29c771c38f5d4bab19e96175542acf82c0520f08b7aef7e7cad9",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "评价手机壳而非目标手机"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "d4f617e513fead36e782ed479172fcf93ac2b6f40952d308cab55a76cdf156ab",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 677,
+      "fingerprint": "dca555ebcebd29c771c38f5d4bab19e96175542acf82c0520f08b7aef7e7cad9",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "4dc082d62c98237dfa3a2e4340133cf0441e11b69ce28db86d0bae0e78769ee0",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 771,
+      "fingerprint": "3c4ab1e2a3708e52056288560092270351f0e7455cc2324a561113e1a95c5604",
+      "label": "Negative",
+      "evidence_span": "今年iPhone 16 Pro Max一点创新都没有",
+      "reason": "明确批评"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "4dc082d62c98237dfa3a2e4340133cf0441e11b69ce28db86d0bae0e78769ee0",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 771,
+      "fingerprint": "3c4ab1e2a3708e52056288560092270351f0e7455cc2324a561113e1a95c5604",
+      "observations": [
+        {
+          "topic": "升级与设计",
+          "subtopic": "创新价值",
+          "polarity": "Negative",
+          "product_target": "target",
+          "evidence_type": "opinion",
+          "issue_status": "preference",
+          "span": "今年iPhone 16 Pro Max一点创新都没有"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "5fd6dc627ef326f65fe073b7114546ce12d96edfd7fa5de1bc21b1f563570f14",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 788,
+      "fingerprint": "d94d9aa3b68e4f497e050384448dc754adddd28fb2a072f1e2ba02d57ea58eb9",
+      "label": "Neutral",
+      "evidence_span": "",
+      "reason": "价格变动表述，无明确消费者态度"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "5fd6dc627ef326f65fe073b7114546ce12d96edfd7fa5de1bc21b1f563570f14",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 788,
+      "fingerprint": "d94d9aa3b68e4f497e050384448dc754adddd28fb2a072f1e2ba02d57ea58eb9",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "4026e0c5eecc11cd29d4be40e5972d0cb7097df8cd0b462fc8727d63a0a0a277",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 811,
+      "fingerprint": "e577175c28a7d8362cb7a19b4e441dcb226cb3df75601a547870a908e73260bd",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "购机分享"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "4026e0c5eecc11cd29d4be40e5972d0cb7097df8cd0b462fc8727d63a0a0a277",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 811,
+      "fingerprint": "e577175c28a7d8362cb7a19b4e441dcb226cb3df75601a547870a908e73260bd",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "a11010c62443963edc1967d478fa0d63e6163638b1677eeb204f56753faff060",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 872,
+      "fingerprint": "2e7e437e1cbc060988bbd924ff02f9d9e4ace315c87663e17f38e4e831a2c065",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "条件性支付意愿"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "a11010c62443963edc1967d478fa0d63e6163638b1677eeb204f56753faff060",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 872,
+      "fingerprint": "2e7e437e1cbc060988bbd924ff02f9d9e4ace315c87663e17f38e4e831a2c065",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "96165b46449df12a52ff96be76edb89bd2303ea8b9bf1900b213a21a3ebd2683",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 901,
+      "fingerprint": "32b8b3daa2ba4295a33e67bba4faa97615130d1698701e54865abc544785546e",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "客服转述及戏谑"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "96165b46449df12a52ff96be76edb89bd2303ea8b9bf1900b213a21a3ebd2683",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 901,
+      "fingerprint": "32b8b3daa2ba4295a33e67bba4faa97615130d1698701e54865abc544785546e",
+      "observations": []
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "e695b69584ba6cdbdcaf3730ff0f77f68cce768841f81346fe6ea446c7c02d16",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 912,
+      "fingerprint": "2dfba5c9aad71a9e5894b78bfc31aece4b96cde8633634421be3c2ef46eb7d4c",
+      "label": "Mixed",
+      "evidence_span": "苹果16崩溃，多少人取消订单？我提前抢到了iPhone16，竟然还能提前7天发货！",
+      "reason": "负面市场表述及正面交付体验"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "e695b69584ba6cdbdcaf3730ff0f77f68cce768841f81346fe6ea446c7c02d16",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 912,
+      "fingerprint": "2dfba5c9aad71a9e5894b78bfc31aece4b96cde8633634421be3c2ef46eb7d4c",
+      "observations": [
+        {
+          "topic": "供货与售后",
+          "subtopic": "交付速度",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "none",
+          "span": "竟然还能提前7天发货"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "sentiment",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "951d8b4c1ee6c8be3153991cb3180d6d9e00143c8f0e0788455fd435cdd60771",
+    "input_sha256": "ddd212fbd08c5d6fccae335436444a56c16be8d4a62c3ac05cf985428287d220",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 976,
+      "fingerprint": "b839215b3eb7ec3f5d98565af51bbe90a8364c817c87ecad602cc07a91b4e81c",
+      "label": "Positive",
+      "evidence_span": "手感丝滑,工艺精致",
+      "reason": "认可多个产品属性"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "absa",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "ab4dbf637c9f27e1eb3988befc034dcb089ba6af25812bfb75c2f23c08065891",
+    "input_sha256": "ddd212fbd08c5d6fccae335436444a56c16be8d4a62c3ac05cf985428287d220",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "post_id": 976,
+      "fingerprint": "b839215b3eb7ec3f5d98565af51bbe90a8364c817c87ecad602cc07a91b4e81c",
+      "observations": [
+        {
+          "topic": "升级与设计",
+          "subtopic": "握持体验",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "none",
+          "span": "手感丝滑"
+        },
+        {
+          "topic": "做工与耐用",
+          "subtopic": "做工",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "none",
+          "span": "工艺精致"
+        },
+        {
+          "topic": "系统与连接",
+          "subtopic": "响应速度",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "none",
+          "span": "反应速度比上一代快不少"
+        },
+        {
+          "topic": "影像与相机",
+          "subtopic": "成像质量",
+          "polarity": "Positive",
+          "product_target": "target",
+          "evidence_type": "firsthand",
+          "issue_status": "none",
+          "span": "拍照更清晰"
+        }
+      ]
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "1053c6b0dc8c431b2ba41726ec28a38352b79637ff16a443448c6a46e0cad5f4",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "8:638",
+      "relation": "uncertain",
+      "span_a": "",
+      "span_b": "",
+      "reason": "缺少可辨识事件细节"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "4c430194d0622c8088c123ac7757c2a434ed2f48247ff52abd4be7ff50c68ac3",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "184:635",
+      "relation": "same_theme",
+      "span_a": "#iPhone16开箱",
+      "span_b": "#iphone16开箱",
+      "reason": "同为开箱但无共同事件"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "b1fbf9789e64d400540aefe9e9065dc21b61774b8f070b46ba419a35bcb65618",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "265:409",
+      "relation": "same_theme",
+      "span_a": "电池换用了钢壳",
+      "span_b": "电池封装于不锈钢外壳之内",
+      "reason": "相同产品设计议题，无共同来源细节"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "b06cbbffd783d114ef74bf1fe93d34a7faa44da8e19caaa567c495007d7686f2",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "615:943",
+      "relation": "same_event",
+      "span_a": "咦,iPhone16销量大减,这两个原因很重要!",
+      "span_b": "咦,iPhone16销量大减,这两个原因很重要!",
+      "reason": "相同具体标题，候选同报道"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "e19fc86c6b9d0bb07df5bd385c4302854a32a26457f5f3e70fe8f28cfaa274ee",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "651:814",
+      "relation": "different",
+      "span_a": "一路磕磕绊绊走到今天",
+      "span_b": "有的人死了",
+      "reason": "正文主题不同"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "bda39c3b244ba66d7c1d4c798bd18968c745a11a1ab4902ef7c1cab8da9b394d",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "779:839",
+      "relation": "same_theme",
+      "span_a": "A18Pro芯片",
+      "span_b": "A18 Pro芯片",
+      "reason": "相同芯片话题而非同一测试"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "f55f71b10e97087612d3c72424eeaf43b27e9d27a48d9f1d3bb6572b0ed993a9",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "928:992",
+      "relation": "same_event",
+      "span_a": "苹果官网删除了iPhone 16系列手机后置镜头",
+      "span_b": "苹果官网删除了 iPhone 16系列手机后置镜头",
+      "reason": "同一官网宣传变化"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "d044e7c0796cebc4875d57fd7c8a4723f7e6b76f977868d3101ea73c68f2092a",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "38:513",
+      "relation": "same_event",
+      "span_a": "超窄边框花了一个亿",
+      "span_b": "又投入了一个亿",
+      "reason": "同一OPPO边框研发金额与对标话题"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "2df0c21309078e32da21142045ec3cdc3acfd3bd14104e96e759fc88825ab496",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "225:583",
+      "relation": "same_event",
+      "span_a": "461nm波峰",
+      "span_b": "461nm波峰",
+      "reason": "相同检测数值及供应商推测"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "d2b3223f0812abdd886ccf0b785a90314adb6502c68ffeba56fc79c5304a8ef6",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "238:483",
+      "relation": "different",
+      "span_a": "金属包裹电池安全吗",
+      "span_b": "Ai功能怎么能不支持中文服务",
+      "reason": "不同产品问题"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "db6336c83ea1f07b11e68f3c40fbdc02745b486ff2ecf799fc82f69f151fdbc1",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "257:968",
+      "relation": "different",
+      "span_a": "主要变化",
+      "span_b": "迫切想要",
+      "reason": "一个产品信息，一个个人愿望"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  },
+  {
+    "prompt_id": "event_pair",
+    "prompt_version": "1.0.0",
+    "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+    "input_sha256": "cff038526cc5e67a1eb6eb39e61df4a1c2002677ee4bc4678728e34a96d94d02",
+    "model": "GPT-6.2 dialogue",
+    "model_revision": null,
+    "source": "same_conversation_repeat_reading",
+    "parameters": {},
+    "result": {
+      "pair_id": "760:897",
+      "relation": "same_theme",
+      "span_a": "男朋友送我的iphone16",
+      "span_b": "男朋友送的苹果16",
+      "reason": "相似赠礼主题，无法证明同一赠礼事件"
+    },
+    "run_id": "dialogue-repeat-20261124",
+    "cache_hit": false,
+    "execution": "same conversation; not independent API inference"
+  }
+]

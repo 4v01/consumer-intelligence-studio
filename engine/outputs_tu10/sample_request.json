@@ -1,0 +1,20 @@
+{
+  "schema": "ci.analysis.v1",
+  "kind": "analysis_request",
+  "snapshot_sha256": "be6162fe63b1bff36bad0ec8e282c8151f8087cd27c564b16feb957c54354075",
+  "request_id": "ui-1795529866114-gnzgoebsqx",
+  "filters": {
+    "date": "",
+    "platform": "",
+    "sentiment": "",
+    "topic": "",
+    "subtopic": "",
+    "evidence": "",
+    "q": ""
+  },
+  "pivot": {
+    "row": "platform",
+    "col": "sentiment",
+    "metric": "count"
+  }
+}

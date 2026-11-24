@@ -1,0 +1,28 @@
+PASS loopback GET/status/POST exact Python result
+PASS HTTP rejects bad host/origin/schema/pivot
+PASS offline dashboard load
+PASS desktop no horizontal overflow
+PASS sibling subtopics retained
+PASS back restores theme scope
+PASS forward restores subtopic
+PASS filtered Python roundtrip
+PASS tampered response rejected
+PASS 132-post locked copy
+PASS filtered catalog only scope-safe charts
+PASS invalid import leaves current copy intact
+PASS chart search
+PASS search clear after redraw
+PASS filtered reset undo retains valid replacements
+PASS filtered export reconciles KPI
+PASS filtered PPTX zip valid
+PASS full copy catalog intact
+PASS saved copy recovers after filter reset
+PASS empty filter
+PASS empty export zero counts and undefined rate
+PASS drag updates selected slot
+PASS undo restores original slot
+PASS full export original metrics
+PASS mobile no horizontal overflow
+PASS zero browser JS errors
+PASS read-only master unchanged
+27 release checks passed
