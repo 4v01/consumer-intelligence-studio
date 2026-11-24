@@ -1,0 +1,1973 @@
+[
+  {
+    "post_id": 11,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 14,
+    "topic": "系统与连接",
+    "subtopic": "迁移／激活",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 14,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 18,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 18,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 22,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 26,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 26,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 30,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 36,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 36,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 49,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 51,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 51,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 52,
+    "topic": "触控与显示",
+    "subtopic": "黑屏／色偏",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 52,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 62,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 64,
+    "topic": "影像与相机",
+    "subtopic": "相机键交互",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 64,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 65,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 65,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 75,
+    "topic": "影像与相机",
+    "subtopic": "成像质量",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 75,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 76,
+    "topic": "升级与设计",
+    "subtopic": "升级价值",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 76,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 81,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 89,
+    "topic": "发热与续航",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 92,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 94,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 94,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 95,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 95,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 109,
+    "topic": "影像与相机",
+    "subtopic": "成像质量",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 119,
+    "topic": "发热与电池",
+    "subtopic": "续航担忧",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 120,
+    "topic": "做工与耐用",
+    "subtopic": "外观瑕疵／装配",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 129,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 129,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 133,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 133,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 138,
+    "topic": "影像与相机",
+    "subtopic": "录像／回放异常",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 138,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 189,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 202,
+    "topic": "升级与设计",
+    "subtopic": "升级价值",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 202,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 211,
+    "topic": "影像与相机",
+    "subtopic": "录像／回放异常",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 211,
+    "topic": "发热与电池",
+    "subtopic": "发热／卡顿",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 211,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 212,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 223,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 223,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 226,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 232,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 242,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 243,
+    "topic": "系统与连接",
+    "subtopic": "迁移／激活",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 243,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 253,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 253,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 256,
+    "topic": "做工与耐用",
+    "subtopic": "外观瑕疵／装配",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 256,
+    "topic": "供货与售后",
+    "subtopic": "退换争议",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 256,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 259,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 260,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 260,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 270,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 270,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 275,
+    "topic": "升级与设计",
+    "subtopic": "升级价值",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 275,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 280,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 301,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 310,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 314,
+    "topic": "升级与设计",
+    "subtopic": "外观／握持",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 314,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 317,
+    "topic": "做工与耐用",
+    "subtopic": "外观瑕疵／装配",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 317,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 319,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 333,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 333,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 335,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 348,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 351,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 370,
+    "topic": "发热与续航",
+    "subtopic": "",
+    "evidence_type": "褒贬混合评测",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 374,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 382,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 386,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 386,
+    "topic": "影像与相机",
+    "subtopic": "相机键交互",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 386,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 399,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 399,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 408,
+    "topic": "做工与耐用",
+    "subtopic": "跌落耐用性",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 408,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 420,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 420,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 425,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 430,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 434,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 434,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 441,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 441,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 448,
+    "topic": "发热与续航",
+    "subtopic": "",
+    "evidence_type": "褒贬混合评测",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 450,
+    "topic": "系统与连接",
+    "subtopic": "音频异常",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 452,
+    "topic": "影像与相机",
+    "subtopic": "录像／回放异常",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 489,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 489,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 509,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 509,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 532,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 537,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 542,
+    "topic": "发热与电池",
+    "subtopic": "发热／卡顿",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 543,
+    "topic": "发热与电池",
+    "subtopic": "充电体验",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 550,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 551,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 561,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 561,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 565,
+    "topic": "影像与相机",
+    "subtopic": "成像质量",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 569,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 569,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 577,
+    "topic": "触控与显示",
+    "subtopic": "黑屏／色偏",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 594,
+    "topic": "发热与电池",
+    "subtopic": "充电体验",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 596,
+    "topic": "影像与相机",
+    "subtopic": "相机键交互",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 596,
+    "topic": "升级与设计",
+    "subtopic": "外观／握持",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 598,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 598,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 603,
+    "topic": "系统与连接",
+    "subtopic": "连接／兼容",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 607,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 607,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 614,
+    "topic": "做工与耐用",
+    "subtopic": "外观瑕疵／装配",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 614,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 618,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 618,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 632,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 636,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 636,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 642,
+    "topic": "供货与售后",
+    "subtopic": "订单取消",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 671,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 671,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 673,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 676,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 676,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 679,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 686,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 695,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 695,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 703,
+    "topic": "影像与相机",
+    "subtopic": "录像／回放异常",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 703,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 725,
+    "topic": "影像与相机",
+    "subtopic": "成像质量",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 728,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 758,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 758,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 759,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 759,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 766,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 766,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 771,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 786,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 786,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 788,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 788,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 790,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 790,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 799,
+    "topic": "升级与设计",
+    "subtopic": "升级价值",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 799,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 803,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 803,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 815,
+    "topic": "影像与相机",
+    "subtopic": "相机键交互",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 815,
+    "topic": "影像与相机控制",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 822,
+    "topic": "升级与设计",
+    "subtopic": "外观／握持",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 829,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 829,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 842,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 846,
+    "topic": "系统与连接",
+    "subtopic": "应用／系统卡顿",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 846,
+    "topic": "系统与迁移",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 849,
+    "topic": "系统与连接",
+    "subtopic": "连接／兼容",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 864,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 864,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "负面观点",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 868,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 869,
+    "topic": "系统与连接",
+    "subtopic": "迁移／激活",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 871,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 873,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 873,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 890,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 890,
+    "topic": "供货与售后",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 891,
+    "topic": "发热与续航",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 914,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 914,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 916,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 923,
+    "topic": "做工与耐用",
+    "subtopic": "外观瑕疵／装配",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 923,
+    "topic": "供货与售后",
+    "subtopic": "退换争议",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 923,
+    "topic": "做工与耐用性",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 935,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 953,
+    "topic": "价格与维修",
+    "subtopic": "维修费用",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 955,
+    "topic": "价格与维修",
+    "subtopic": "价格波动",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 955,
+    "topic": "价格与维修成本",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 960,
+    "topic": "升级与设计",
+    "subtopic": "外观／握持",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 960,
+    "topic": "升级价值与设计",
+    "subtopic": "",
+    "evidence_type": "亲身体验/测试",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 961,
+    "topic": "发热与电池",
+    "subtopic": "续航担忧",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 965,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 970,
+    "topic": "影像与相机",
+    "subtopic": "相机键交互",
+    "evidence_type": "其他／未区分",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 983,
+    "topic": "供货与售后",
+    "subtopic": "发货等待／缺货",
+    "evidence_type": "亲述／测试线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 1000,
+    "topic": "触控与显示",
+    "subtopic": "断触／无响应",
+    "evidence_type": "报道／转述线索",
+    "source": "TI_selective_code",
+    "span": "",
+    "status": "selective_historical_code"
+  },
+  {
+    "post_id": 1000,
+    "topic": "触控与显示",
+    "subtopic": "",
+    "evidence_type": "问题报道",
+    "source": "historical_TU",
+    "span": "",
+    "status": "historical_issue_not_revalidated"
+  },
+  {
+    "post_id": 452,
+    "topic": "影像与相机",
+    "subtopic": "视频回放",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "回放不能拖进度条",
+    "status": "体验异常"
+  },
+  {
+    "post_id": 483,
+    "topic": "功能可用性",
+    "subtopic": "AI中文支持",
+    "evidence_type": "观点",
+    "source": "stage1_targeted_seed",
+    "span": "Ai功能怎么能不支持中文服务",
+    "status": "功能限制观点"
+  },
+  {
+    "post_id": 543,
+    "topic": "发热与电池",
+    "subtopic": "充电速度",
+    "evidence_type": "体验描述",
+    "source": "stage1_targeted_seed",
+    "span": "就是充电慢了点",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 547,
+    "topic": "宣传与预期",
+    "subtopic": "镜头涂层描述",
+    "evidence_type": "报道",
+    "source": "stage1_targeted_seed",
+    "span": "苹果官网删除了 iPhone 16 系列手机后置镜头配备“抗反射镜头涂层”的宣传内容",
+    "status": "宣传变更报道"
+  },
+  {
+    "post_id": 550,
+    "topic": "价格与维修",
+    "subtopic": "电池维修成本",
+    "evidence_type": "观点",
+    "source": "stage1_targeted_seed",
+    "span": "官方的电池都够买一台低配的红米手机了",
+    "status": "成本不满"
+  },
+  {
+    "post_id": 596,
+    "topic": "升级与设计",
+    "subtopic": "配色",
+    "evidence_type": "观点",
+    "source": "stage1_targeted_seed",
+    "span": "沙漠金略土略土",
+    "status": "主观偏好"
+  },
+  {
+    "post_id": 596,
+    "topic": "影像与相机",
+    "subtopic": "按键交互",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "侧边按键刚上手好尴尬",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 603,
+    "topic": "系统与连接",
+    "subtopic": "电脑连接",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "iphone16pro连接电脑（win11)闪断",
+    "status": "体验异常"
+  },
+  {
+    "post_id": 627,
+    "topic": "价格与维修",
+    "subtopic": "价格配置",
+    "evidence_type": "评测",
+    "source": "stage1_targeted_seed",
+    "span": "是不是有点太寒碜了",
+    "status": "价值不满"
+  },
+  {
+    "post_id": 639,
+    "topic": "发热与电池",
+    "subtopic": "续航",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "都赶不上13pro的续航",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 642,
+    "topic": "供货与售后",
+    "subtopic": "订单取消",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "把我的订单取消了",
+    "status": "交易异常"
+  },
+  {
+    "post_id": 650,
+    "topic": "升级与设计",
+    "subtopic": "整体体验",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "不咋好用,退货",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 678,
+    "topic": "影像与相机",
+    "subtopic": "人像焦段",
+    "evidence_type": "转述",
+    "source": "stage1_targeted_seed",
+    "span": "没有3倍人像焦段感觉很难受",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 817,
+    "topic": "影像与相机",
+    "subtopic": "按键学习成本",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "用了3天的时间自适应了「相机控制」",
+    "status": "学习成本线索"
+  },
+  {
+    "post_id": 849,
+    "topic": "系统与连接",
+    "subtopic": "WiFi规格",
+    "evidence_type": "未区分",
+    "source": "stage1_targeted_seed",
+    "span": "wifi7不支持4K Qam",
+    "status": "规格限制线索"
+  },
+  {
+    "post_id": 869,
+    "topic": "系统与连接",
+    "subtopic": "数据迁移",
+    "evidence_type": "亲述",
+    "source": "stage1_targeted_seed",
+    "span": "愣是拖了好久才传输完成",
+    "status": "体验不满"
+  },
+  {
+    "post_id": 900,
+    "topic": "影像与相机",
+    "subtopic": "按键交互",
+    "evidence_type": "观点",
+    "source": "stage1_targeted_seed",
+    "span": "相机控制键堪称失败",
+    "status": "体验观点"
+  },
+  {
+    "post_id": 953,
+    "topic": "价格与维修",
+    "subtopic": "相机键维修成本",
+    "evidence_type": "推测",
+    "source": "stage1_targeted_seed",
+    "span": "维修价格估计非常惊人",
+    "status": "成本担忧"
+  },
+  {
+    "post_id": 970,
+    "topic": "影像与相机",
+    "subtopic": "按键交互",
+    "evidence_type": "观点",
+    "source": "stage1_targeted_seed",
+    "span": "想过不好用,没想过这么难用",
+    "status": "体验不满"
+  }
+]

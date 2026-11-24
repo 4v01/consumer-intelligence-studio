@@ -1,0 +1,10 @@
+from pathlib import Path
+import json,re
+from collections import Counter
+from consumer_intelligence.workbench import load
+ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'examples/web'; OUT=ROOT/'outputs_tu8';OUT.mkdir(exist_ok=True)
+d,specs=load(ROOT);d['version']='0.3.7';tokens=json.loads((WEB/'tokens.json').read_text());css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in tokens.items())+'}'+(WEB/'theme.css').read_text()
+def payload(x):return json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
+client={k:d[k] for k in ('posts','issues','aspects','events')};(OUT/'TU_Dashboard.html').write_text((WEB/'dashboard.html').read_text().replace('__THEME__',css).replace('__JS__',(WEB/'dashboard.js').read_text()).replace('__DATA__',payload(client)))
+work=(ROOT/'examples/tu_workbench.html').read_text();work=re.sub(r'<style>.*?</style>',lambda _: '<style>'+css+'</style>',work,count=1,flags=re.S).replace('V0.3.6 · Offline / Prototype','V0.3.7 · Offline / Review').replace('__WORKBENCH_DATA__',payload(d));(OUT/'TU_Workbench.html').write_text(work)
+issues=d['issues'];posts=d['posts'];a=d['aspects'];summary={'n':len(posts),'ti':dict(Counter(p['original_sentiment'] for p in posts)),'tu':dict(Counter(p['revised_sentiment'] for p in posts)),'issue_posts':len({x['post_id'] for x in issues}),'issue_units':len(issues),'spans':sum(x['has_span'] for x in issues),'topics':dict(Counter(x['topic'] for x in issues)),'span_topics':dict(Counter(x['topic'] for x in issues if x['has_span'])),'aspect_posts':len({x['post_id'] for x in a}),'aspect_n':len(a),'events':len(d['events']),'event_posts':len({p for x in d['events'] for p in x['members']}),'quotes':{t:next(({'id':x['post_id'],'span':x['span']} for x in a if x['aspect']==t and x['polarity']=='Negative' and x['evidence_type']=='亲述'),None) for t in ['触控与显示','系统与连接','影像与相机']}};(OUT/'deck_data.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2));print(summary)

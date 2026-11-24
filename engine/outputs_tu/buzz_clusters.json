@@ -1,0 +1,190 @@
+[
+  {
+    "cluster_id": 9,
+    "members": [
+      194,
+      698,
+      742,
+      800,
+      864,
+      957
+    ],
+    "representative_id": 742,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 1,
+    "members": [
+      20,
+      87,
+      440
+    ],
+    "representative_id": 20,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 8,
+    "members": [
+      180,
+      589,
+      879
+    ],
+    "representative_id": 879,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 15,
+    "members": [
+      547,
+      768,
+      992
+    ],
+    "representative_id": 992,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 18,
+    "members": [
+      738,
+      773,
+      982
+    ],
+    "representative_id": 773,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 0,
+    "members": [
+      5,
+      830
+    ],
+    "representative_id": 5,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 2,
+    "members": [
+      41,
+      927
+    ],
+    "representative_id": 41,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 3,
+    "members": [
+      92,
+      242
+    ],
+    "representative_id": 92,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 4,
+    "members": [
+      149,
+      643
+    ],
+    "representative_id": 643,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 5,
+    "members": [
+      155,
+      449
+    ],
+    "representative_id": 155,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 6,
+    "members": [
+      165,
+      875
+    ],
+    "representative_id": 875,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 7,
+    "members": [
+      166,
+      231
+    ],
+    "representative_id": 231,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 10,
+    "members": [
+      210,
+      665
+    ],
+    "representative_id": 665,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 11,
+    "members": [
+      213,
+      986
+    ],
+    "representative_id": 213,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 12,
+    "members": [
+      223,
+      351
+    ],
+    "representative_id": 223,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 13,
+    "members": [
+      386,
+      842
+    ],
+    "representative_id": 842,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 14,
+    "members": [
+      485,
+      675
+    ],
+    "representative_id": 675,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 16,
+    "members": [
+      631,
+      973
+    ],
+    "representative_id": 631,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 17,
+    "members": [
+      646,
+      729
+    ],
+    "representative_id": 646,
+    "method": "character_tfidf_dbscan"
+  },
+  {
+    "cluster_id": 19,
+    "members": [
+      801,
+      902
+    ],
+    "representative_id": 801,
+    "method": "character_tfidf_dbscan"
+  }
+]
