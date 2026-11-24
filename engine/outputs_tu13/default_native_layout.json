@@ -1,0 +1,27 @@
+{
+  "schema": "ci.deck.v3",
+  "snapshot": "be6162fe63b1bff36bad0ec8e282c8151f8087cd27c564b16feb957c54354075",
+  "copy": {
+    "kind": "full",
+    "filters": {
+      "date": "",
+      "platform": "",
+      "sentiment": "",
+      "topic": "",
+      "subtopic": "",
+      "evidence": "",
+      "q": "",
+      "sentiment_basis": "",
+      "other_sentiment": ""
+    },
+    "snapshot": "be6162fe63b1bff36bad0ec8e282c8151f8087cd27c564b16feb957c54354075"
+  },
+  "edits": {},
+  "title": "触控声量集中，供货与系统更具亲述体验线索",
+  "subtitle": "分离声量、证据来源与情感口径，识别新品传播风险和真实使用旅程中的摩擦。",
+  "actions": [
+    "优先验证系统与交付摩擦",
+    "验证影像创新价值",
+    "分离报道与亲述体验"
+  ]
+}

@@ -1,0 +1,4 @@
+.......................................                                  [100%]
+39 passed in 5.87s
+Browser Composer: PASS — 22-chart catalog, native template default export, drag-drop, click insert, undo, custom export, valid ZIP, one slide, three pictures, zero JS errors.
+PowerPoint: reference and custom PPTX converted to PDF and PNG; visual check completed.

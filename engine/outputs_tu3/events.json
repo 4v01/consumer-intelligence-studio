@@ -1,0 +1,898 @@
+{
+  "reviewed_pairs": 42,
+  "candidate_pairs": 42,
+  "relations": {
+    "same_event": 26,
+    "different": 5,
+    "same_theme": 10,
+    "uncertain": 1
+  },
+  "events": [
+    {
+      "event_key": "battery_response",
+      "members": [
+        180,
+        589,
+        879
+      ],
+      "buzz": 3,
+      "platforms": {
+        "新浪微博": 2,
+        "微信公众号": 1
+      },
+      "dates": {
+        "2024-09-23": 2,
+        "2024-09-22": 1
+      }
+    },
+    {
+      "event_key": "camera_key_comment",
+      "members": [
+        92,
+        242
+      ],
+      "buzz": 2,
+      "platforms": {
+        "凤凰新闻 APP": 1,
+        "新浪网": 1
+      },
+      "dates": {
+        "2024-09-24": 2
+      }
+    },
+    {
+      "event_key": "coating_removal",
+      "members": [
+        547,
+        768,
+        992
+      ],
+      "buzz": 3,
+      "platforms": {
+        "新浪微博": 2,
+        "搜狐新闻 APP": 1
+      },
+      "dates": {
+        "2024-09-23": 1,
+        "2024-09-22": 2
+      }
+    },
+    {
+      "event_key": "comparison_article",
+      "members": [
+        166,
+        231
+      ],
+      "buzz": 2,
+      "platforms": {
+        "搜狐新闻 APP": 1,
+        "微信公众号": 1
+      },
+      "dates": {
+        "2024-09-22": 2
+      }
+    },
+    {
+      "event_key": "ifixit_repair",
+      "members": [
+        194,
+        698,
+        742,
+        800,
+        864,
+        957
+      ],
+      "buzz": 6,
+      "platforms": {
+        "新浪微博": 6
+      },
+      "dates": {
+        "2024-09-24": 6
+      }
+    },
+    {
+      "event_key": "panel_speculation",
+      "members": [
+        485,
+        675
+      ],
+      "buzz": 2,
+      "platforms": {
+        "百度 APP": 1,
+        "UC头条 APP": 1
+      },
+      "dates": {
+        "2024-09-23": 2
+      }
+    },
+    {
+      "event_key": "touch_report",
+      "members": [
+        223,
+        351
+      ],
+      "buzz": 2,
+      "platforms": {
+        "新浪微博": 1,
+        "网易新闻 APP": 1
+      },
+      "dates": {
+        "2024-09-23": 2
+      }
+    },
+    {
+      "event_key": "touch_repost",
+      "members": [
+        386,
+        842
+      ],
+      "buzz": 2,
+      "platforms": {
+        "新浪微博": 2
+      },
+      "dates": {
+        "2024-09-24": 2
+      }
+    }
+  ],
+  "reviewed_event_posts": 22,
+  "envelopes": [
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "e347afe674f20b0bdee9d16e3fc79795088a34514ad10e6598487a738974be30",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "194:698",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "59c38925096b8c6f4aa5305ae9569ccdbe0e86d247351c14f30800d32b91b48b",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "194:742",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "3285352d809a82e7d49e2d303cb1edadf69db863c366ef2f418dd9649d4962ea",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "194:800",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "8c2661cbf46b7850a87cd087e6aee57b056ac798c02a3d3e501775ab40a63e9a",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "194:864",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "3f8c315c14a878a1a58d96dc284929e5f040a8066cff1dcfb01752326d27401b",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "194:957",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "10a259da20c3c69dc06f9cfe7e40bf49180c1b2196297a9d64bd5dbef2e0db96",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "698:742",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "d1193561a21953a35ca8bce6540049539fe5eaa041a273ad544742e73781dcd9",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "698:800",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "df6607ee7eb7cac12fcef984a0ddbc9f39f28d60c64d15773649ef87b3769f0b",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "698:864",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "d0a5d3d72ef4f68c76a634a40cd29fea9bea6edb3751edb78e6602d7b5f8cf93",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "698:957",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "a182943d089e994be463bdc343789e3c4bfc4b24465f8b1e01fcf9ac28b8a44c",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "742:800",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "16282fe0f92afd065d9f540e0548b4d6af3554f43251151b813e3eb7a0fbf628",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "742:864",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "1b50c7bbd16955074506efa67e199f3f286bf658da918d8e5ec4324ab2208687",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "742:957",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "acb7321c7e7a51bbf518f64a47b4f2318e23a7e6e87b193fb14f889ae874cfee",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "800:864",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "afd7953d727df29f3981052f9d867c26d961f95588942a490d10db5d4c0c05fe",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "800:957",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "f2f7ff6351c8674977022ead2222aba82b69b943c90b522b9f72e1549a159932",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "864:957",
+        "relation": "same_event",
+        "span_a": "iFixit",
+        "span_b": "iFixit",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "861c33f60c221f68ab17f5bd83c928db920ba489b4c95edb5fa9e8708858529f",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "20:87",
+        "relation": "different",
+        "span_a": "",
+        "span_b": "",
+        "reason": "非目标产品推广或无关话题标签重叠"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c2d9ced540f1c3274f2fc7cf4b12a9e6af3385a2cc03986a258b59e437e65d66",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "20:440",
+        "relation": "different",
+        "span_a": "",
+        "span_b": "",
+        "reason": "非目标产品推广或无关话题标签重叠"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "1631df01dcbcf088204db5bcb63042dd2bb8899040701ba199b897e7c9d01d63",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "87:440",
+        "relation": "different",
+        "span_a": "",
+        "span_b": "",
+        "reason": "非目标产品推广或无关话题标签重叠"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "b01aaec5198afabe55468eb5f0a084709fcc9dafd1411b7fe7c7eda735678526",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "180:589",
+        "relation": "same_event",
+        "span_a": "设备是肯定没有问题的",
+        "span_b": "设备是肯定没有问题的",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "7c6d881ea282ad37ee8d9e8303e0ae5d8f9b257a17875584f59be834b08a96e8",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "180:879",
+        "relation": "same_event",
+        "span_a": "设备是肯定没有问题的",
+        "span_b": "设备是肯定没有问题的",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c2655a997d61f928aaf537e102e03a540b98740ba9950213253718ad4ea7b83e",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "589:879",
+        "relation": "same_event",
+        "span_a": "设备是肯定没有问题的",
+        "span_b": "设备是肯定没有问题的",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c3da93e1f0dec4b0d042b21719a93b307352d5de3e0179c59b41dbb38a38b2c9",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "547:768",
+        "relation": "same_event",
+        "span_a": "抗反射镜头涂层",
+        "span_b": "抗反射镜头涂层",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "bb1c178c7284b8096b6390022fdfd349be4bde50ace193eeb1380ae68a1702e8",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "547:992",
+        "relation": "same_event",
+        "span_a": "抗反射镜头涂层",
+        "span_b": "抗反射镜头涂层",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c15a0e2ee0a82fe0b4806a196901a946ac65ce7cddee38dcfcc785c9792dad82",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "768:992",
+        "relation": "same_event",
+        "span_a": "抗反射镜头涂层",
+        "span_b": "抗反射镜头涂层",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "591a8dfc6f379b7a5179622bf8f0967087296ad89aecea655bd5753c7f5fd18b",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "738:773",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c34fa03a13e944e7a1e820f488c423a50f1647248be6b05d217b71907932d866",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "738:982",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c7bee1f3fa08768f749b281ecf5c2b3eee558751d0cc624badf5930547088095",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "773:982",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "c4ce695789c38bc243712ec45bfbffc9c64c5dbc957a443125324a7d8c6e3da4",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "5:830",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "d9802291f679e036d02fac03ce84698803117e2f063a849de169d5fccd71dc1a",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "41:927",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "f5901092fe3624e1ea3f404b81880cdde120863eec1a51c0ceda8f79e5003882",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "92:242",
+        "relation": "same_event",
+        "span_a": "李楠",
+        "span_b": "李楠",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "023f7ae3aa0f86570cca6f036dd3513f5122f267c55afeb96c7130b3b3ead111",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "149:643",
+        "relation": "different",
+        "span_a": "",
+        "span_b": "",
+        "reason": "非目标产品推广或无关话题标签重叠"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "9ac793caaad9f72774a1e52227faec67c5912f45e1a25624cf5f05a4fb4d22b3",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "155:449",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "53099fd3599f737f31dfed27d102e87012f29ca936b9aeb29d72290fc34061f1",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "165:875",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "db0a25abe5377042e1bfeca4ce4ba474f1de8efe4458a17096e9897d7e87b028",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "166:231",
+        "relation": "same_event",
+        "span_a": "苹果5使用的还是“浴霸”对角双摄的设计",
+        "span_b": "苹果5使用的还是“浴霸”对角双摄的设计",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "6f239120d0d14db2bfa21f41557d4cb5d954fa6565f28d509a39b33a58f80444",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "210:665",
+        "relation": "uncertain",
+        "span_a": "",
+        "span_b": "",
+        "reason": "标题几乎一致，但无法验证具体拆解事件来源"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "982385ca6076d4ecb2285829496fb82a9d808168cfd5100adcc1eae158162e5d",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "213:986",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "8eb79bf579980aee65262a7249f4c910b99da190d8bdf12e79e86f0f5a912e76",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "223:351",
+        "relation": "same_event",
+        "span_a": "勇气MAX",
+        "span_b": "勇气MAX",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "086db82af17f1a4d22dfd08092319d9fe1d06cb454c6bc84375f319aa184cf8e",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "386:842",
+        "relation": "same_event",
+        "span_a": "大老客大大",
+        "span_b": "大老客大大",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "86957ab068f1463b7b79c895f53a0a6b1fa213de382b838f21e520c8077353a2",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "485:675",
+        "relation": "same_event",
+        "span_a": "京东方",
+        "span_b": "京东方",
+        "reason": "两帖可见内容共享具体报道或转载主体及事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "066b39928f6e9b45313ac652f35a156ac431accaf0fb3fc4644b6be3d1887727",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "631:973",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "6704626e1b90e92b55e51f051c444278ed3671f6361b344b356ba75c98905686",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "646:729",
+        "relation": "different",
+        "span_a": "",
+        "span_b": "",
+        "reason": "非目标产品推广或无关话题标签重叠"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    },
+    {
+      "prompt_id": "event_pair",
+      "prompt_version": "1.0.0",
+      "prompt_sha256": "1b867a79c95de4697e464b03299d8fb93541d4aa47467dba481d4c17d13be5cc",
+      "input_sha256": "841b804ef789b0066c6c1a45f4d1146a0454f4102a6e5fa3386f0e607fe6135d",
+      "model": "GPT-6.2 dialogue",
+      "model_revision": null,
+      "source": "targeted_dialogue_review",
+      "parameters": {},
+      "result": {
+        "pair_id": "801:902",
+        "relation": "same_theme",
+        "span_a": "",
+        "span_b": "",
+        "reason": "共享话题、模板或市场讨论，但没有足够共同事件细节"
+      },
+      "prompt_execution": "schema_validated_dialogue_not_api"
+    }
+  ],
+  "warning": "Reviewed shared report families, not verified incidents; scope restricted to lexical candidates."
+}

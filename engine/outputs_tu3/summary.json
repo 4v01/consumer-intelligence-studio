@@ -1,0 +1,1290 @@
+{
+  "aspects": {
+    "posts": 1000,
+    "observations": 164,
+    "covered_posts": 128,
+    "topics": {
+      "影像与相机": {
+        "Negative": 12,
+        "Positive": 3,
+        "Neutral": 9
+      },
+      "功能可用性": {
+        "Negative": 1
+      },
+      "发热与电池": {
+        "Positive": 4,
+        "Negative": 10,
+        "Neutral": 2
+      },
+      "宣传与预期": {
+        "Neutral": 3,
+        "Negative": 1
+      },
+      "价格与维修": {
+        "Positive": 3,
+        "Negative": 12,
+        "Neutral": 1
+      },
+      "升级与设计": {
+        "Negative": 13,
+        "Positive": 3
+      },
+      "系统与连接": {
+        "Negative": 16,
+        "Neutral": 1,
+        "Positive": 1
+      },
+      "供货与售后": {
+        "Negative": 18,
+        "Positive": 2
+      },
+      "触控与显示": {
+        "Neutral": 15,
+        "Negative": 8,
+        "Positive": 4
+      },
+      "做工与耐用": {
+        "Positive": 1,
+        "Negative": 5,
+        "Neutral": 1
+      },
+      "配件体验": {
+        "Negative": 1
+      }
+    },
+    "subtopics": [
+      {
+        "topic": "价格与维修",
+        "subtopic": "价格水平",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "价格波动",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "价格配置",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "换购补贴",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "电池维修成本",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "相机键维修成本",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "维修便利性",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "维修便利性",
+        "polarity": "Positive",
+        "posts": 3
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "维修成本",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "维修费用",
+        "polarity": "Negative",
+        "posts": 4
+      },
+      {
+        "topic": "价格与维修",
+        "subtopic": "配置价值",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "供货与售后",
+        "subtopic": "发货等待",
+        "polarity": "Negative",
+        "posts": 13
+      },
+      {
+        "topic": "供货与售后",
+        "subtopic": "发货速度",
+        "polarity": "Positive",
+        "posts": 2
+      },
+      {
+        "topic": "供货与售后",
+        "subtopic": "缺货",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "供货与售后",
+        "subtopic": "订单取消",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "供货与售后",
+        "subtopic": "退换货",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "做工",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "划痕",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "后盖装配",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "外观瑕疵",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "耐用性担忧",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "边框变形",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "边角耐用性",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "镜头进灰",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "功能可用性",
+        "subtopic": "AI中文支持",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "创新价值",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "升级感知",
+        "polarity": "Negative",
+        "posts": 6
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "握持",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "整体体验",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "配色",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "配色",
+        "polarity": "Positive",
+        "posts": 3
+      },
+      {
+        "topic": "升级与设计",
+        "subtopic": "重量与握持",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "充电速度",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "发热",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "发热",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "散热",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "散热",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "续航",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "续航",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "续航",
+        "polarity": "Positive",
+        "posts": 3
+      },
+      {
+        "topic": "发热与电池",
+        "subtopic": "重度续航",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "宣传与预期",
+        "subtopic": "镜头涂层宣传",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "宣传与预期",
+        "subtopic": "镜头涂层宣传",
+        "polarity": "Neutral",
+        "posts": 2
+      },
+      {
+        "topic": "宣传与预期",
+        "subtopic": "镜头涂层描述",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "交互学习成本",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "人像焦段",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "录像掉帧",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "录像掉帧",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "成像质量",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "成像质量",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "拍照效果",
+        "polarity": "Positive",
+        "posts": 2
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "按键交互",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "按键位置",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "按键学习成本",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "相机卡顿",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "相机键交互",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "相机键交互",
+        "polarity": "Neutral",
+        "posts": 5
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "相机闪退",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "视频回放",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "视频闪屏",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "镜头鬼影",
+        "polarity": "Neutral",
+        "posts": 2
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "WiFi规格",
+        "polarity": "Neutral",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "应用下载",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "应用兼容",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "应用卡顿",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "应用显示",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "应用闪退",
+        "polarity": "Negative",
+        "posts": 2
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "数据迁移",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "电脑连接",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "相册权限",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "系统卡顿",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "系统更新",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "迁移／激活",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "音频",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "刷新率",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "屏幕观感",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "屏幕质量",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "屏幕边框",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "断触",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "断触解决",
+        "polarity": "Positive",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "断触／无响应",
+        "polarity": "Negative",
+        "posts": 3
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "断触／无响应",
+        "polarity": "Neutral",
+        "posts": 15
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "色偏",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "误触",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "触控与显示",
+        "subtopic": "黑屏",
+        "polarity": "Negative",
+        "posts": 1
+      },
+      {
+        "topic": "配件体验",
+        "subtopic": "贴膜适配",
+        "polarity": "Negative",
+        "posts": 1
+      }
+    ],
+    "warning": "Targeted sample; no population-level aspect sentiment rate."
+  },
+  "issues": [
+    {
+      "topic": "触控与显示",
+      "buzz": 37,
+      "with_span": 23,
+      "firsthand_experience": 5,
+      "report": 15,
+      "legacy_only": 14,
+      "sentiment": {
+        "0": 24,
+        "-1": 12,
+        "2": 1
+      },
+      "platforms": {
+        "新浪微博": 15,
+        "抖音 APP": 1,
+        "搜狐新闻 APP": 5,
+        "百度贴吧": 3,
+        "今日头条": 2,
+        "搜狐": 3,
+        "小红书 APP": 3,
+        "网易新闻 APP": 1,
+        "微信公众号": 2,
+        "UC头条 APP": 1,
+        "腾讯新闻 APP": 1
+      },
+      "dates": {
+        "2024-09-24": 16,
+        "2024-09-23": 19,
+        "2024-09-22": 2
+      },
+      "subtopics": {
+        "断触／无响应": 31,
+        "黑屏": 1,
+        "黑屏／色偏": 2,
+        "误触": 1,
+        "刷新率": 1,
+        "色偏": 1,
+        "断触": 1
+      },
+      "post_ids": [
+        18,
+        36,
+        49,
+        52,
+        175,
+        223,
+        226,
+        232,
+        253,
+        301,
+        319,
+        333,
+        351,
+        386,
+        399,
+        489,
+        509,
+        532,
+        551,
+        561,
+        569,
+        577,
+        632,
+        636,
+        686,
+        759,
+        766,
+        786,
+        790,
+        803,
+        842,
+        868,
+        873,
+        914,
+        935,
+        965,
+        1000
+      ]
+    },
+    {
+      "topic": "影像与相机",
+      "buzz": 25,
+      "with_span": 20,
+      "firsthand_experience": 6,
+      "report": 10,
+      "legacy_only": 5,
+      "sentiment": {
+        "0": 11,
+        "-1": 12,
+        "2": 2
+      },
+      "platforms": {
+        "新浪微博": 9,
+        "网易": 1,
+        "APPLE支持社区": 1,
+        "搜狐": 2,
+        "小红书 APP": 4,
+        "今日头条": 1,
+        "抖音 APP": 2,
+        "哔哩哔哩APP": 1,
+        "一点资讯": 1,
+        "快手 APP": 1,
+        "凤凰新闻 APP": 1,
+        "新浪网": 1
+      },
+      "dates": {
+        "2024-09-24": 8,
+        "2024-09-23": 12,
+        "2024-09-22": 5
+      },
+      "subtopics": {
+        "相机键交互": 10,
+        "相机卡顿": 1,
+        "相机闪退": 1,
+        "成像质量": 4,
+        "录像／回放异常": 4,
+        "视频闪屏": 1,
+        "录像掉帧": 2,
+        "镜头鬼影": 2,
+        "交互学习成本": 2,
+        "按键位置": 1,
+        "视频回放": 1,
+        "按键交互": 3,
+        "人像焦段": 1,
+        "按键学习成本": 1
+      },
+      "post_ids": [
+        11,
+        22,
+        64,
+        75,
+        92,
+        109,
+        138,
+        211,
+        242,
+        259,
+        280,
+        310,
+        335,
+        386,
+        452,
+        565,
+        596,
+        678,
+        703,
+        725,
+        815,
+        817,
+        900,
+        935,
+        970
+      ]
+    },
+    {
+      "topic": "价格与维修",
+      "buzz": 22,
+      "with_span": 12,
+      "firsthand_experience": 0,
+      "report": 1,
+      "legacy_only": 10,
+      "sentiment": {
+        "-1": 8,
+        "0": 8,
+        "2": 6
+      },
+      "platforms": {
+        "小红书 APP": 2,
+        "抖音 APP": 6,
+        "今日头条": 3,
+        "新浪微博": 8,
+        "趣头条 APP": 1,
+        "网易新闻 APP": 1,
+        "搜狐": 1
+      },
+      "dates": {
+        "2024-09-22": 4,
+        "2024-09-24": 15,
+        "2024-09-23": 3
+      },
+      "subtopics": {
+        "维修成本": 2,
+        "维修费用": 8,
+        "价格波动": 9,
+        "配置价值": 1,
+        "换购补贴": 1,
+        "电池维修成本": 1,
+        "价格配置": 1,
+        "价格水平": 1,
+        "相机键维修成本": 1
+      },
+      "post_ids": [
+        30,
+        51,
+        65,
+        81,
+        95,
+        146,
+        382,
+        441,
+        537,
+        550,
+        598,
+        627,
+        633,
+        673,
+        676,
+        741,
+        788,
+        829,
+        864,
+        916,
+        953,
+        955
+      ]
+    },
+    {
+      "topic": "供货与售后",
+      "buzz": 20,
+      "with_span": 18,
+      "firsthand_experience": 6,
+      "report": 0,
+      "legacy_only": 2,
+      "sentiment": {
+        "-1": 18,
+        "0": 1,
+        "9": 1
+      },
+      "platforms": {
+        "黑猫投诉": 2,
+        "抖音 APP": 3,
+        "百度贴吧": 2,
+        "小红书 APP": 10,
+        "UC头条 APP": 1,
+        "新浪微博": 1,
+        "今日头条": 1
+      },
+      "dates": {
+        "2024-09-22": 5,
+        "2024-09-23": 13,
+        "2024-09-24": 2
+      },
+      "subtopics": {
+        "发货等待": 13,
+        "发货等待／缺货": 10,
+        "退换争议": 2,
+        "退换货": 2,
+        "订单取消": 1,
+        "缺货": 2
+      },
+      "post_ids": [
+        26,
+        106,
+        129,
+        133,
+        256,
+        260,
+        270,
+        374,
+        512,
+        619,
+        642,
+        679,
+        704,
+        758,
+        871,
+        890,
+        896,
+        923,
+        931,
+        983
+      ]
+    },
+    {
+      "topic": "升级与设计",
+      "buzz": 19,
+      "with_span": 13,
+      "firsthand_experience": 1,
+      "report": 0,
+      "legacy_only": 6,
+      "sentiment": {
+        "-1": 14,
+        "2": 4,
+        "0": 1
+      },
+      "platforms": {
+        "今日头条": 9,
+        "小红书 APP": 2,
+        "新浪微博": 3,
+        "快手 APP": 1,
+        "抖音 APP": 3,
+        "微信公众号": 1
+      },
+      "dates": {
+        "2024-09-22": 9,
+        "2024-09-23": 7,
+        "2024-09-24": 3
+      },
+      "subtopics": {
+        "创新价值": 3,
+        "升级价值": 4,
+        "升级感知": 6,
+        "外观／握持": 4,
+        "配色": 2,
+        "整体体验": 1,
+        "重量与握持": 1
+      },
+      "post_ids": [
+        62,
+        68,
+        76,
+        81,
+        98,
+        173,
+        202,
+        232,
+        275,
+        314,
+        430,
+        548,
+        596,
+        650,
+        720,
+        771,
+        799,
+        822,
+        960
+      ]
+    },
+    {
+      "topic": "系统与连接",
+      "buzz": 18,
+      "with_span": 17,
+      "firsthand_experience": 15,
+      "report": 0,
+      "legacy_only": 1,
+      "sentiment": {
+        "9": 1,
+        "-1": 15,
+        "0": 1,
+        "2": 1
+      },
+      "platforms": {
+        "抖音 APP": 4,
+        "小红书 APP": 6,
+        "百度 APP": 1,
+        "百度贴吧": 1,
+        "今日头条": 1,
+        "哔哩哔哩APP": 4,
+        "APPLE支持社区": 1
+      },
+      "dates": {
+        "2024-09-22": 10,
+        "2024-09-23": 8
+      },
+      "subtopics": {
+        "迁移／激活": 3,
+        "应用兼容": 3,
+        "应用／系统卡顿": 9,
+        "系统更新": 1,
+        "系统卡顿": 3,
+        "应用卡顿": 1,
+        "应用闪退": 2,
+        "音频": 1,
+        "音频异常": 1,
+        "电脑连接": 1,
+        "连接／兼容": 2,
+        "应用下载": 1,
+        "相册权限": 1,
+        "WiFi规格": 1,
+        "数据迁移": 1
+      },
+      "post_ids": [
+        14,
+        94,
+        212,
+        243,
+        348,
+        420,
+        425,
+        434,
+        450,
+        542,
+        603,
+        607,
+        618,
+        671,
+        695,
+        846,
+        849,
+        869
+      ]
+    },
+    {
+      "topic": "发热与电池",
+      "buzz": 12,
+      "with_span": 11,
+      "firsthand_experience": 4,
+      "report": 2,
+      "legacy_only": 1,
+      "sentiment": {
+        "2": 3,
+        "9": 1,
+        "-1": 7,
+        "0": 1
+      },
+      "platforms": {
+        "知乎": 1,
+        "抖音 APP": 1,
+        "百度 APP": 1,
+        "小红书 APP": 4,
+        "36氪": 1,
+        "快手 APP": 2,
+        "新浪微博": 2
+      },
+      "dates": {
+        "2024-09-23": 7,
+        "2024-09-22": 4,
+        "2024-09-24": 1
+      },
+      "subtopics": {
+        "续航": 3,
+        "发热": 3,
+        "续航担忧": 2,
+        "发热／卡顿": 2,
+        "散热": 1,
+        "充电速度": 3,
+        "重度续航": 2,
+        "充电体验": 2
+      },
+      "post_ids": [
+        89,
+        94,
+        119,
+        211,
+        370,
+        448,
+        542,
+        543,
+        594,
+        639,
+        891,
+        961
+      ]
+    },
+    {
+      "topic": "做工与耐用",
+      "buzz": 9,
+      "with_span": 6,
+      "firsthand_experience": 4,
+      "report": 1,
+      "legacy_only": 3,
+      "sentiment": {
+        "-1": 5,
+        "0": 3,
+        "1": 1
+      },
+      "platforms": {
+        "黑猫投诉": 2,
+        "搜狐新闻 APP": 1,
+        "抖音 APP": 1,
+        "新浪微博": 2,
+        "搜狐": 1,
+        "小红书 APP": 2
+      },
+      "dates": {
+        "2024-09-22": 3,
+        "2024-09-24": 5,
+        "2024-09-23": 1
+      },
+      "subtopics": {
+        "耐用性担忧": 1,
+        "外观瑕疵／装配": 5,
+        "划痕": 2,
+        "外观瑕疵": 1,
+        "跌落耐用性": 1,
+        "边角耐用性": 1,
+        "后盖装配": 1,
+        "边框变形": 1,
+        "镜头进灰": 1
+      },
+      "post_ids": [
+        41,
+        120,
+        189,
+        256,
+        317,
+        408,
+        614,
+        728,
+        923
+      ]
+    },
+    {
+      "topic": "宣传与预期",
+      "buzz": 4,
+      "with_span": 4,
+      "firsthand_experience": 0,
+      "report": 4,
+      "legacy_only": 0,
+      "sentiment": {
+        "-1": 2,
+        "0": 2
+      },
+      "platforms": {
+        "新浪微博": 3,
+        "今日头条": 1
+      },
+      "dates": {
+        "2024-09-22": 2,
+        "2024-09-23": 2
+      },
+      "subtopics": {
+        "镜头涂层宣传": 3,
+        "镜头涂层描述": 1
+      },
+      "post_ids": [
+        109,
+        310,
+        547,
+        725
+      ]
+    },
+    {
+      "topic": "功能可用性",
+      "buzz": 1,
+      "with_span": 1,
+      "firsthand_experience": 0,
+      "report": 0,
+      "legacy_only": 0,
+      "sentiment": {
+        "-1": 1
+      },
+      "platforms": {
+        "今日头条": 1
+      },
+      "dates": {
+        "2024-09-24": 1
+      },
+      "subtopics": {
+        "AI中文支持": 1
+      },
+      "post_ids": [
+        483
+      ]
+    },
+    {
+      "topic": "配件体验",
+      "buzz": 1,
+      "with_span": 1,
+      "firsthand_experience": 0,
+      "report": 0,
+      "legacy_only": 0,
+      "sentiment": {
+        "-1": 1
+      },
+      "platforms": {
+        "小红书 APP": 1
+      },
+      "dates": {
+        "2024-09-23": 1
+      },
+      "subtopics": {
+        "贴膜适配": 1
+      },
+      "post_ids": [
+        407
+      ]
+    }
+  ],
+  "issue_posts": 155,
+  "issue_units": 168,
+  "span_units": 126,
+  "events": {
+    "reviewed_pairs": 42,
+    "candidate_pairs": 42,
+    "relations": {
+      "same_event": 26,
+      "different": 5,
+      "same_theme": 10,
+      "uncertain": 1
+    },
+    "events": [
+      {
+        "event_key": "battery_response",
+        "members": [
+          180,
+          589,
+          879
+        ],
+        "buzz": 3,
+        "platforms": {
+          "新浪微博": 2,
+          "微信公众号": 1
+        },
+        "dates": {
+          "2024-09-23": 2,
+          "2024-09-22": 1
+        }
+      },
+      {
+        "event_key": "camera_key_comment",
+        "members": [
+          92,
+          242
+        ],
+        "buzz": 2,
+        "platforms": {
+          "凤凰新闻 APP": 1,
+          "新浪网": 1
+        },
+        "dates": {
+          "2024-09-24": 2
+        }
+      },
+      {
+        "event_key": "coating_removal",
+        "members": [
+          547,
+          768,
+          992
+        ],
+        "buzz": 3,
+        "platforms": {
+          "新浪微博": 2,
+          "搜狐新闻 APP": 1
+        },
+        "dates": {
+          "2024-09-23": 1,
+          "2024-09-22": 2
+        }
+      },
+      {
+        "event_key": "comparison_article",
+        "members": [
+          166,
+          231
+        ],
+        "buzz": 2,
+        "platforms": {
+          "搜狐新闻 APP": 1,
+          "微信公众号": 1
+        },
+        "dates": {
+          "2024-09-22": 2
+        }
+      },
+      {
+        "event_key": "ifixit_repair",
+        "members": [
+          194,
+          698,
+          742,
+          800,
+          864,
+          957
+        ],
+        "buzz": 6,
+        "platforms": {
+          "新浪微博": 6
+        },
+        "dates": {
+          "2024-09-24": 6
+        }
+      },
+      {
+        "event_key": "panel_speculation",
+        "members": [
+          485,
+          675
+        ],
+        "buzz": 2,
+        "platforms": {
+          "百度 APP": 1,
+          "UC头条 APP": 1
+        },
+        "dates": {
+          "2024-09-23": 2
+        }
+      },
+      {
+        "event_key": "touch_report",
+        "members": [
+          223,
+          351
+        ],
+        "buzz": 2,
+        "platforms": {
+          "新浪微博": 1,
+          "网易新闻 APP": 1
+        },
+        "dates": {
+          "2024-09-23": 2
+        }
+      },
+      {
+        "event_key": "touch_repost",
+        "members": [
+          386,
+          842
+        ],
+        "buzz": 2,
+        "platforms": {
+          "新浪微博": 2
+        },
+        "dates": {
+          "2024-09-24": 2
+        }
+      }
+    ],
+    "reviewed_event_posts": 22,
+    "warning": "Reviewed shared report families, not verified incidents; scope restricted to lexical candidates."
+  }
+}

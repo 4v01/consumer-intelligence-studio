@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "mode": "TI",
+  "source": "AC Quiz(1).xlsx",
+  "source_sha256": "1027d4df239f7027eb408d55ea5205948da63c95e2cdaf7ab3fa51c73999fcaa",
+  "records": 1000,
+  "notes": [
+    "Buzz counts posts, not people or verified incidents.",
+    "TI annotations are selective; uncoded does not mean no issue.",
+    "Clusters are lexical similarity groups, not verified events."
+  ]
+}

@@ -1,0 +1,867 @@
+{
+  "sentiment": {
+    "row_dimension": "sentiment",
+    "column_dimension": "sentiment",
+    "metric": "count",
+    "columns": [
+      -1,
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "key": -1,
+        "values": [
+          540,
+          0,
+          0
+        ],
+        "total": 540
+      },
+      {
+        "key": 0,
+        "values": [
+          0,
+          215,
+          0
+        ],
+        "total": 215
+      },
+      {
+        "key": 1,
+        "values": [
+          0,
+          0,
+          245
+        ],
+        "total": 245
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "sentiment",
+    "title": "原始情感结构",
+    "chart_type": "donut",
+    "base": 1000,
+    "filters": {},
+    "mode": "TI"
+  },
+  "daily": {
+    "row_dimension": "date",
+    "column_dimension": "sentiment",
+    "metric": "count",
+    "columns": [
+      -1,
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "key": "2024-09-22",
+        "values": [
+          156,
+          60,
+          61
+        ],
+        "total": 277
+      },
+      {
+        "key": "2024-09-23",
+        "values": [
+          253,
+          113,
+          127
+        ],
+        "total": 493
+      },
+      {
+        "key": "2024-09-24",
+        "values": [
+          131,
+          42,
+          57
+        ],
+        "total": 230
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "daily",
+    "title": "每日声量及情感",
+    "chart_type": "stacked_bar",
+    "base": 1000,
+    "filters": {},
+    "mode": "TI"
+  },
+  "drivers": {
+    "row_dimension": "topic",
+    "column_dimension": "evidence",
+    "metric": "count",
+    "columns": [
+      "亲述／测试线索",
+      "其他／未区分",
+      "报道／转述线索"
+    ],
+    "rows": [
+      {
+        "key": "触控与显示",
+        "values": [
+          4,
+          5,
+          17
+        ],
+        "total": 26
+      },
+      {
+        "key": "价格与维修",
+        "values": [
+          0,
+          12,
+          5
+        ],
+        "total": 17
+      },
+      {
+        "key": "系统与连接",
+        "values": [
+          14,
+          1,
+          0
+        ],
+        "total": 15
+      },
+      {
+        "key": "供货与售后",
+        "values": [
+          12,
+          1,
+          0
+        ],
+        "total": 13
+      },
+      {
+        "key": "影像与相机",
+        "values": [
+          6,
+          2,
+          5
+        ],
+        "total": 13
+      },
+      {
+        "key": "升级与设计",
+        "values": [
+          4,
+          4,
+          0
+        ],
+        "total": 8
+      },
+      {
+        "key": "做工与耐用",
+        "values": [
+          4,
+          1,
+          1
+        ],
+        "total": 6
+      },
+      {
+        "key": "发热与电池",
+        "values": [
+          1,
+          3,
+          2
+        ],
+        "total": 6
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "drivers",
+    "title": "负面问题与证据",
+    "chart_type": "stacked_bar",
+    "base": 540,
+    "filters": {
+      "sentiment": -1
+    },
+    "mode": "TI"
+  },
+  "platform": {
+    "row_dimension": "platform",
+    "column_dimension": "sentiment",
+    "metric": "count",
+    "columns": [
+      -1,
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "key": "抖音 APP",
+        "values": [
+          200,
+          59,
+          56
+        ],
+        "total": 315
+      },
+      {
+        "key": "新浪微博",
+        "values": [
+          119,
+          44,
+          41
+        ],
+        "total": 204
+      },
+      {
+        "key": "今日头条",
+        "values": [
+          56,
+          41,
+          57
+        ],
+        "total": 154
+      },
+      {
+        "key": "小红书 APP",
+        "values": [
+          72,
+          15,
+          19
+        ],
+        "total": 106
+      },
+      {
+        "key": "快手 APP",
+        "values": [
+          36,
+          19,
+          9
+        ],
+        "total": 64
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "platform",
+    "title": "渠道情感结构",
+    "chart_type": "stacked_bar",
+    "base": 1000,
+    "filters": {},
+    "mode": "TI"
+  },
+  "platform_issue": {
+    "row_dimension": "platform",
+    "column_dimension": "topic",
+    "metric": "count",
+    "columns": [
+      "价格与维修",
+      "供货与售后",
+      "做工与耐用",
+      "升级与设计",
+      "发热与电池",
+      "影像与相机",
+      "未编码",
+      "系统与连接",
+      "触控与显示"
+    ],
+    "rows": [
+      {
+        "key": "抖音 APP",
+        "values": [
+          5,
+          3,
+          1,
+          3,
+          1,
+          2,
+          182,
+          3,
+          1
+        ],
+        "total": 200
+      },
+      {
+        "key": "新浪微博",
+        "values": [
+          8,
+          1,
+          0,
+          1,
+          1,
+          6,
+          91,
+          0,
+          12
+        ],
+        "total": 119
+      },
+      {
+        "key": "小红书 APP",
+        "values": [
+          0,
+          5,
+          2,
+          0,
+          1,
+          3,
+          54,
+          5,
+          2
+        ],
+        "total": 72
+      },
+      {
+        "key": "今日头条",
+        "values": [
+          2,
+          1,
+          0,
+          4,
+          0,
+          0,
+          47,
+          1,
+          1
+        ],
+        "total": 56
+      },
+      {
+        "key": "快手 APP",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          1,
+          34,
+          0,
+          0
+        ],
+        "total": 36
+      },
+      {
+        "key": "搜狐新闻 APP",
+        "values": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          5,
+          0,
+          5
+        ],
+        "total": 11
+      },
+      {
+        "key": "百度 APP",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          8,
+          0,
+          0
+        ],
+        "total": 9
+      },
+      {
+        "key": "百度贴吧",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5,
+          1,
+          3
+        ],
+        "total": 9
+      },
+      {
+        "key": "UC头条 APP",
+        "values": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0,
+          1
+        ],
+        "total": 6
+      },
+      {
+        "key": "哔哩哔哩APP",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          4,
+          0
+        ],
+        "total": 5
+      },
+      {
+        "key": "网易新闻 APP",
+        "values": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3,
+          0,
+          0
+        ],
+        "total": 4
+      },
+      {
+        "key": "趣头条 APP",
+        "values": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "total": 3
+      },
+      {
+        "key": "一点资讯",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "total": 2
+      },
+      {
+        "key": "腾讯新闻 APP",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1
+        ],
+        "total": 2
+      },
+      {
+        "key": "黑猫投诉",
+        "values": [
+          0,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "total": 2
+      },
+      {
+        "key": "APPLE支持社区",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "微信公众号",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "新浪网",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "知乎",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "platform_issue",
+    "title": "渠道与问题交叉",
+    "chart_type": "heatmap",
+    "base": 540,
+    "filters": {
+      "sentiment": -1
+    },
+    "mode": "TI"
+  },
+  "model_issue": {
+    "row_dimension": "model",
+    "column_dimension": "topic",
+    "metric": "count",
+    "columns": [
+      "价格与维修",
+      "供货与售后",
+      "做工与耐用",
+      "升级与设计",
+      "发热与电池",
+      "影像与相机",
+      "未编码",
+      "系统与连接",
+      "触控与显示"
+    ],
+    "rows": [
+      {
+        "key": "Pro",
+        "values": [
+          1,
+          3,
+          5,
+          3,
+          0,
+          3,
+          63,
+          7,
+          17
+        ],
+        "total": 101
+      },
+      {
+        "key": "Pro / Plus",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "Pro Max",
+        "values": [
+          1,
+          5,
+          1,
+          3,
+          2,
+          3,
+          112,
+          2,
+          1
+        ],
+        "total": 128
+      },
+      {
+        "key": "Pro Max / Pro",
+        "values": [
+          2,
+          1,
+          0,
+          0,
+          0,
+          1,
+          15,
+          0,
+          4
+        ],
+        "total": 22
+      },
+      {
+        "key": "Pro Max / Pro / Plus",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0
+        ],
+        "total": 2
+      },
+      {
+        "key": "系列／未明确",
+        "values": [
+          13,
+          4,
+          0,
+          2,
+          4,
+          6,
+          248,
+          6,
+          4
+        ],
+        "total": 286
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "model_issue",
+    "title": "机型与问题交叉",
+    "chart_type": "heatmap",
+    "base": 540,
+    "filters": {
+      "sentiment": -1
+    },
+    "mode": "TI"
+  },
+  "touch": {
+    "row_dimension": "subtopic",
+    "column_dimension": "evidence",
+    "metric": "count",
+    "columns": [
+      "亲述／测试线索",
+      "其他／未区分",
+      "报道／转述线索"
+    ],
+    "rows": [
+      {
+        "key": "断触／无响应",
+        "values": [
+          2,
+          5,
+          17
+        ],
+        "total": 24
+      },
+      {
+        "key": "黑屏／色偏",
+        "values": [
+          2,
+          0,
+          0
+        ],
+        "total": 2
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "touch",
+    "title": "触控子问题",
+    "chart_type": "bar",
+    "base": 26,
+    "filters": {
+      "sentiment": -1,
+      "topic": "触控与显示"
+    },
+    "mode": "TI"
+  },
+  "safety": {
+    "row_dimension": "platform",
+    "column_dimension": "sentiment",
+    "metric": "count",
+    "columns": [
+      -1,
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "key": "新浪微博",
+        "values": [
+          22,
+          9,
+          8
+        ],
+        "total": 39
+      },
+      {
+        "key": "今日头条",
+        "values": [
+          6,
+          10,
+          11
+        ],
+        "total": 27
+      },
+      {
+        "key": "抖音 APP",
+        "values": [
+          4,
+          0,
+          1
+        ],
+        "total": 5
+      },
+      {
+        "key": "搜狐",
+        "values": [
+          0,
+          1,
+          3
+        ],
+        "total": 4
+      },
+      {
+        "key": "微信公众号",
+        "values": [
+          0,
+          2,
+          1
+        ],
+        "total": 3
+      },
+      {
+        "key": "百度 APP",
+        "values": [
+          1,
+          0,
+          2
+        ],
+        "total": 3
+      },
+      {
+        "key": "快手 APP",
+        "values": [
+          2,
+          0,
+          0
+        ],
+        "total": 2
+      },
+      {
+        "key": "搜狐新闻 APP",
+        "values": [
+          2,
+          0,
+          0
+        ],
+        "total": 2
+      },
+      {
+        "key": "网易新闻 APP",
+        "values": [
+          1,
+          0,
+          1
+        ],
+        "total": 2
+      },
+      {
+        "key": "UC头条 APP",
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "小红书 APP",
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "手机新浪网",
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "知乎",
+        "values": [
+          0,
+          1,
+          0
+        ],
+        "total": 1
+      },
+      {
+        "key": "趣头条 APP",
+        "values": [
+          1,
+          0,
+          0
+        ],
+        "total": 1
+      }
+    ],
+    "note": "Distinct posts per cell; multilabel rows/columns may overlap. Rates are fractions; null means undefined.",
+    "id": "safety",
+    "title": "安全话题渠道",
+    "chart_type": "bar",
+    "base": 92,
+    "filters": {
+      "safety": true
+    },
+    "mode": "TI"
+  }
+}

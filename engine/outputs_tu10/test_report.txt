@@ -1,0 +1,19 @@
+TU Stage 10 test report
+=======================
+
+Builds
+- build_tu_stage10.py: PASS
+- build_tu_deck10.js: PASS
+- soffice PPTX->PDF render: PASS
+- check_stage10_browser.py: PASS
+
+Validated behaviors
+- Dashboard loads without JS errors
+- Overview renders KPI, nav, filters, merged operations center
+- Issue topic drilldown works
+- Request export + Python response import works
+- Screenshots generated: Dashboard.png, Explorer.png, Deck.png
+
+Known limits
+- In this sandbox, direct browser navigation to local loopback URLs may be blocked by administrator policy, so end-to-end UI testing of the live local server route was not fully exercised in-browser.
+- The 3D heatmap in deck is a pseudo-3D visual treatment intended for presentation richness rather than strict analytical readability.

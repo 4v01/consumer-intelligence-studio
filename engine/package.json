@@ -1,0 +1,1 @@
+{"name":"consumer-intelligence-deck","version":"0.2.1","private":true,"description":"Case-specific TI deck renderer","dependencies":{"pptxgenjs":"^4.0.1"}}

@@ -1,0 +1,33 @@
+"""Release 1.1 browser, exchange and report consistency checks."""
+import csv,json,tempfile,shutil,zipfile,threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer
+from urllib.request import Request,urlopen
+from playwright.sync_api import sync_playwright
+from pptx import Presentation
+from consumer_intelligence.workbench import load
+from consumer_intelligence.exchange import client_snapshot,analyze_request
+from consumer_intelligence.quick_delivery import raw_snapshot
+from serve_release import make_handler
+from build_quick_delivery import render_quick,build_deck
+ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'outputs_tu13';snap=client_snapshot(load(ROOT)[0]);raw=raw_snapshot(ROOT.parent/'AC Quiz(1).xlsx');checks=[]
+def check(name,ok):
+    assert ok,name;checks.append(name);print('PASS',name,flush=True)
+def texts(p):return {s.shape_id:s.text for s in Presentation(p).slides[0].shapes if s.has_text_frame}
+with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
+    tmp=Path(tmp);browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox']);page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.set_content((OUT/'TU_Dashboard.html').read_text(encoding='utf8'));page.select_option('#sentiment_basis','sentiment_c');check('original basis full rate','54.0%' in page.locator('#scopebar').inner_text());page.select_option('#sentiment','-1');check('original negative scope 540','540 帖' in page.locator('#scopebar').inner_text());page.select_option('#other_sentiment','0');expected=sum(x['sentiment_c']==-1 and x['revised_sentiment']=='0' for x in snap['posts']);check('two-column intersection',f'{expected} 帖' in page.locator('#scopebar').inner_text());page.click('[data-clear-chip="other_sentiment"]');check('removable comparison chip','540 帖' in page.locator('#scopebar').inner_text());page.click('#backBtn');check('back restores two-column filter',page.locator('#other_sentiment').input_value()=='0');page.click('#forwardBtn');check('forward restores raw scope',page.locator('#other_sentiment').input_value()=='');page.click('[data-tab="explorer"]');page.select_option('#row','sentiment_c');page.select_option('#col','revised_sentiment');page.select_option('#metric','rate');
+    with page.expect_download() as dl:page.click('#exportRequest')
+    dl.value.save_as(tmp/'request.json');request=json.loads((tmp/'request.json').read_text());answer=analyze_request(snap,request);check('request preserves original basis and dimensions',request['filters']['sentiment_basis']=='sentiment_c' and answer['summary']['buzz']==540 and answer['matrix']['rows']==['-1']);(tmp/'response.json').write_text(json.dumps(answer));page.locator('#importFile').set_input_files(tmp/'response.json');page.wait_for_timeout(200);check('raw basis Python response validates','通过校验' in page.locator('#ops .status').inner_text());
+    with page.expect_download() as dl:page.click('#exportPostsSide')
+    dl.value.save_as(tmp/'posts.csv');rows=list(csv.DictReader((tmp/'posts.csv').open(encoding='utf-8-sig')));check('CSV original negative values numeric and both fields present',len(rows)==540 and all(r['sentiment_c']=='-1' and r['active_sentiment']=='-1' and r['sentiment_basis']=='sentiment_c' for r in rows) and 'revised_sentiment' in rows[0]);page.click('#toggleOps');check('tools collapse and analysis expands',page.locator('#ops').is_hidden());page.click('#toggleOps');check('tools reopen',page.locator('#ops').is_visible());page.click('[data-tab="overview"]');page.screenshot(path=str(OUT/'Original_Basis.png'));page.click('#openComposer');page.click('#filteredCopy');check('raw negative copy uses original basis','540 帖' in page.locator('#composer12 .studio-note').first.inner_text() and 'TI 原始情感' in page.locator('#composer12 .studio-note').first.inner_text());page.click('#reset');page.click('#export');
+    with page.expect_download() as dl:page.click('#generate')
+    dl.value.save_as(OUT/'Original_Negative_Copy.pptx');t=texts(OUT/'Original_Negative_Copy.pptx');check('raw filtered report KPI',t[8]=='540' and t[11]=='TI 原始负面' and t[12]=='100.0%');page.click('#cclose');page.click('#resetFilter');page.click('#openComposer');page.click('#fullCopy');page.click('#export');
+    with page.expect_download() as dl:page.click('#generate')
+    dl.value.save_as(OUT/'Original_Full_Copy.pptx');t=texts(OUT/'Original_Full_Copy.pptx');check('raw full report KPI',t[8]=='1000' and t[11]=='TI 原始负面' and t[12]=='54.0%');page.click('#cclose');page.select_option('#sentiment_basis','');check('TU basis restored','13.2%' in page.locator('#scopebar').inner_text());page.close();page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);page.set_content((OUT/'Quick_Delivery.html').read_text(encoding='utf8'));page.wait_for_function("document.querySelectorAll('[data-tab]').length===2 && document.querySelector('#sentiment_basis') && document.querySelector('#scopebar').innerText.includes('54.0%')",timeout=10000);check('fresh raw-only UI no model tabs',page.locator('[data-tab]').count()==2 and page.locator('#sentiment_basis').input_value()=='sentiment_c' and '54.0%' in page.locator('#scopebar').inner_text());page.screenshot(path=str(OUT/'Quick_Delivery.png'));page.select_option('#sentiment','1');check('raw fresh positive filter','245 帖' in page.locator('#scopebar').inner_text());page.click('[data-tab="explorer"]');
+    with page.expect_download() as dl:page.click('#exportRequest')
+    dl.value.save_as(tmp/'raw_req.json');r=json.loads((tmp/'raw_req.json').read_text());ans=analyze_request(raw,r);check('fresh raw request',ans['summary']['buzz']==245 and ans['summary']['negative']==0);(tmp/'raw_response.json').write_text(json.dumps(ans));page.locator('#importFile').set_input_files(tmp/'raw_response.json');page.wait_for_timeout(200);check('fresh raw response import','通过校验' in page.locator('#ops .status').inner_text());build_deck(raw,tmp/'quick-filtered.pptx',set(ans['post_ids']));check('fresh filtered deck generated',len(Presentation(tmp/'quick-filtered.pptx').slides)==1 and zipfile.ZipFile(tmp/'quick-filtered.pptx').testzip() is None);check('no JS errors',not errors);browser.close()
+    srv=ThreadingHTTPServer(('127.0.0.1',0),make_handler(raw,render_quick(raw).encode('utf8')));threading.Thread(target=srv.serve_forever,daemon=True).start()
+    try:
+        u=f'http://127.0.0.1:{srv.server_port}';r2=json.load(urlopen(Request(u+'/api/analyze',data=json.dumps(r).encode(),headers={'Content-Type':'application/json'}),timeout=5));check('fresh raw HTTP service',r2==ans)
+    finally:srv.shutdown();srv.server_close()
+print(f'{len(checks)} additional release checks passed')

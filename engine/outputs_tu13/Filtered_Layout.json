@@ -1,0 +1,33 @@
+{
+  "schema": "ci.deck.v3",
+  "snapshot": "be6162fe63b1bff36bad0ec8e282c8151f8087cd27c564b16feb957c54354075",
+  "copy": {
+    "kind": "filtered",
+    "filters": {
+      "date": "",
+      "platform": "",
+      "sentiment": "-1",
+      "topic": "",
+      "subtopic": "",
+      "evidence": "",
+      "q": ""
+    },
+    "id": "1795533442693",
+    "snapshot": "be6162fe63b1bff36bad0ec8e282c8151f8087cd27c564b16feb957c54354075"
+  },
+  "edits": {
+    "rank": "rank",
+    "surface": "surface",
+    "scatter": "scatter",
+    "voc": "voc",
+    "sentiment": "sentiment",
+    "daily": "daily"
+  },
+  "title": "当前筛选范围的消费者洞察",
+  "subtitle": "锁定筛选范围 · 132 帖 · 历史定向分析",
+  "actions": [
+    "核查当前问题证据",
+    "核查当前属性评价",
+    "核查当前传播线索"
+  ]
+}

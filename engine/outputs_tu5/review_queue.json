@@ -1,0 +1,1348 @@
+[
+  {
+    "task_id": "sentiment:4",
+    "input_sha256": "e6c424ec321c4e6926aa0cf78597c576ee6e14a9e1d4d0ff0b370ee6cc6e95f7",
+    "local": {
+      "label": "Positive",
+      "score": 0.37379214772443076
+    },
+    "skill": {
+      "post_id": 4,
+      "fingerprint": "a138de6c3758875fd37c714018e0be14c5a7d33cfee3c2bf15d413e95c240ff7",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "购机成功不自动判正面"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:4",
+    "input_sha256": "e6c424ec321c4e6926aa0cf78597c576ee6e14a9e1d4d0ff0b370ee6cc6e95f7",
+    "local": [
+      {
+        "topic": "发热与电池",
+        "polarity": "Negative",
+        "similarity": 0.605249,
+        "prototype_post_id": 94
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.605249,
+        "prototype_post_id": 94
+      },
+      {
+        "topic": "做工与耐用",
+        "polarity": "Negative",
+        "similarity": 0.597563,
+        "prototype_post_id": 317
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:104",
+    "input_sha256": "8fd706b8626972da41481585f982de3009dce8ef7314a5ecae4ea7277af6f265",
+    "local": {
+      "label": "Unclear",
+      "score": 0.5103757313749648
+    },
+    "skill": {
+      "post_id": 104,
+      "fingerprint": "05e19e7e11a994e01300bdedd414d743d1b83ec6b2c5c16f003b9c06e95b8dbc",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "情感生活文案与产品无关"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:104",
+    "input_sha256": "8fd706b8626972da41481585f982de3009dce8ef7314a5ecae4ea7277af6f265",
+    "local": [
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.794509,
+        "prototype_post_id": 81
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.759568,
+        "prototype_post_id": 720
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.667209,
+        "prototype_post_id": 890
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:113",
+    "input_sha256": "3997b745052a2d45b4e76ca5254bb5b57317e679d8fd7680d39bb2fa3b617531",
+    "local": {
+      "label": "Unclear",
+      "score": 0.35785517831726305
+    },
+    "skill": {
+      "post_id": 113,
+      "fingerprint": "af84c3e3e3273410db640c8c873bbd1c5ec0d2052ff13f100c4c27985211e1ba",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "仅视频标题"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:113",
+    "input_sha256": "3997b745052a2d45b4e76ca5254bb5b57317e679d8fd7680d39bb2fa3b617531",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Positive",
+        "similarity": 0.817481,
+        "prototype_post_id": 991
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.73332,
+        "prototype_post_id": 95
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Neutral",
+        "similarity": 0.622422,
+        "prototype_post_id": 759
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:153",
+    "input_sha256": "57772702cf0f6f0c30b334122a3552460a99f5731f93bd3be38d48e66ca72a67",
+    "local": {
+      "label": "Unclear",
+      "score": 0.4390004733357985
+    },
+    "skill": {
+      "post_id": 153,
+      "fingerprint": "e2c0364b3755e55ee3d1aed44a6f32642ab4ac8cc00daadaef3f0ff59b43a2a5",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "仅提出问题"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:153",
+    "input_sha256": "57772702cf0f6f0c30b334122a3552460a99f5731f93bd3be38d48e66ca72a67",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.797299,
+        "prototype_post_id": 720
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.683277,
+        "prototype_post_id": 450
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.666108,
+        "prototype_post_id": 81
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:169",
+    "input_sha256": "929a0119a83414d6169c0bad48249b4527976e8597c0ae2c7ca3902cd5255732",
+    "local": {
+      "label": "Positive",
+      "score": 0.5634882522348332
+    },
+    "skill": {
+      "post_id": 169,
+      "fingerprint": "d69fa7ba3bb0754a22e93c8df04fbd04b192dc0e1557f8fe20c7eeb28c1353be",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "评价旧型号价格"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:169",
+    "input_sha256": "929a0119a83414d6169c0bad48249b4527976e8597c0ae2c7ca3902cd5255732",
+    "local": [
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.594927,
+        "prototype_post_id": 243
+      },
+      {
+        "topic": "影像与相机",
+        "polarity": "Positive",
+        "similarity": 0.591862,
+        "prototype_post_id": 985
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Positive",
+        "similarity": 0.577125,
+        "prototype_post_id": 212
+      }
+    ],
+    "skill": [
+      {
+        "topic": "价格与维修",
+        "subtopic": "旧机价格",
+        "polarity": "Positive",
+        "product_target": "other",
+        "evidence_type": "opinion",
+        "issue_status": "none",
+        "span": "终于用上便宜的13ProMAX了"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:171",
+    "input_sha256": "4634e60a88f94e531e5343db17d1f14730bdda88858a51731a81868ecaaa3710",
+    "local": {
+      "label": "Unclear",
+      "score": 0.304737388461705
+    },
+    "skill": {
+      "post_id": 171,
+      "fingerprint": "5b2c567461f2af6bdf1e7d62759ce4d997075dff5c4dc5a55cd1a3d9c86f5acf",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "酒店促销"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:171",
+    "input_sha256": "4634e60a88f94e531e5343db17d1f14730bdda88858a51731a81868ecaaa3710",
+    "local": [
+      {
+        "topic": "做工与耐用",
+        "polarity": "Positive",
+        "similarity": 0.771332,
+        "prototype_post_id": 120
+      },
+      {
+        "topic": "发热与电池",
+        "polarity": "Negative",
+        "similarity": 0.761886,
+        "prototype_post_id": 119
+      },
+      {
+        "topic": "发热与电池",
+        "polarity": "Neutral",
+        "similarity": 0.758898,
+        "prototype_post_id": 80
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:301",
+    "input_sha256": "27a951fc97f655cc201faa9023dd052f09090a1b7d4ff5a39600350056c6b209",
+    "local": {
+      "label": "Mixed",
+      "score": 0.5428085297731452
+    },
+    "skill": {
+      "post_id": 301,
+      "fingerprint": "3059b01a50c21e928bce8b1fc66105e47945c9082e3127996f70e96abbc3a0cd",
+      "label": "Negative",
+      "evidence_span": "严重影响了用户的体验",
+      "reason": "作者质疑稳定性，报道非亲述"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:301",
+    "input_sha256": "27a951fc97f655cc201faa9023dd052f09090a1b7d4ff5a39600350056c6b209",
+    "local": [
+      {
+        "topic": "影像与相机",
+        "polarity": "Neutral",
+        "similarity": 0.973851,
+        "prototype_post_id": 935
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Neutral",
+        "similarity": 0.973851,
+        "prototype_post_id": 935
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.952977,
+        "prototype_post_id": 741
+      }
+    ],
+    "skill": [
+      {
+        "topic": "触控与显示",
+        "subtopic": "触摸失灵",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "report",
+        "issue_status": "reported",
+        "span": "遇到了不同程度的触控故障"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:321",
+    "input_sha256": "166bfc088d5054fd971085cd81c7efae89816640aba53db16c5a8f84b72e743c",
+    "local": {
+      "label": "Unclear",
+      "score": 0.4190102402632173
+    },
+    "skill": {
+      "post_id": 321,
+      "fingerprint": "8e5afb853a33e1ab909aad5a095cd05b2147316a80b350bfdbdafdf54a416e40",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "缺少评价"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:321",
+    "input_sha256": "166bfc088d5054fd971085cd81c7efae89816640aba53db16c5a8f84b72e743c",
+    "local": [
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.628111,
+        "prototype_post_id": 671
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.608569,
+        "prototype_post_id": 275
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.532776,
+        "prototype_post_id": 871
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:344",
+    "input_sha256": "d6201af15212eb010f0a1767c31487e2ac5eb06adfb3f0db70151ed58b19804a",
+    "local": {
+      "label": "Neutral",
+      "score": 0.3832591571642884
+    },
+    "skill": {
+      "post_id": 344,
+      "fingerprint": "597536de42f96ff7c8aac537a697e61699c0a72f5495b3a60e9031b4a71f77ba",
+      "label": "Positive",
+      "evidence_span": "出色的5G网络表现",
+      "reason": "作者总体认可技术前景，非实际体验"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:344",
+    "input_sha256": "d6201af15212eb010f0a1767c31487e2ac5eb06adfb3f0db70151ed58b19804a",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.846349,
+        "prototype_post_id": 68
+      },
+      {
+        "topic": "影像与相机",
+        "polarity": "Negative",
+        "similarity": 0.76982,
+        "prototype_post_id": 900
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Neutral",
+        "similarity": 0.761024,
+        "prototype_post_id": 49
+      }
+    ],
+    "skill": [
+      {
+        "topic": "系统与连接",
+        "subtopic": "基带性能预期",
+        "polarity": "Positive",
+        "product_target": "target",
+        "evidence_type": "opinion",
+        "issue_status": "none",
+        "span": "出色的5G网络表现"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:358",
+    "input_sha256": "6fe7ea7ff6f8ef9d80b7c08efe429a22a8382adce89375dacb6a94e51e3f2726",
+    "local": {
+      "label": "Negative",
+      "score": 0.6056137973993574
+    },
+    "skill": {
+      "post_id": 358,
+      "fingerprint": "482160a56dd30f9dca86b97c9b235ae861c332091f317714c0b02d5f6dc4b881",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "对保护壳选择的偏好"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:358",
+    "input_sha256": "6fe7ea7ff6f8ef9d80b7c08efe429a22a8382adce89375dacb6a94e51e3f2726",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.713663,
+        "prototype_post_id": 720
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.622295,
+        "prototype_post_id": 81
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.613269,
+        "prototype_post_id": 450
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:359",
+    "input_sha256": "9292a4a9ad8d667b030b77b9000239d711538103acda9378dda2d5f52fd47651",
+    "local": {
+      "label": "Negative",
+      "score": 0.7927042995555285
+    },
+    "skill": {
+      "post_id": 359,
+      "fingerprint": "09df5375ef61ad214887bd0936330bb769ee0e49106475f0a16193b7d0542deb",
+      "label": "Negative",
+      "evidence_span": "我现在看到iPhone16就有点心慌",
+      "reason": "安全担忧而非已发生故障"
+    },
+    "status": "agreement_sample_audit"
+  },
+  {
+    "task_id": "absa:359",
+    "input_sha256": "9292a4a9ad8d667b030b77b9000239d711538103acda9378dda2d5f52fd47651",
+    "local": [
+      {
+        "topic": "功能可用性",
+        "polarity": "Negative",
+        "similarity": 0.875,
+        "prototype_post_id": 483
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.694825,
+        "prototype_post_id": 799
+      },
+      {
+        "topic": "影像与相机",
+        "polarity": "Negative",
+        "similarity": 0.614846,
+        "prototype_post_id": 900
+      }
+    ],
+    "skill": [
+      {
+        "topic": "安全争议",
+        "subtopic": "电池安全担忧",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "opinion",
+        "issue_status": "concern",
+        "span": "我现在看到iPhone16就有点心慌"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:407",
+    "input_sha256": "365d51f422ea41a06dbcc463e48c5454687155d943842673d09dbf7ea38e8f17",
+    "local": {
+      "label": "Negative",
+      "score": 0.3703297683689418
+    },
+    "skill": {
+      "post_id": 407,
+      "fingerprint": "6b9c92796bd86495ea5e2119ec3d29f2597517a0dd2ec5cfe9eac5ab6e9e77cc",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "配件适配困扰，手机本体评价不明确"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:407",
+    "input_sha256": "365d51f422ea41a06dbcc463e48c5454687155d943842673d09dbf7ea38e8f17",
+    "local": [
+      {
+        "topic": "触控与显示",
+        "polarity": "Negative",
+        "similarity": 0.851617,
+        "prototype_post_id": 686
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Positive",
+        "similarity": 0.851617,
+        "prototype_post_id": 686
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.789871,
+        "prototype_post_id": 260
+      }
+    ],
+    "skill": [
+      {
+        "topic": "配件体验",
+        "subtopic": "贴膜适配",
+        "polarity": "Negative",
+        "product_target": "other",
+        "evidence_type": "firsthand",
+        "issue_status": "concern",
+        "span": "真的没有合适的膜吗"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:538",
+    "input_sha256": "adba359297addebc134ee0a0e654b8337faaa210b5ab11659f7c0cff2dc4392f",
+    "local": {
+      "label": "Negative",
+      "score": 0.3180287243302353
+    },
+    "skill": {
+      "post_id": 538,
+      "fingerprint": "165f55dc124878c52bb6a39d667ee1fecf70cd637395b7c00114daf49f41ed21",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "主要评价旧机购置"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:538",
+    "input_sha256": "adba359297addebc134ee0a0e654b8337faaa210b5ab11659f7c0cff2dc4392f",
+    "local": [
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.921148,
+        "prototype_post_id": 441
+      },
+      {
+        "topic": "做工与耐用",
+        "polarity": "Negative",
+        "similarity": 0.78684,
+        "prototype_post_id": 41
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Neutral",
+        "similarity": 0.529062,
+        "prototype_post_id": 194
+      }
+    ],
+    "skill": [
+      {
+        "topic": "价格与维修",
+        "subtopic": "旧机购置",
+        "polarity": "Positive",
+        "product_target": "other",
+        "evidence_type": "opinion",
+        "issue_status": "none",
+        "span": "八月底换的15p打败百分之九十九等苹果16的人"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:586",
+    "input_sha256": "81a5426e4d26e9eac50ca4e173072283f9fd9951378d519e395d89d32c1c722e",
+    "local": {
+      "label": "Unclear",
+      "score": 0.4010648444000614
+    },
+    "skill": {
+      "post_id": 586,
+      "fingerprint": "ba69cd01226707bcd8bb346e0c9ec8b34aed83be6f2e2e953212bdc680bc59c8",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "无语指孩子要求，非产品"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:586",
+    "input_sha256": "81a5426e4d26e9eac50ca4e173072283f9fd9951378d519e395d89d32c1c722e",
+    "local": [
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.64889,
+        "prototype_post_id": 671
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.634472,
+        "prototype_post_id": 275
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.553279,
+        "prototype_post_id": 270
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:596",
+    "input_sha256": "8b28e4f7de0887eddf3535ac437e60df71bf3d8058a27bc474998277921dfd15",
+    "local": {
+      "label": "Positive",
+      "score": 0.5181802197969684
+    },
+    "skill": {
+      "post_id": 596,
+      "fingerprint": "3095908f0eda2a3abc2fa9f2762daa8d7595ffc1925bb289c61ae26ec3cd2d5b",
+      "label": "Negative",
+      "evidence_span": "沙漠金略土略土，侧边按键刚上手好尴尬",
+      "reason": "购买意愿不等于认可"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:596",
+    "input_sha256": "8b28e4f7de0887eddf3535ac437e60df71bf3d8058a27bc474998277921dfd15",
+    "local": [
+      {
+        "topic": "影像与相机",
+        "polarity": "Positive",
+        "similarity": 0.597758,
+        "prototype_post_id": 985
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.596026,
+        "prototype_post_id": 642
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.59238,
+        "prototype_post_id": 243
+      }
+    ],
+    "skill": [
+      {
+        "topic": "升级与设计",
+        "subtopic": "配色",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "opinion",
+        "issue_status": "preference",
+        "span": "沙漠金略土略土"
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "侧键交互",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "preference",
+        "span": "侧边按键刚上手好尴尬"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:607",
+    "input_sha256": "b5730ffa649285519e175e5e5b0723dfcdac86dbee95432faf3eec682b449cb7",
+    "local": {
+      "label": "Negative",
+      "score": 0.6566578399482828
+    },
+    "skill": {
+      "post_id": 607,
+      "fingerprint": "7407733f17ed62d16b877e5d23a926eb63e2cb5ecc84ead738d10b6639c07dd6",
+      "label": "Negative",
+      "evidence_span": "到手不到1小时就出现了这样的卡顿",
+      "reason": "明确卡顿反馈"
+    },
+    "status": "agreement_sample_audit"
+  },
+  {
+    "task_id": "absa:607",
+    "input_sha256": "b5730ffa649285519e175e5e5b0723dfcdac86dbee95432faf3eec682b449cb7",
+    "local": [
+      {
+        "topic": "做工与耐用",
+        "polarity": "Negative",
+        "similarity": 0.644395,
+        "prototype_post_id": 317
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Positive",
+        "similarity": 0.637035,
+        "prototype_post_id": 378
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Positive",
+        "similarity": 0.637035,
+        "prototype_post_id": 378
+      }
+    ],
+    "skill": [
+      {
+        "topic": "系统与连接",
+        "subtopic": "卡顿",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "experienced",
+        "span": "到手不到1小时就出现了这样的卡顿"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:677",
+    "input_sha256": "d4f617e513fead36e782ed479172fcf93ac2b6f40952d308cab55a76cdf156ab",
+    "local": {
+      "label": "Unclear",
+      "score": 0.4560835090448735
+    },
+    "skill": {
+      "post_id": 677,
+      "fingerprint": "dca555ebcebd29c771c38f5d4bab19e96175542acf82c0520f08b7aef7e7cad9",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "认可保护壳，非手机"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:677",
+    "input_sha256": "d4f617e513fead36e782ed479172fcf93ac2b6f40952d308cab55a76cdf156ab",
+    "local": [
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.536346,
+        "prototype_post_id": 81
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.511539,
+        "prototype_post_id": 450
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.485168,
+        "prototype_post_id": 720
+      }
+    ],
+    "skill": [
+      {
+        "topic": "配件体验",
+        "subtopic": "透明壳耐用",
+        "polarity": "Positive",
+        "product_target": "other",
+        "evidence_type": "firsthand",
+        "issue_status": "none",
+        "span": "试用了半年还能如此透亮"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:771",
+    "input_sha256": "4dc082d62c98237dfa3a2e4340133cf0441e11b69ce28db86d0bae0e78769ee0",
+    "local": {
+      "label": "Negative",
+      "score": 0.37291976904986834
+    },
+    "skill": {
+      "post_id": 771,
+      "fingerprint": "3c4ab1e2a3708e52056288560092270351f0e7455cc2324a561113e1a95c5604",
+      "label": "Negative",
+      "evidence_span": "一点创新都没有",
+      "reason": "明确批评创新"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:771",
+    "input_sha256": "4dc082d62c98237dfa3a2e4340133cf0441e11b69ce28db86d0bae0e78769ee0",
+    "local": [
+      {
+        "topic": "发热与电池",
+        "polarity": "Negative",
+        "similarity": 0.712305,
+        "prototype_post_id": 448
+      },
+      {
+        "topic": "发热与电池",
+        "polarity": "Positive",
+        "similarity": 0.712305,
+        "prototype_post_id": 448
+      },
+      {
+        "topic": "影像与相机",
+        "polarity": "Negative",
+        "similarity": 0.698129,
+        "prototype_post_id": 452
+      }
+    ],
+    "skill": [
+      {
+        "topic": "升级与设计",
+        "subtopic": "创新价值",
+        "polarity": "Negative",
+        "product_target": "target",
+        "evidence_type": "opinion",
+        "issue_status": "preference",
+        "span": "一点创新都没有"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:788",
+    "input_sha256": "5fd6dc627ef326f65fe073b7114546ce12d96edfd7fa5de1bc21b1f563570f14",
+    "local": {
+      "label": "Unclear",
+      "score": 0.4242249135609844
+    },
+    "skill": {
+      "post_id": 788,
+      "fingerprint": "d94d9aa3b68e4f497e050384448dc754adddd28fb2a072f1e2ba02d57ea58eb9",
+      "label": "Neutral",
+      "evidence_span": "果子和华子价格都崩盘了",
+      "reason": "价格行情陈述，未明确态度"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:788",
+    "input_sha256": "5fd6dc627ef326f65fe073b7114546ce12d96edfd7fa5de1bc21b1f563570f14",
+    "local": [
+      {
+        "topic": "发热与电池",
+        "polarity": "Negative",
+        "similarity": 0.493854,
+        "prototype_post_id": 94
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.493854,
+        "prototype_post_id": 94
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Positive",
+        "similarity": 0.491989,
+        "prototype_post_id": 378
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:811",
+    "input_sha256": "4026e0c5eecc11cd29d4be40e5972d0cb7097df8cd0b462fc8727d63a0a0a277",
+    "local": {
+      "label": "Unclear",
+      "score": 0.3970102489216475
+    },
+    "skill": {
+      "post_id": 811,
+      "fingerprint": "e577175c28a7d8362cb7a19b4e441dcb226cb3df75601a547870a908e73260bd",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "购机生活分享，缺少产品评价"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:811",
+    "input_sha256": "4026e0c5eecc11cd29d4be40e5972d0cb7097df8cd0b462fc8727d63a0a0a277",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.589898,
+        "prototype_post_id": 960
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Positive",
+        "similarity": 0.589072,
+        "prototype_post_id": 378
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Positive",
+        "similarity": 0.589072,
+        "prototype_post_id": 378
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:872",
+    "input_sha256": "a11010c62443963edc1967d478fa0d63e6163638b1677eeb204f56753faff060",
+    "local": {
+      "label": "Neutral",
+      "score": 0.4484463577713863
+    },
+    "skill": {
+      "post_id": 872,
+      "fingerprint": "2e7e437e1cbc060988bbd924ff02f9d9e4ace315c87663e17f38e4e831a2c065",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "条件性购买意愿，不确定现款评价"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:872",
+    "input_sha256": "a11010c62443963edc1967d478fa0d63e6163638b1677eeb204f56753faff060",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.730816,
+        "prototype_post_id": 720
+      },
+      {
+        "topic": "供货与售后",
+        "polarity": "Negative",
+        "similarity": 0.661662,
+        "prototype_post_id": 512
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.632513,
+        "prototype_post_id": 81
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:901",
+    "input_sha256": "96165b46449df12a52ff96be76edb89bd2303ea8b9bf1900b213a21a3ebd2683",
+    "local": {
+      "label": "Positive",
+      "score": 0.36867629505282407
+    },
+    "skill": {
+      "post_id": 901,
+      "fingerprint": "32b8b3daa2ba4295a33e67bba4faa97615130d1698701e54865abc544785546e",
+      "label": "Unclear",
+      "evidence_span": "",
+      "reason": "转述客服及戏谑，作者态度不明"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:901",
+    "input_sha256": "96165b46449df12a52ff96be76edb89bd2303ea8b9bf1900b213a21a3ebd2683",
+    "local": [
+      {
+        "topic": "供货与售后",
+        "polarity": "Positive",
+        "similarity": 0.711527,
+        "prototype_post_id": 378
+      },
+      {
+        "topic": "触控与显示",
+        "polarity": "Positive",
+        "similarity": 0.711527,
+        "prototype_post_id": 378
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Positive",
+        "similarity": 0.694414,
+        "prototype_post_id": 212
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:912",
+    "input_sha256": "e695b69584ba6cdbdcaf3730ff0f77f68cce768841f81346fe6ea446c7c02d16",
+    "local": {
+      "label": "Negative",
+      "score": 0.30698216148068397
+    },
+    "skill": {
+      "post_id": 912,
+      "fingerprint": "2dfba5c9aad71a9e5894b78bfc31aece4b96cde8633634421be3c2ef46eb7d4c",
+      "label": "Neutral",
+      "evidence_span": "提前7天发货",
+      "reason": "发货事实与标题疑问，没有明确评价"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "absa:912",
+    "input_sha256": "e695b69584ba6cdbdcaf3730ff0f77f68cce768841f81346fe6ea446c7c02d16",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Positive",
+        "similarity": 0.675528,
+        "prototype_post_id": 991
+      },
+      {
+        "topic": "价格与维修",
+        "polarity": "Negative",
+        "similarity": 0.675517,
+        "prototype_post_id": 81
+      },
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.67148,
+        "prototype_post_id": 720
+      }
+    ],
+    "skill": [],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "sentiment:976",
+    "input_sha256": "ddd212fbd08c5d6fccae335436444a56c16be8d4a62c3ac05cf985428287d220",
+    "local": {
+      "label": "Positive",
+      "score": 0.41479123028446163
+    },
+    "skill": {
+      "post_id": 976,
+      "fingerprint": "b839215b3eb7ec3f5d98565af51bbe90a8364c817c87ecad602cc07a91b4e81c",
+      "label": "Positive",
+      "evidence_span": "手感丝滑,工艺精致",
+      "reason": "明确认可产品"
+    },
+    "status": "agreement_review"
+  },
+  {
+    "task_id": "absa:976",
+    "input_sha256": "ddd212fbd08c5d6fccae335436444a56c16be8d4a62c3ac05cf985428287d220",
+    "local": [
+      {
+        "topic": "升级与设计",
+        "polarity": "Negative",
+        "similarity": 0.71316,
+        "prototype_post_id": 720
+      },
+      {
+        "topic": "系统与连接",
+        "polarity": "Negative",
+        "similarity": 0.657599,
+        "prototype_post_id": 603
+      },
+      {
+        "topic": "影像与相机",
+        "polarity": "Negative",
+        "similarity": 0.645211,
+        "prototype_post_id": 678
+      }
+    ],
+    "skill": [
+      {
+        "topic": "升级与设计",
+        "subtopic": "握持手感",
+        "polarity": "Positive",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "none",
+        "span": "手感丝滑"
+      },
+      {
+        "topic": "做工与耐用",
+        "subtopic": "工艺",
+        "polarity": "Positive",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "none",
+        "span": "工艺精致"
+      },
+      {
+        "topic": "系统与连接",
+        "subtopic": "响应速度",
+        "polarity": "Positive",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "none",
+        "span": "反应速度比上一代快不少"
+      },
+      {
+        "topic": "影像与相机",
+        "subtopic": "成像质量",
+        "polarity": "Positive",
+        "product_target": "target",
+        "evidence_type": "firsthand",
+        "issue_status": "none",
+        "span": "拍照更清晰"
+      }
+    ],
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:8:638",
+    "input_sha256": "1053c6b0dc8c431b2ba41726ec28a38352b79637ff16a443448c6a46e0cad5f4",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5334248953494402
+    },
+    "skill": {
+      "pair_id": "8:638",
+      "relation": "same_theme",
+      "span_a": "iPhone16Pro系列",
+      "span_b": "iPhone 16 Pro系列",
+      "reason": "仅共享机型"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:184:635",
+    "input_sha256": "4c430194d0622c8088c123ac7757c2a434ed2f48247ff52abd4be7ff50c68ac3",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5114477900507167
+    },
+    "skill": {
+      "pair_id": "184:635",
+      "relation": "same_theme",
+      "span_a": "#iPhone16开箱",
+      "span_b": "#iphone16开箱",
+      "reason": "仅开箱标签"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:265:409",
+    "input_sha256": "b1fbf9789e64d400540aefe9e9065dc21b61774b8f070b46ba419a35bcb65618",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5045378223454118
+    },
+    "skill": {
+      "pair_id": "265:409",
+      "relation": "same_theme",
+      "span_a": "电池换用了钢壳",
+      "span_b": "将电池封装于不锈钢外壳之内",
+      "reason": "同一争议主题，具体来源不明"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:615:943",
+    "input_sha256": "b06cbbffd783d114ef74bf1fe93d34a7faa44da8e19caaa567c495007d7686f2",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5288783676443906
+    },
+    "skill": {
+      "pair_id": "615:943",
+      "relation": "uncertain",
+      "span_a": "咦,iPhone16销量大减,这两个原因很重要!",
+      "span_b": "咦,iPhone16销量大减,这两个原因很重要!",
+      "reason": "仅标题相同，未提供具体两原因"
+    },
+    "status": "uncertain_review"
+  },
+  {
+    "task_id": "event:651:814",
+    "input_sha256": "e19fc86c6b9d0bb07df5bd385c4302854a32a26457f5f3e70fe8f28cfaa274ee",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5214352381732263
+    },
+    "skill": {
+      "pair_id": "651:814",
+      "relation": "different",
+      "span_a": "结局配不上过程",
+      "span_b": "有的人死了",
+      "reason": "相同热门标签但正文无关"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:779:839",
+    "input_sha256": "bda39c3b244ba66d7c1d4c798bd18968c745a11a1ab4902ef7c1cab8da9b394d",
+    "local": {
+      "relation": "not_same_event",
+      "score": 0.47798569533180835
+    },
+    "skill": {
+      "pair_id": "779:839",
+      "relation": "same_theme",
+      "span_a": "A18Pro芯片",
+      "span_b": "A18 Pro芯片",
+      "reason": "发布介绍和测试不同"
+    },
+    "status": "agreement_sample_audit"
+  },
+  {
+    "task_id": "event:928:992",
+    "input_sha256": "f55f71b10e97087612d3c72424eeaf43b27e9d27a48d9f1d3bb6572b0ed993a9",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5063679196581833
+    },
+    "skill": {
+      "pair_id": "928:992",
+      "relation": "same_event",
+      "span_a": "9月22日，苹果官网删除了iPhone 16系列手机后置镜头配备",
+      "span_b": "9月22日消息,苹果官网删除了 iPhone 16系列手机后置镜头配备",
+      "reason": "日期及具体官网变更一致"
+    },
+    "status": "agreement_sample_audit"
+  },
+  {
+    "task_id": "event:38:513",
+    "input_sha256": "d044e7c0796cebc4875d57fd7c8a4723f7e6b76f977868d3101ea73c68f2092a",
+    "local": {
+      "relation": "not_same_event",
+      "score": 0.47486557303940885
+    },
+    "skill": {
+      "pair_id": "38:513",
+      "relation": "same_event",
+      "span_a": "超窄边框花了一个亿",
+      "span_b": "OPPO 又投入了一个亿 超窄边框的屏幕研究了 3 年",
+      "reason": "共同OPPO边框研发投入报道"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:225:583",
+    "input_sha256": "2df0c21309078e32da21142045ec3cdc3acfd3bd14104e96e759fc88825ab496",
+    "local": {
+      "relation": "not_same_event",
+      "score": 0.45933894303542433
+    },
+    "skill": {
+      "pair_id": "225:583",
+      "relation": "same_event",
+      "span_a": "461nm波峰",
+      "span_b": "461nm波峰",
+      "reason": "共同检测结果与面板供应商推测"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:238:483",
+    "input_sha256": "d2b3223f0812abdd886ccf0b785a90314adb6502c68ffeba56fc79c5304a8ef6",
+    "local": {
+      "relation": "not_same_event",
+      "score": 0.42738804228216176
+    },
+    "skill": {
+      "pair_id": "238:483",
+      "relation": "different",
+      "span_a": "电池金属包裹",
+      "span_b": "Ai功能怎么能不支持中文服务",
+      "reason": "问题不同"
+    },
+    "status": "agreement_sample_audit"
+  },
+  {
+    "task_id": "event:257:968",
+    "input_sha256": "db6336c83ea1f07b11e68f3c40fbdc02745b486ff2ecf799fc82f69f151fdbc1",
+    "local": {
+      "relation": "same_event",
+      "score": 0.5124354982383444
+    },
+    "skill": {
+      "pair_id": "257:968",
+      "relation": "same_theme",
+      "span_a": "主要变化",
+      "span_b": "迫切想要iphone 16 pro max",
+      "reason": "仅共享机型"
+    },
+    "status": "disagreement"
+  },
+  {
+    "task_id": "event:760:897",
+    "input_sha256": "cff038526cc5e67a1eb6eb39e61df4a1c2002677ee4bc4678728e34a96d94d02",
+    "local": {
+      "relation": "not_same_event",
+      "score": 0.4881292734393226
+    },
+    "skill": {
+      "pair_id": "760:897",
+      "relation": "same_theme",
+      "span_a": "我男朋友送我的iphone16",
+      "span_b": "男朋友送的苹果16",
+      "reason": "不同生活分享"
+    },
+    "status": "agreement_sample_audit"
+  }
+]
