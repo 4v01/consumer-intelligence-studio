@@ -1,5 +1,5 @@
 """Create blinded full-corpus tasks or merge externally returned skill envelopes.
-No network requests; all outputs contain private data and stay under outputs*/.
+No network requests; all outputs contain private data and stay in the selected review directory.
 """
 import argparse,json
 from pathlib import Path
