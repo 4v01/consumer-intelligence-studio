@@ -3,6 +3,7 @@ from collections import Counter
 from .model_runner import digest
 from .sentiment_review import apply_reviews
 from .channel_profile import channel_profile
+from .diagnostics import diagnostics
 
 SCHEMA='ci.analysis.v1'
 FILTERS=('date','platform','sentiment','topic','subtopic','evidence','q','sentiment_basis','other_sentiment')
@@ -57,4 +58,4 @@ def analyze_request(data,request):
                 counts[r,c]+=1;negative[r,c]+=label(p)=='-1'
     rs=sorted({r for r,c in counts});cs=sorted({c for r,c in counts})
     matrix=[[counts[r,c] if metric=='count' else negative[r,c] if metric=='neg' else (negative[r,c]/counts[r,c] if counts[r,c] else None) for c in cs] for r in rs]
-    return {**({'reviews':request['reviews']} if request.get('reviews') else {}),'schema':SCHEMA,'kind':'analysis_response','snapshot_sha256':data['snapshot_sha256'],'request_id':request['request_id'],'filters':f,'pivot':{'row':row,'col':col,'metric':metric},'post_ids':sorted(ids),'summary':{'buzz':len(posts),'negative':sum(label(p)=='-1' for p in posts),'issue_posts':len({i['post_id'] for i in issues}),'issue_units':len(issues),'aspect_observations':len(aspects),'topic_counts':dict(Counter(i['topic'] for i in issues))},'matrix':{'rows':rs,'columns':cs,'values':matrix},'channel_profile':channel_profile(posts,label),'provenance':'Python snapshot; sentiment basis='+basis+'; issue evidence independent of sentiment'}
+    return {**({'reviews':request['reviews']} if request.get('reviews') else {}),'schema':SCHEMA,'kind':'analysis_response','snapshot_sha256':data['snapshot_sha256'],'request_id':request['request_id'],'filters':f,'pivot':{'row':row,'col':col,'metric':metric},'post_ids':sorted(ids),'summary':{'buzz':len(posts),'negative':sum(label(p)=='-1' for p in posts),'issue_posts':len({i['post_id'] for i in issues}),'issue_units':len(issues),'aspect_observations':len(aspects),'topic_counts':dict(Counter(i['topic'] for i in issues))},'matrix':{'rows':rs,'columns':cs,'values':matrix},'diagnostics':diagnostics(posts,basis),'channel_profile':channel_profile(posts,label),'provenance':'Python snapshot; sentiment basis='+basis+'; issue evidence independent of sentiment'}

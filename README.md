@@ -1,4 +1,8 @@
-# Consumer Intelligence Studio 1.4
+# Consumer Intelligence Studio 1.5
+
+**分支说明**：本分支提交 1.5 源码；仓库 `delivery` 中的旧成品尚未更新。使用前请在 engine 运行 `python examples/build_release.py`，或使用本次对话提供的完整交付包。
+
+**1.5 更新**：独立 TI/TU 工作区、配对交叉验证、11 种交互分析视图，以及按当前范围生成的单页证据报告。[使用变化与验收说明](docs/RELEASE_1_5.md)。
 
 Winnie 可以用 Studio 把消费者原帖整理成一份可追溯的分析报告。从平台或日期下钻到原文，在模型意见不一致时复核标签，然后用同一批帖子生成 CSV 和可编辑的 PowerPoint。
 
@@ -32,7 +36,7 @@ git fetch --tags
 git worktree add --detach ../consumer-intelligence-1.3 v1.3.0-studio
 ```
 
-## 1.4 的改动
+## 1.4 基线的改动
 
 - 主线移除了历次交付的重复看板、演示稿、测试截图和阶段说明。案例输入按用途迁移，图表素材只维护一套。兼容性看板和浏览器测试产物在运行时生成于 engine/build，Git 忽略该目录。
 - Studio 的「探索与导出 → 渠道」为平台负面率加入 95% Wilson 区间，CSV 与 Python 回算均包含上下界。每个平台使用当前范围内的帖子数作分母，切换 TI/TU 或应用复核后同步更新。区间假设帖子独立，转载和采集偏差会限制解释。
@@ -63,7 +67,7 @@ python -X utf8 examples/check_review_flow.py
 
 普通构建校验并复用随包图表和母版。更改图表算法后，用 `python -X utf8 examples/build_release.py --refit-charts` 重新拟合。若母版输入改变，重绘预览需要 LibreOffice、Poppler 和可显示中文的字体。
 
-## 核验指标
+## 1.4 基线核验指标（历史记录）
 
 | 核验对象 | 本次案例结果 |
 |---|---|
