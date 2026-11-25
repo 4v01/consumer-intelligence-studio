@@ -153,6 +153,9 @@ def export(layout_path:Path,target:Path,snapshot=None):
     f=copy.get('filters') or {}; basis=f.get('sentiment_basis') or 'revised_sentiment'
     issues=[i for i in snapshot['issues'] if int(i['post_id']) in ids and (not f.get('topic') or i['topic']==f['topic']) and (not f.get('subtopic') or f['subtopic'] in (i.get('subtopics') or ['未细分'])) and (not f.get('evidence') or ('span' if i.get('has_span') else 'historical')==f['evidence'])]
     aspects=[a for a in snapshot['aspects'] if int(a['post_id']) in ids]
+    if layout.get('template') == 'evidence':
+        from evidence_deck import build_evidence_deck
+        return build_evidence_deck(posts, issues, target, basis, len(copy.get('reviews', [])))
     manifest=json.loads((OUT/'composer_manifest.json').read_text(encoding='utf8'))
     catalog={x['id']:x for x in json.loads((OUT/'catalog.json').read_text(encoding='utf8'))}
     edits=layout.get('edits') or {}

@@ -11,6 +11,7 @@ from PIL import Image
 from consumer_intelligence.dashboard import attach_review_hints
 from consumer_intelligence.exchange import client_snapshot
 from consumer_intelligence.workbench import load
+from consumer_intelligence.segmentation import segment_texts
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'case/report'
@@ -59,12 +60,15 @@ def build(target):
     data, _ = load(ROOT)
     client = client_snapshot(data)
     attach_review_hints(ROOT, data, client)
+    segments, coords, variance = segment_texts([p['headline']+' '+p['content'] for p in client['posts']])
+    client['segmentation'] = segments
+    client['segmentation']['projection'] = coords[:, :2].tolist() if coords is not None else []
     composer = read(STUDIO/'composer.js').replace('__COMPOSER_DATA__', inline_json(report_data(client['snapshot_sha256'])))
     tokens = json.loads(read(WEB/'tokens.json'))
     variables = ''.join(f'--{k}:{v}{"px" if k == "radius" else ""};' for k,v in tokens.items())
     parts = dict(BASE_CSS=':root{'+variables+'}'+read(WEB/'theme.css')+read(WEB/'classic.css'),
                  COMPOSER_CSS=read(WEB/'composer.css'), STUDIO_CSS=read(STUDIO/'icons.css')+read(STUDIO/'studio.css'),
-                 DATA=inline_json(client,compact=True), APP_JS=read(STUDIO/'review.js')+'\n'+read(STUDIO/'dashboard.js'),
+                 DATA=inline_json(client,compact=True), APP_JS=read(STUDIO/'review.js')+'\n'+read(STUDIO/'dashboard.js')+'\n'+read(STUDIO/'insights.js'),
                  ZIP_JS=read(ROOT/'third_party/jszip.min.js'), REPORT_JS=composer)
     template = read(STUDIO/'shell.html')
     pattern = r'__([A-Z_]+)__'

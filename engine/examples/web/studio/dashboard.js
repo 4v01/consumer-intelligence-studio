@@ -106,7 +106,7 @@ $('dataPeriod').textContent=datasetDays[0]+' — '+datasetDays.at(-1).slice(5);
 function navMarkup(){
   const group=(label,keys)=>'<div class="nav-group"><small>'+label+'</small>'+keys.map(k=>
     '<button data-tab="'+k+'" '+(state.tab===k?'aria-current="page" class="active"':'')+'>'+icon(viewInfo[k][2])+'<span>'+viewInfo[k][0]+'</span></button>').join('')+'</div>';
-  return group('数据分析',['overview','issues','aspects','events'])+group('工作流程',['explorer','review']);
+  return group('数据分析',state.sentiment_basis==='sentiment_c'?['overview']:['overview','issues','aspects','events'])+group('工作流程',state.sentiment_basis==='sentiment_c'?['explorer']:['explorer','review']);
 }
 function renderNav(){
   $('nav').innerHTML=navMarkup();$('mobileViews').innerHTML=navMarkup();
@@ -116,15 +116,16 @@ function renderNav(){
 function renderFilters(){
   const sections=Object.keys(groupNames).filter(k=>k!=='q'&&state[k]).length;
   $('filters').innerHTML=`<div class="search-wrap">${icon('magnify')}<input id="q" type="search" aria-label="搜索标题或正文" placeholder="搜索标题或正文" value="${esc(state.q)}"><button id="applyFilter" aria-label="提交搜索" title="提交搜索">${icon('keyboard-return')}</button></div>
-    <div class="filter-actions"><div class="basis-switch" role="group" aria-label="情感分析口径">${[['','TU 复验'],['sentiment_c','TI 原始']].map(([k,v])=>`<button data-basis="${k}" aria-pressed="${(state.sentiment_basis||'revised_sentiment')===(k||'revised_sentiment')}">${v}</button>`).join('')}</div>
+    <div class="filter-actions">
     <button id="openFilters" aria-haspopup="dialog">${icon('tune-variant')}筛选${sections?' · '+sections:''}</button></div>`;
 }
 function openFilterPanel(){
   const options=(xs)=>unique(xs).sort().map(v=>[v,v]);
   const choices=key=>Object.entries(labelCN).filter(([v])=>key!=='sentiment_c'||['-1','0','1'].includes(v));
-  const fields=[['date','日期',options(D.posts.map(p=>p.date))],['platform','平台',options(D.posts.map(p=>p.platform))],
+  let fields=[['date','日期',options(D.posts.map(p=>p.date))],['platform','平台',options(D.posts.map(p=>p.platform))],
     ['sentiment',basisName()+'情感',choices(state.sentiment_basis)],['other_sentiment',(otherBasis()==='sentiment_c'?'TI 原始':'TU 复验')+'对照情感',choices(otherBasis())],
     ['topic','问题主题',options(D.issues.map(i=>i.topic))],['evidence','证据类型',[['span','原文片段'],['historical','历史编码']]]];
+  if(state.sentiment_basis==='sentiment_c'&&state.tab!=='compare') fields=fields.filter(([k])=>!['topic','evidence','other_sentiment'].includes(k));
   $('filterFields').innerHTML=fields.map(([id,label,opts])=>'<label>'+esc(label)+select(id,opts,state[id],'不限')+'</label>').join('');
   $('filterPanel').showModal();
   $('clearFields').onclick=()=>{for(const [id] of fields)$(id).value=''};
@@ -178,7 +179,7 @@ function bindWorkspace(){
   const channelDetail=document.querySelector('[data-channel-detail]');
   if(channelDetail)channelDetail.onclick=()=>{explorerView='channels';go({tab:'explorer',page:0})};
   document.querySelectorAll('[data-basis]').forEach(b=>b.onclick=()=>{
-    if(b.getAttribute('aria-pressed')==='false')go({sentiment_basis:b.dataset.basis,sentiment:'',other_sentiment:'',page:0});
+    if(b.getAttribute('aria-pressed')==='false')switchWorkspace(b.dataset.basis);
   });
   document.querySelectorAll('[data-label-filter]').forEach(b=>b.onclick=()=>go({sentiment:b.dataset.labelFilter,page:0}));
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
@@ -188,7 +189,7 @@ function bindWorkspace(){
   });
 }
 
-function renderRawOverview(posts){const distribution=counts(posts,p=>LABEL[sentimentOf(p)]),daily=Object.entries(counts(posts,p=>p.date)).sort(),platforms=Object.entries(counts(posts,p=>p.platform)).sort((a,b)=>b[1]-a[1]).slice(0,10);const bars=(xs,key)=>xs.map(([k,v])=>`<div class="issue-card"><button class="chart-btn" data-${key}="${esc(k)}">${esc(k)}</button><div class="progress"><span style="width:${100*v/Math.max(1,...xs.map(x=>x[1]))}%"></span></div><strong>${v}</strong></div>`).join('');return `<div class="top-grid"><section class="panel span-12"><h2>原始情感 · Quick Delivery</h2><p class="muted">仅使用源字段 sentiment_c；未执行 GPT、Embedding、ABSA 和事件分析。未分析不等于没有问题。</p><div class="cardgrid">${kpi('Buzz',posts.length,'当前范围')}${kpi('负面',distribution.Negative||0,pct(distribution.Negative||0,posts.length))}${kpi('中性',distribution.Neutral||0,pct(distribution.Neutral||0,posts.length))}${kpi('正面',distribution.Positive||0,pct(distribution.Positive||0,posts.length))}</div></section><section class="panel span-6"><h3>情感构成</h3>${pie(distribution)}</section><section class="panel span-6"><h3>日期 Buzz</h3>${bars(daily,'date')}</section><section class="panel span-12"><h3>平台分布</h3>${bars(platforms,'platform')}</section></div>`}
+function renderRawOverview(posts){const distribution=counts(posts,p=>LABEL[sentimentOf(p)]),daily=Object.entries(counts(posts,p=>p.date)).sort(),platforms=Object.entries(counts(posts,p=>p.platform)).sort((a,b)=>b[1]-a[1]).slice(0,10);const bars=(xs,key)=>xs.map(([k,v])=>`<div class="issue-card"><button class="chart-btn" data-${key}="${esc(k)}">${esc(k)}</button><div class="progress"><span style="width:${100*v/Math.max(1,...xs.map(x=>x[1]))}%"></span></div><strong>${v}</strong></div>`).join('');return `<div class="top-grid"><section class="panel span-12"><h2>TI · 原始情感分析</h2><p class="muted">此入口只呈现源字段 sentiment_c。TU 标注、问题与属性证据请进入 TU 工作区；配对变化请查看交叉验证。</p><div class="cardgrid">${kpi('Buzz',posts.length,'当前范围')}${kpi('负面',distribution.Negative||0,pct(distribution.Negative||0,posts.length))}${kpi('中性',distribution.Neutral||0,pct(distribution.Neutral||0,posts.length))}${kpi('正面',distribution.Positive||0,pct(distribution.Positive||0,posts.length))}</div></section><section class="panel span-6"><h3>情感构成</h3>${pie(distribution)}<div class=smallbtns>${['-1','0','1'].map(k=>`<button data-label-filter="${k}">${labelCN[k]}</button>`).join('')}</div></section><section class="panel span-6"><h3>日期 Buzz</h3>${bars(daily,'date')}</section><section class="panel span-12"><h3>平台分布</h3>${bars(platforms,'platform')}</section></div>`}
 function renderIssueOverview(posts, issues){
   const topicCounts=Object.entries(counts(issues,x=>x.topic)).sort((a,b)=>b[1]-a[1]);
   const topTopics=topicCounts.slice(0,6).map(x=>x[0]);
@@ -273,7 +274,7 @@ function renderChannelComparison(posts) {
 
 let explorerView="pivot";
 function renderExplorer(posts, issues){
-  const dims=D.raw_only?['date','platform','sentiment','sentiment_c']:['date','platform','sentiment','topic','sentiment_c','revised_sentiment']; const names={date:'日期',platform:'平台',sentiment:basisName()+'情感',topic:'问题主题',sentiment_c:'sentiment_c 原始',revised_sentiment:'TU 复验'};
+  const dims=(D.raw_only||state.sentiment_basis==='sentiment_c')?['date','platform','sentiment','sentiment_c']:['date','platform','sentiment','topic','sentiment_c','revised_sentiment']; const names={date:'日期',platform:'平台',sentiment:basisName()+'情感',topic:'问题主题',sentiment_c:'sentiment_c 原始',revised_sentiment:'TU 复验'};
   const val=(post,k)=>k==='topic' ? [...(issueTopics.get(+post.id)||['未编码'])] : [k==='sentiment'?LABEL[sentimentOf(post)]:k==='sentiment_c'?String(post.sentiment_c):post[k]];
   const rows=unique(posts.flatMap(p=>val(p,state.row))).sort(); const cols=unique(posts.flatMap(p=>val(p,state.col))).sort(); const agg=new Map();
   posts.forEach(p=>{val(p,state.row).forEach(r=>val(p,state.col).forEach(c=>{const key=JSON.stringify([r,c]); const cur=agg.get(key)||[0,0]; cur[0]+=1; cur[1]+=sentimentOf(p)==='-1'; agg.set(key,cur)}))});
@@ -288,9 +289,11 @@ function renderExplorer(posts, issues){
 }
 function kpi(title, value, sub){return `<div class="panel kpi tight"><small>${esc(title)}</small><strong>${esc(value)}</strong><small>${esc(sub)}</small></div>`}
 function renderMain(posts, issues, aspects){
+  if(state.tab==='compare') return renderComparison(posts);
+  if(state.tab==='gallery') return renderGallery(posts);
   if(state.tab==='review') return reviewDesk.queue(posts);
   if(!posts.length && state.tab!=='explorer') return '<section class="panel"><h2>没有匹配的帖子</h2><p>可移除上方筛选条件，或重新搜索关键词。</p><button id="emptyReset">清除全部筛选</button></section>';
-  if(state.tab==='overview') return renderOverview(posts, issues, aspects);
+  if(state.tab==='overview') return state.sentiment_basis==='sentiment_c'?renderRawOverview(posts):renderOverview(posts, issues, aspects);
   if(state.tab==='issues') return state.topic ? renderIssueTopic(posts, issues.filter(i=>state.topic?i.topic===state.topic:true).filter(i=>!state.subtopic || (i.subtopics?.length?i.subtopics:['未细分']).includes(state.subtopic))) : renderIssueOverview(posts, issues);
   if(state.tab==='aspects') return renderAspects(aspects);
   if(state.tab==='events') return renderEvents(new Set(posts.map(p=>+p.id)));
@@ -354,6 +357,6 @@ $('importFile').onchange=async()=>{try{const file=$('importFile').files[0]; if(!
 $('close').onclick=()=>$('detail').close();
 function render(){
   const posts=filteredPosts(); const ids=new Set(posts.map(p=>+p.id)); const issues=filteredIssues(ids); const aspects=filteredAspects(ids);
-  renderNav(); renderFilters(); renderScopebar(posts, issues, aspects); $('main').innerHTML=renderMain(posts, issues, aspects); renderOps(posts, issues, aspects); bindAll(posts, issues, aspects);bindWorkspace();
+  renderNav(); renderFilters(); renderScopebar(posts, issues, aspects); $('main').innerHTML=renderMain(posts, issues, aspects); renderOps(posts, issues, aspects); bindAll(posts, issues, aspects);bindWorkspace();bindInsights(posts);
 }
-render();
+
