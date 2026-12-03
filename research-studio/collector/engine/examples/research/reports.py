@@ -26,12 +26,26 @@ def day(raw):
 def plan(d):
     a=date.fromisoformat(d.get("start") or "0001-01-01");b=date.fromisoformat(d.get("end") or "9999-12-31")
     terms=list(dict.fromkeys(t.strip() for t in d["terms"].splitlines() if fold(t)))
+    grouped=d.get("groups") or []
+    if grouped:
+        if not isinstance(grouped,list):raise ValueError("关键词组需要是数组")
+        for g in grouped:
+            if not isinstance(g,dict) or not isinstance(g.get("name"),str) or not g["name"].strip():raise ValueError("缺少关键词组名")
+            for field in ("any","all","exclude"):
+                values=g.get(field,[])
+                if not isinstance(values,list) or any(not isinstance(x,str) or not fold(x) for x in values):raise ValueError("无效的关键词条件")
+            if not g.get("any"):raise ValueError("每组需要至少一个检索词")
+        terms=list(dict.fromkeys(t.strip() for g in grouped for t in g["any"]))
     platforms=list(dict.fromkeys(d["platforms"]))
     if a>b or not terms or any(len(t)>100 for t in terms) or not platforms or set(platforms)-set(PLATFORMS) or int(d.get('limit') or 0)<0 or d['mode'] not in ('live','history','import'):raise ValueError("请检查报告期、平台、词组或目标数")
-    return dict(exclude=[x.strip() for x in d.get("exclude","").splitlines() if fold(x)],start=str(a),end=str(b),terms=terms,platforms=platforms,limit=int(d.get('limit') or 2147483647),mode=d['mode'])
+    return dict(groups=grouped,exclude=[x.strip() for x in d.get("exclude","").splitlines() if fold(x)],start=str(a),end=str(b),terms=terms,platforms=platforms,limit=int(d.get('limit') or 2147483647),mode=d['mode'])
 def matches(term,text):
     normalized=fold(text)
     return all(fold(word) in normalized for word in term.split())
+def accepted(term,text,p):
+    if not matches(term,text):return False
+    groups=p.get("groups") or []
+    return not groups or any(term in [x.strip() for x in g["any"]] and all(matches(x,text) for x in g.get("all",[])) and not any(matches(x,text) for x in g.get("exclude",[])) for g in groups)
 def init(db):
     with db.connect() as c:
         c.executescript("""CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY,plan TEXT);
@@ -62,7 +76,7 @@ def execute(db,id,p,base,folder,lock):
                 excluded=Counter()
                 def accept(r):
                     dt=day(r.get("published"))
-                    why="命中排除词" if any(matches(x,body(r)) for x in p.get("exclude",[])) else "日期未知" if not dt else "超出报告期" if not p["start"]<=dt<=p["end"] else "正文不匹配" if not matches(term,body(r)) else ""
+                    why="命中排除词" if any(matches(x,body(r)) for x in p.get("exclude",[])) else "日期未知" if not dt else "超出报告期" if not p["start"]<=dt<=p["end"] else "正文不匹配" if not accepted(term,body(r),p) else ""
                     if why:excluded[why]+=1;return False
                     db.add(i,dict(r,wave=wave));return True
                 try:
@@ -192,7 +206,7 @@ def resume(db,pid,plan,folder,lock):
                 urls=[u for u, in c.execute("SELECT url FROM candidates WHERE run=? AND done=0",(i,))]
             if remaining<=0:continue
             def accept(r):
-                if not (plan["start"]<=(day(r.get("published")) or "")<=plan["end"]) or not matches(term,body(r)) or any(matches(x,body(r)) for x in plan.get("exclude",[])):return False
+                if not (plan["start"]<=(day(r.get("published")) or "")<=plan["end"]) or not accepted(term,body(r),plan) or any(matches(x,body(r)) for x in plan.get("exclude",[])):return False
                 db.add(i,dict(r,wave=wave));return True
             try:
                 result=collect(platform,term,remaining,accept,lambda msg:db.status(i,"运行中",msg),folder,seed_urls=urls,direct=True,checkpoint=lambda action,links:checkpoint(db,i,action,links))

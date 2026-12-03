@@ -1,7 +1,7 @@
-import {demo,merge,project,key,day} from './core.mjs';import {excel,read} from './io.mjs';import {collect} from './sources.mjs';
+import {demo,merge,project,key,day,normalize} from './core.mjs';import {excel,read} from './io.mjs';import {setup} from './queue.mjs';
 const $=id=>document.getElementById(id),el=(tag,s)=>{let e=document.createElement(tag);e.textContent=s??'';return e},button=(s,fn)=>{let b=el('button',s);b.onclick=fn;return b};
 let db,space='demo',rows=[],visible=[],tab='原帖明细',page=0,base='',abort=null,logs=[];
-const openDB=()=>new Promise((ok,no)=>{let r=indexedDB.open('winnie-research-03',1);r.onupgradeneeded=()=>r.result.createObjectStore('work');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const openDB=()=>new Promise((ok,no)=>{let r=indexedDB.open('winnie-research-03',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('work'))d.createObjectStore('work');d.createObjectStore('observations')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function load(k){return new Promise((ok,no)=>{let r=db.transaction('work').objectStore('work').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function save(k,v){return new Promise((ok,no)=>{let t=db.transaction('work','readwrite');t.objectStore('work').put(v,k);t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)})}
 function filters(){return Object.fromEntries(['platform','start','end','until','q'].map(k=>[k,$(k).value]))}
@@ -21,12 +21,25 @@ let old=new Map(project(rows,{...f,until:input.value}).filter(r=>r.kind==='comme
 if(tab==='分布与导出'){let map=new Map();for(const r of visible){let k=(day(r.published)||'日期未知')+' / '+r.platform,a=map.get(k)||[0,0];a[r.kind==='post'?0:1]++;map.set(k,a)}v.append(button('导出 Excel',()=>excel(visible,f)),button('导出 PPT',async()=>{try{const p=new pptxgen();p.layout='LAYOUT_WIDE';let s=p.addSlide();s.addText('原帖与评论分布',{x:.6,y:.45,w:12,h:.6,fontSize:30,color:'175746'});let labels=[...new Set(visible.map(x=>x.platform))];if(labels.length)s.addChart(p.ChartType.bar,[{name:'原帖',labels,values:labels.map(k=>posts.filter(x=>x.platform===k).length)},{name:'评论',labels,values:labels.map(k=>cs.filter(x=>x.platform===k).length)}],{x:1,y:1.4,w:11,h:4.7,showLegend:true,chartColors:['295f46','9fbe85']});s.addText((space==='demo'?'合成演示数据':'本机数据')+' ｜ '+JSON.stringify(f),{x:.7,y:6.4,w:12,h:.4,fontSize:11});await p.writeFile({fileName:'研究简报.pptx'})}catch(e){$('notice').textContent=e.message}}),table(['日期 / 平台','原帖','评论'],[...map].sort().map(([k,x])=>[k,...x])))}
 if(tab==='采集记录')v.append(table(['时间','检索','结果'],(space==='mine'?logs:[]).slice().reverse().map(x=>[x.time,x.q,x.result])))}
 function reset(){for(const k of ['platform','start','end','until','q'])$(k).value='';base='';page=0}
-async function switchTo(s){space=s;rows=s==='demo'?demo():(await load('mine')||[]);reset();await save('space',s);draw()}
+async function switchTo(s){space=s;rows=s==='demo'?demo():(await mine());reset();await save('space',s);draw()}
 for(let name of ['原帖明细','评论明细','评论动向','分布与导出','采集记录'])$('tabs').append(button(name,()=>{tab=name;page=0;draw()}));
 for(let k of ['platform','start','end','until','q'])$(k).oninput=()=>{page=0;draw()};$('clear').onclick=()=>{reset();draw()};$('open').onclick=()=>$('input').showModal();document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('switcher').onclick=()=>switchTo(space==='demo'?'mine':'demo');
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+'/');$('notice').textContent='已复制工作台链接。导入数据通过研究快照单独分享。'}catch{$('notice').textContent=location.origin+'/'}};
 $('backup').onclick=()=>{let a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:3,rows})],{type:'application/json'}));a.download='研究快照.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-async function append(batch){if(!batch.length)return;let updated=merge(rows,batch);await save('mine',updated);rows=updated}
+async function mine(){
+ return new Promise((resolve,reject)=>{const req=db.transaction('observations').objectStore('observations').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+}
+async function storeRows(batch){
+ const records=batch.map(normalize);await new Promise((resolve,reject)=>{const tx=db.transaction('observations','readwrite'),s=tx.objectStore('observations');for(const r of records)s.put(r,key(r)+r.observed);tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject(tx.error)})
+}
+async function append(batch){await storeRows(batch);rows=await mine()}
 $('file').onchange=async()=>{try{let batch=await read($('file').files[0]);if(space==='demo')await switchTo('mine');await append(batch);draw();$('progress').textContent='已读取 '+batch.length+' 条观测'}catch(e){$('progress').textContent=e.message}finally{$('file').value=''}};
-$('stop').onclick=()=>abort?.abort();$('fetch').onclick=async()=>{const q=$('query').value.trim(),limit=$('limit').value===''?Infinity:Number($('limit').value),source=$('provider').value,start=$('start').value,end=$('end').value;if(!q||!(limit>0)||Number.isFinite(limit)&&!Number.isSafeInteger(limit)||start&&end&&start>end){$('progress').textContent='请检查检索条件';return}abort=new AbortController();$('fetch').disabled=$('file').disabled=$('switcher').disabled=true;let result='';try{if(space==='demo')await switchTo('mine');$('progress').textContent='正在连接公开数据源…';let n=await collect({source,q,limit,start,end,children:$('children').checked,signal:abort.signal,write:append,progress:n=>$('progress').textContent='已取得 '+n+' 篇原帖，记录随采随存'});result='完成：'+n+' 篇原帖'}catch(e){result=abort.signal.aborted?'已停止，已保存进度':'未完整取得：'+e.message}finally{logs.push({time:new Date().toISOString(),q:source+' / '+q,result});await save('runs',logs);$('progress').textContent=result+'。当前共 '+rows.length+' 条观测';$('fetch').disabled=$('file').disabled=$('switcher').disabled=false;draw()}};
-try{db=await openDB();logs=await load('runs')||[];await switchTo(await load('space')||'demo')}catch(e){rows=demo();draw();$('notice').textContent='本机数据存储不可用：'+e.message}
+try{db=await openDB();const legacy=await load('mine');if(legacy?.length){await storeRows(legacy);await save('mine',[])}logs=await load('runs')||[];await switchTo(await load('space')||'demo')}catch(e){rows=demo();draw();$('notice').textContent='本机数据存储不可用：'+e.message}
+
+setup({
+ ready:()=>!!db,
+ begin:async()=>{if(space==='demo')await switchTo('mine');$('switcher').disabled=$('file').disabled=true},
+ write:storeRows,
+ finish:async()=>{rows=await mine();$('switcher').disabled=$('file').disabled=false;draw()},
+ log:async entry=>{logs.push(entry);await save('runs',logs)}
+});
