@@ -31,7 +31,9 @@ class Store:
             CREATE TABLE IF NOT EXISTS hits(run INTEGER,platform TEXT,id TEXT,observed TEXT,payload TEXT,PRIMARY KEY(run,platform,id));
             UPDATE runs SET status='已中断' WHERE status='运行中';""")
     def connect(self):
-        return sqlite3.connect(self.path,timeout=15)
+        c=sqlite3.connect(self.path,timeout=15)
+        c.execute("PRAGMA foreign_keys=ON")
+        return c
     def start(self,p,k):
         with self.connect() as c:
             i=c.execute("INSERT INTO runs VALUES(NULL,?,?,?,'运行中','')",(p,k,now())).lastrowid
@@ -43,7 +45,10 @@ class Store:
             c.execute("INSERT INTO run_events(run,stamp,status,message) VALUES(?,?,?,?)",(i,now(),state,msg))
     def add(self,i,row):
         with self.connect() as c:
-            c.execute("INSERT OR IGNORE INTO hits VALUES(?,?,?,?,?)",(i,row['platform'],row['id'],now(),json.dumps(row,ensure_ascii=False)))
+            added=c.execute("INSERT OR IGNORE INTO hits VALUES(?,?,?,?,?)",(i,row['platform'],row['id'],now(),json.dumps(row,ensure_ascii=False)))
+            if added.rowcount and getattr(self,"indexed",False):
+                from hit_index import index
+                index(c,i,row)
     def state(self):
         with self.connect() as c:
             runs=c.execute("SELECT r.*,count(h.id) FROM runs r LEFT JOIN hits h ON h.run=r.id GROUP BY r.id ORDER BY r.id DESC").fetchall()

@@ -34,8 +34,9 @@ async function storeRows(batch){
 }
 async function append(batch){await storeRows(batch);rows=await mine()}
 $('file').onchange=async()=>{try{let batch=await read($('file').files[0]);if(space==='demo')await switchTo('mine');await append(batch);draw();$('progress').textContent='已读取 '+batch.length+' 条观测'}catch(e){$('progress').textContent=e.message}finally{$('file').value=''}};
-try{db=await openDB();const legacy=await load('mine');if(legacy?.length){await storeRows(legacy);await save('mine',[])}logs=await load('runs')||[];await switchTo(await load('space')||'demo')}catch(e){rows=demo();draw();$('notice').textContent='本机数据存储不可用：'+e.message}
+try{db=await openDB();const legacy=await load('mine');if(legacy?.length){await storeRows(legacy);await save('mine',[])}logs=await load('runs')||[];await switchTo('mine')}catch(e){rows=[];space='mine';draw();$('notice').textContent='本机数据存储不可用：'+e.message}
 
+$('switcher').hidden=true;
 setup({
  ready:()=>!!db,
  begin:async()=>{if(space==='demo')await switchTo('mine');$('switcher').disabled=$('file').disabled=true},

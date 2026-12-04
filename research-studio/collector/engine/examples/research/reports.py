@@ -52,6 +52,9 @@ def init(db):
         CREATE TABLE IF NOT EXISTS candidates(run INTEGER,url TEXT,done INTEGER DEFAULT 0,PRIMARY KEY(run,url));
         CREATE TABLE IF NOT EXISTS parts(report INTEGER,run INTEGER UNIQUE);
         CREATE TABLE IF NOT EXISTS waves(run INTEGER PRIMARY KEY, wave INTEGER);""")
+    from hit_index import initialize
+    initialize(db)
+    db.indexed=True
 def create(db,p):
     with db.connect() as c:return c.execute("INSERT INTO reports(plan) VALUES(?)",(json.dumps(p,ensure_ascii=False),)).lastrowid
 def get(db,id):
@@ -134,6 +137,13 @@ def summary(s):
     return dict(rows=rows,aspects=aspects,pairs=[[a,b,n] for (a,b),n in pairs.most_common()],channels=[[p,a,n] for (p,a),n in channels.most_common()],days=[[d,p,n] for (d,p),n in sorted(days.items())],runs=s['runs'])
 def workbook(db,id,s,policy="最新回看"):
     wb=load_workbook(BytesIO(export(s)));p=get(db,id)
+    hits=wb.create_sheet("关键词命中")
+    hits.append(["任务","关键词组","检索词","平台","内容ID"])
+    from hit_index import relations
+    for rel in (s["relations"] if "relations" in s else relations(db,id)):
+        hits.append(rel)
+        for cell in hits[hits.max_row]:
+            if cell.data_type=="f":cell.data_type="s"
     ws=wb.create_sheet("报告口径");ws.append(["开始（含）","结束（含）","数据来源","词组","平台","每平台每词目标"])
     ws.append([p['start'],p['end'],p['mode']," / ".join(p["terms"])," / ".join(p["platforms"]),p["limit"]])
     ws.append(["观测截止（北京时间）",policy])

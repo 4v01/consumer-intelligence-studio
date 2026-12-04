@@ -13,7 +13,29 @@ FOLDER.mkdir(exist_ok=True,parents=True)
 DB=Store(FOLDER)
 reports.init(DB)
 temporal.init(DB)
+from collections import OrderedDict
+from uuid import uuid4
+from hit_index import relations
 LOCK=threading.Lock()
+views=OrderedDict()
+view_lock=threading.Lock()
+
+def report_view(params,report,stop):
+    token=params.get("view",[""])[0]
+    if token:
+        with view_lock:
+            cached=views.get(token)
+        if not cached or cached[0]!=report:raise ValueError("报告视图已过期，请刷新项目后重新导出")
+        return token,cached[1]
+    state=temporal.project(DB,report,reports.subset(DB,report,DB.state()),stop)
+    keys={(run,r["platform"],str(r["id"])) for run,_,r in state["hits"]}
+    state["relations"]=[v for v in relations(DB,report) if (v[0],v[3],v[4]) in keys]
+    token=uuid4().hex
+    with view_lock:
+        views[token]=(report,state)
+        if len(views)>8:views.popitem(last=False)
+    return token,state
+
 with DB.connect() as db:
     db.execute("CREATE TABLE IF NOT EXISTS analyses(hash TEXT PRIMARY KEY,payload TEXT)")
 def signature(row):
@@ -40,6 +62,7 @@ class Handler(BaseHTTPRequestHandler):
     def obj(self,obj,code=200):
         self.reply(code,"application/json; charset=utf-8",json.dumps(obj,ensure_ascii=False).encode())
     def do_GET(self):
+        if self.headers.get("Host")!=f"127.0.0.1:{self.server.server_port}":return self.obj({"error":"请通过本机地址打开"},403)
         path=urlsplit(self.path)
         if path.path=="/":self.reply(200,"text/html; charset=utf-8",(BASE/"templates/report.html").read_bytes())
         elif path.path=="/plans":
@@ -49,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 params=parse_qs(path.query);i=int(params["id"][0]);plan=reports.get(DB,i)
                 stop=temporal.cutoff(params.get("mode",["latest"])[0],plan["end"],params.get("cutoff",[None])[0])
-                s=temporal.project(DB,i,reports.subset(DB,i,DB.state()),stop)
+                view,s=report_view(params,i,stop)
                 policy=stop.astimezone(temporal.CST).isoformat() if stop else "最新回看"
                 if path.path=="/results":
                     result=reports.summary(s);result["ranges"],history=temporal.describe(s)
@@ -58,7 +81,7 @@ class Handler(BaseHTTPRequestHandler):
                     for row in result["rows"]:
                         key=(row["platform"],row["id"]);raw=latest[key]
                         row.update(history=history[key],version=temporal.fingerprint(raw),channels=raw["channels"],original=raw.get("original_sentiment"))
-                    result["policy"]=policy;self.obj(result)
+                    result.update(policy=policy,view=view,relations=s["relations"]);self.obj(result)
                 elif path.path=="/topics":
                     from statistics_studio import run
                     self.obj(run(reports.summary(s)["rows"]))

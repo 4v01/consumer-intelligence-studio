@@ -83,6 +83,11 @@ def collect(platform, keyword, limit, emit, progress, folder, candidate_limit=No
                 page.wait_for_timeout(1100)
             if checkpoint:
                 checkpoint("found",[a["url"] for a in found.values()])
+            if not found and not direct:
+                blocked=page.get_by_text(re.compile(r"扫码登录|请先登录|登录后查看|安全验证|请完成验证")).first
+                if blocked.is_visible():
+                    return "等待登录或验证超时","请在平台浏览器扫码并完成验证，然后按原条件复跑"
+                return "未识别搜索结果","搜索页面没有可识别的作品卡片，请检查平台页面状态后复跑"
             detail=ctx.new_page()
             good=0
             failures=0;filtered=0
