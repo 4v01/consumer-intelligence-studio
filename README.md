@@ -1,4 +1,10 @@
-# Consumer Intelligence Studio 1.4
+# Consumer Intelligence Studio
+
+**本轮验收**　[离线快照与交互看板](delivery/Studio_Acceptance.html) · [小红书、抖音采集与人工复核说明](docs/COLLECT.md)。匿名在线检索受限，验收区分历史回放和模拟页面。
+
+**1.5 工作台试用版**　[启动指南](docs/HOME.md) · [Mac 启动脚本](Start-Studio.command)。支持本地项目与样本管理、行情卡片、GPT 文件往返和 Quick Delivery。完成安装后从 engine 目录执行 `python examples/workspace.py --open`。
+
+## 1.4 案例交付版
 
 Winnie 可以用 Studio 把消费者原帖整理成一份可追溯的分析报告。从平台或日期下钻到原文，在模型意见不一致时复核标签，然后用同一批帖子生成 CSV 和可编辑的 PowerPoint。
 
@@ -72,3 +78,7 @@ python -X utf8 examples/check_review_flow.py
 | 文本聚类 | 1,000 帖参与拟合和评分。K=8 的轮廓系数为 0.183，K=6 为 0.151。可在图表目录的 cluster 条目查看每个 K 的分数。该指标衡量本批语料的簇内紧密度与簇间分离度。用同一文件运行通用 CLI 得到相同的 K 和分数；另检出 20 组近重复文本，NMF 导出 6 个探索主题。 |
 | Python 与浏览器 | 62 项 Python 测试。Studio 验收覆盖筛选、人工改标、Python 回算、渠道 CSV、两种 PPTX，以及 320、390、768 像素宽度的六个视图。 |
 | 报告 | 完整重拟合生成 22 个图表条目。默认 TU 原生报告含 4 个可编辑图表和 2 个图片图表。按条件锁定的报告副本会重新计算帖子数和负面率。 |
+
+研究仓库试用版支持多批次导入、模型复核导出及备份恢复，见 [Winnie 的操作指南](docs/WAREHOUSE.md)。
+
+SOINLOVE 研究工具：[基本面研究备忘录](docs/SOINLOVE_RESEARCH.md) · [Winnie 的 GPT 复验卡](docs/WINNIE_GPT.md) · [模拟 CSV](docs/soinlove_demo.csv)

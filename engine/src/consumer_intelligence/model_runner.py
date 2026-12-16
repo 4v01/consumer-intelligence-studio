@@ -38,10 +38,16 @@ class Runner:
             try:yield {'status':'ok','envelope':self.run(spec,task,fresh=fresh,run_id=run_id)}
             except Exception as e:yield {'status':'error','input_sha256':digest(task),'error_type':type(e).__name__}
 
-def openai_provider(model,revision):
+def openai_provider(model,revision,*,local=False):
     from openai import OpenAI
-    client=OpenAI()
+    if local:
+        import httpx
+        client = OpenAI(base_url="http://127.0.0.1:11434/v1", api_key="ollama",
+                        http_client=httpx.Client(trust_env=False, follow_redirects=False))
+    else:
+        client = OpenAI()
     def generate(spec,task):
         response=client.chat.completions.create(model=model,messages=[{'role':'system','content':spec.document['system']+'\nReturn only JSON conforming to this schema: '+json.dumps(spec.document['output_schema'],ensure_ascii=False)},{'role':'user','content':json.dumps(task,ensure_ascii=False)}],response_format={'type':'json_object'})
         return json.loads(response.choices[0].message.content)
-    return Provider('openai_api',model,revision,generate,{'response_format':'json_object'})
+    return Provider('ollama' if local else 'openai_api', model, revision, generate,
+                    {'response_format':'json_object', 'endpoint_hash':digest(str(client.base_url))})

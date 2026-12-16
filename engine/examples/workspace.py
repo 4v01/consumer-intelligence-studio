@@ -1,0 +1,394 @@
+"""Local Studio home and research exchange."""
+
+import argparse, base64, io, json, zipfile
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs
+
+import pandas as pd
+from consumer_intelligence import warehouse as wh, intake
+from consumer_intelligence.exchange import analyze_request
+from consumer_intelligence.market import quote
+from consumer_intelligence.quick_delivery import raw_snapshot
+from build_quick_delivery import build_deck, render_quick
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT.parent / "docs"
+FIELDS = "row_id source pub_time relevance content_type label sentiment_c positive_quote negative_quote reason aspects motives motive_quote switch_from switch_to switch_stage duplicate_of review".split()
+CODES = {"Positive": "1", "Negative": "-1", "Neutral": "0", "Mixed": "", "Unclear": ""}
+
+
+def open_db(folder):
+    db = wh.connect(folder / "research.db", True)
+    db.execute("""CREATE TABLE IF NOT EXISTS external_review(
+        id INTEGER PRIMARY KEY, sample_id INTEGER REFERENCES sample, created TEXT DEFAULT CURRENT_TIMESTAMP,
+        results TEXT NOT NULL,pending INTEGER NOT NULL)""")
+    intake.schema(db)
+    return db
+
+
+def samples(db):
+    items = [
+        dict(
+            zip(
+                (
+                    "id",
+                    "name",
+                    "created",
+                    "count",
+                    "missing",
+                    "run",
+                    "pending",
+                    "versions",
+                    "channels",
+                    "negative",
+                    "reviewed_negative",
+                ),
+                r,
+            )
+        )
+        for r in db.execute(
+            """SELECT s.id,p.name,s.created,count(*),sum(o.original IS NULL),
+        e.id,e.pending,(SELECT group_concat(id) FROM external_review WHERE sample_id=s.id),
+        count(distinct i.platform_id),sum(coalesce(o.original=-1,0)),
+        (SELECT count(*) FROM json_each(e.results) WHERE json_extract(value,'$.label')='Negative')
+        FROM sample s JOIN project p ON p.id=s.project_id JOIN observation o ON o.sample_id=s.id
+        JOIN revision r ON r.id=o.revision_id JOIN item i ON i.id=r.item_id LEFT JOIN external_review e ON e.id=(SELECT max(id) FROM external_review WHERE sample_id=s.id)
+        GROUP BY s.id ORDER BY s.id DESC"""
+        )
+    ]
+
+    for item in items:
+        sid, run = item["id"], item["run"] or 0
+        if db.execute(
+            "SELECT 1 FROM human_review WHERE sample_id=? AND run=?", (sid, run)
+        ).fetchone():
+            result = intake.apply(db, sid, run, download(db, sid, "frame", run))
+            item["manual"] = result["version"]
+            item["pending"] = sum(r["verdict"] == "pending" for r in result["rows"])
+    return items
+
+
+def records(db, sid):
+    rows = db.execute(
+        """SELECT p.name,i.external_id,o.published,r.headline,r.content,o.original,s.checksum
+        FROM observation o JOIN revision r ON r.id=o.revision_id JOIN item i ON i.id=r.item_id
+        JOIN platform p ON p.id=i.platform_id JOIN sample s ON s.id=o.sample_id
+        WHERE s.id=? ORDER BY r.id""",
+        (sid,),
+    )
+    data = [
+        dict(
+            row_id="r" + wh.digest([sid, h, p, i])[:20],
+            source=p,
+            external_id=i,
+            pub_time=d,
+            headline=t,
+            content=b,
+            original="" if v is None else str(v),
+        )
+        for p, i, d, t, b, v, h in rows
+    ]
+    if not data:
+        raise ValueError("找不到批次")
+    return pd.DataFrame(data)
+
+
+def csv(frame):
+    return frame.to_csv(index=False).encode("utf-8-sig")
+
+
+def package(data):
+    stream = io.BytesIO()
+    guide = (DOCS / "WINNIE_GPT.md").read_text(encoding="utf8")
+    with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("01_Data.csv", csv(data.drop(columns=["external_id", "original"])))
+        z.writestr(
+            "02_Prompt.txt",
+            guide.split("```text")[1].split("```")[0]
+            + "\n严格保留 row_id。review 仅填 1（待复核）或 0。relevance 仅填相关、无关、不确定。",
+        )
+        z.writestr("03_Output_Template.csv", csv(pd.DataFrame(columns=FIELDS)))
+        z.writestr("04_Example.csv", (DOCS / "soinlove_demo.csv").read_bytes())
+        z.writestr("README.md", guide)
+    return stream.getvalue()
+
+
+def validate(data, result):
+    if not set(FIELDS) <= set(result):
+        raise ValueError("缺少列 " + ", ".join(sorted(set(FIELDS) - set(result))))
+    if result.row_id.duplicated().any() or set(result.row_id) != set(data.row_id):
+        raise ValueError("行号重复、缺失或批次不匹配")
+    indexed = result.set_index("row_id")
+    forced = set()
+    for row in data.itertuples():
+        r = indexed.loc[row.row_id]
+        if (
+            r.relevance not in ("相关", "无关", "不确定")
+            or (r.relevance != "相关" and r.label != "Unclear")
+            or CODES.get(r.label) != r.sentiment_c
+        ):
+            raise ValueError(row.row_id + " 标签或情感值不一致")
+        if r.review not in ("0", "1") or not r.reason.strip():
+            raise ValueError(row.row_id + " 请提供理由和 review (0/1)")
+        for span, required in [
+            (r.positive_quote, r.label in ("Positive", "Mixed")),
+            (r.negative_quote, r.label in ("Negative", "Mixed")),
+            (r.motive_quote, bool(r.motives.strip())),
+        ]:
+            if (required and not span.strip()) or (
+                span and span not in row.headline and span not in row.content
+            ):
+                raise ValueError(row.row_id + " 证据缺失或不在原文中")
+        if r.duplicate_of and (
+            r.duplicate_of not in indexed.index or r.duplicate_of == row.row_id
+        ):
+            raise ValueError(row.row_id + " 重复行引用错误")
+        if not r.sentiment_c or r.duplicate_of or "推广" in r.content_type:
+            forced.add(row.row_id)
+    result.loc[result.row_id.isin(forced), "review"] = "1"
+    return int((result.review == "1").sum())
+
+
+def download(db, sid, kind, run, version=0):
+    data = records(db, sid)
+    if kind == "package":
+        return package(data)
+    if run:
+        saved = db.execute(
+            "SELECT results FROM external_review WHERE id=? AND sample_id=?", (run, sid)
+        ).fetchone()
+        if not saved:
+            raise ValueError("分析与批次不匹配")
+        data = data.merge(
+            pd.DataFrame(json.loads(saved[0])).drop(columns=["source", "pub_time"]),
+            on="row_id",
+            validate="one_to_one",
+        )
+    else:
+        data["sentiment_c"] = data.original
+    if kind == "frame":
+        return data
+    if version:
+        review = intake.apply(db, sid, run, data, version)
+        if kind == "audit":
+            return csv(pd.DataFrame(review["history"]))
+        data = pd.DataFrame(review["rows"])
+        data["before_review"] = data.sentiment_c
+        data["sentiment_c"] = data.verdict.replace({"pending": "", "exclude": ""})
+        if kind != "csv":
+            data = data[data.verdict != "exclude"].copy()
+            if data.empty:
+                raise ValueError("没有可交付记录")
+            data["review"] = "0"
+    if kind == "csv":
+        return csv(data)
+    if (data.sentiment_c == "").any() or (run and (data.review == "1").any()):
+        raise ValueError("仍有未决记录。请下载复核表，人工核实后作为新批次导入。")
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / f"sample-{sid}-run-{run}.csv"
+        path.write_bytes(csv(data))
+        snapshot = raw_snapshot(path)
+        if kind == "snapshot":
+            return snapshot
+        if kind == "dashboard":
+            return render_quick(snapshot, workspace=(sid, run, version)).encode()
+        deck = path.with_suffix(".pptx")
+        build_deck(snapshot, deck, review_run=run, manual=version)
+        return deck.read_bytes()
+
+
+def upload(db, request):
+    if request.get("demo"):
+        return wh.ingest(db, "SOINLOVE · 模拟研究", DOCS / "soinlove_demo.csv")
+    raw = io.BytesIO(base64.b64decode(request["file"], validate=True))
+    if request.get("xlsx"):
+        with zipfile.ZipFile(raw) as z:
+            if sum(i.file_size for i in z.infolist()) > 64000000:
+                raise ValueError("表格解压后过大")
+        raw.seek(0)
+    frame = (pd.read_excel if request.get("xlsx") else pd.read_csv)(
+        raw, dtype=str, keep_default_na=False
+    )
+    if "sid" in request:
+        sid = request["sid"]
+        pending = validate(records(db, sid), frame)
+        with db:
+            db.execute(
+                "INSERT INTO external_review(sample_id,results,pending) VALUES(?,?,?)",
+                (sid, frame[FIELDS].to_json(orient="records"), pending),
+            )
+        return sid
+    if "mapping" not in request:
+        return dict(
+            columns=list(frame.columns),
+            rows=frame.head(3).values.tolist(),
+            count=len(frame),
+        )
+    selected = [v for v in request["mapping"].values() if v]
+    if len(set(selected)) != len(selected):
+        raise ValueError("同一列不能映射到多个字段")
+    mapped = pd.DataFrame({k: frame[v] for k, v in request["mapping"].items() if v})
+    with TemporaryDirectory() as temp:
+        path = Path(temp) / "sample.csv"
+        path.write_bytes(csv(mapped))
+        return wh.ingest(db, request["name"], path)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, body, mime="application/json", status=200, name=None):
+        if not isinstance(body, bytes):
+            body = json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Content-Length", str(len(body)))
+        if name:
+            self.send_header(
+                "Content-Disposition", 'attachment; filename="' + name + '"'
+            )
+        self.end_headers()
+        self.wfile.write(body)
+
+    def handle_request(self):
+        host = self.headers.get("Host")
+        if host not in (
+            f"127.0.0.1:{self.server.server_port}",
+            f"localhost:{self.server.server_port}",
+        ):
+            return self.send({}, status=403)
+        folder = self.server.folder
+        path, _, query = self.path.partition("?")
+        params = parse_qs(query)
+        if self.command == "POST":
+            if (
+                self.headers.get("Origin") != "http://" + host
+                or self.headers.get_content_type() != "application/json"
+            ):
+                return self.send({}, status=403)
+            size = int(self.headers["Content-Length"])
+            if not 0 < size < 24000000:
+                raise ValueError("文件过大，建议分批上传")
+            req = json.loads(self.rfile.read(size))
+            with closing(open_db(folder)) as db:
+                if path == "/collect":
+                    return self.send(
+                        intake.collect(db, req, ROOT / "case/source/AC Quiz(1).xlsx")
+                    )
+                if path in ("/queue", "/decision"):
+                    sid, run = int(req["sid"]), int(req["run"])
+                    data = download(db, sid, "frame", run)
+                    if path == "/decision":
+                        return self.send(intake.save(db, req, data))
+                    return self.send(intake.apply(db, sid, run, data))
+                if path == "/api/analyze":
+                    snapshot = download(
+                        db,
+                        int(params["id"][0]),
+                        "snapshot",
+                        int(params["run"][0]),
+                        int(params.get("v", [0])[0]),
+                    )
+                    return self.send(analyze_request(snapshot, req))
+                if path == "/upload":
+                    return self.send(upload(db, req))
+                if path == "/check":
+                    wh.check(db)
+                    return self.send(True)
+                if path == "/backup":
+                    with TemporaryDirectory() as tmp:
+                        dest = Path(tmp) / "research.db"
+                        wh.backup(db, dest)
+                        return self.send(
+                            dest.read_bytes(),
+                            "application/octet-stream",
+                            name="research.db",
+                        )
+            return self.send({}, status=404)
+        if path == "/":
+            return self.send(
+                (ROOT / "examples/web/home.html").read_bytes(),
+                "text/html; charset=utf-8",
+            )
+        if path == "/collector.zip":
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                for file in (ROOT / "examples/collector").iterdir():
+                    if file.suffix in (".js", ".html", ".json"):
+                        z.write(file, file.name)
+            return self.send(
+                buf.getvalue(), "application/zip", name="Studio-Collector.zip"
+            )
+        if path == "/quote":
+            return self.send(quote(folder, params["key"][0], "refresh" in params))
+        with closing(open_db(folder)) as db:
+            if path == "/stats":
+                return self.send(intake.stats(db))
+            if path == "/samples":
+                return self.send(samples(db))
+            kind = path.lstrip("/")
+            extensions = {
+                "package": "zip",
+                "csv": "csv",
+                "dashboard": "html",
+                "deck": "pptx",
+                "audit": "csv",
+            }
+            if kind in extensions:
+                sid = int(params["id"][0])
+                run = int(params.get("run", ["0"])[0])
+                version = int(params.get("v", [0])[0])
+                if kind == "audit" and not version:
+                    raise ValueError("缺少复核版本")
+                body = download(db, sid, kind, run, version)
+                if kind == "dashboard":
+                    return self.send(body, "text/html; charset=utf-8")
+                return self.send(
+                    body,
+                    "application/octet-stream",
+                    name=f"sample-{sid}-{run}-{version}-{kind}." + extensions[kind],
+                )
+        self.send({}, status=404)
+
+    def do_GET(self):
+        try:
+            self.handle_request()
+        except (ValueError, KeyError, zipfile.BadZipFile, IndexError) as e:
+            self.send({"error": str(e)[:220]}, status=400)
+        except Exception:
+            self.log_error("Request failed")
+            self.send({"error": "操作失败，请检查文件格式与本地仓库"}, status=500)
+
+    do_POST = do_GET
+
+
+def serve(folder, port):
+    folder.mkdir(parents=True, exist_ok=True)
+    open_db(folder).close()
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.folder = folder
+    return server
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--port", type=int, default=8766)
+    p.add_argument("--folder", type=Path, default=Path.home() / ".consumer-studio")
+    p.add_argument(
+        "--open", action="store_true", help="Open the home page in your default browser"
+    )
+    args = p.parse_args()
+    with serve(args.folder, args.port) as server:
+        print(f"Studio http://127.0.0.1:{args.port}", flush=True)
+        if args.open:
+            import webbrowser
+
+            webbrowser.open(f"http://127.0.0.1:{server.server_port}/")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass

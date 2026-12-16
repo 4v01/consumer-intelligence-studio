@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8" /><style>
+  body {
+    width: 360px;
+    padding: 15px;
+    font: 14px/1.6 system-ui;
+    color: #184839;
+  }
+  button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px;
+    background: #164536;
+    color: white;
+  }
+  p {
+    color: #62716e;
+  }
+  li {
+    margin: 6px 0;
+  }
+  ol {
+    max-height: 280px;
+    overflow: auto;
+  }
+</style>
+<h2>Studio · 采集当前页</h2>
+<p>
+  仅读取本页已展示的笔记标题、视频文案、作品链接和可识别的日期。不要导出私人内容。遇到验证或登录提示请停止。
+</p>
+<button id="collect">读取本页</button>
+<ol id="items"></ol>
+<p id="status"></p>
+<button id="save" hidden>下载采集文件</button>
+<script src="read.js"></script>
+<script src="popup.js"></script>

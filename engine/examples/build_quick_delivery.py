@@ -6,16 +6,29 @@ from consumer_intelligence.quick_delivery import raw_snapshot
 from consumer_intelligence.exchange import analyze_request
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'examples/web'
 
-def render_quick(data):
+def render_quick(data,workspace=None):
     css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in json.loads((WEB/'tokens.json').read_text(encoding='utf8')).items())+'}'+(WEB/'theme.css').read_text(encoding='utf8')+(WEB/'classic.css').read_text(encoding='utf8')
     payload=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    return ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8')).replace('__DATA__',payload)
+    template = ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8'))
         .replace('CONSUMER INTELLIGENCE / 2024.09.22–24','CONSUMER INTELLIGENCE / QUICK DELIVERY')
         .replace('iPhone 16 · TU Intelligence Dashboard','Quick Delivery · 原始情感分析')
         .replace('原始情感与复验情感可切换 · 问题证据为定向分析','仅使用源文件 sentiment_c · 未运行模型或问题编码')
         .replace('数据：AC Quiz ·','数据：当前导入的原始文件 ·'))
 
-def build_deck(data,target,post_ids=None):
+    if workspace:
+        sid,run,manual=workspace
+        template=template.replace("fetch('/api/analyze'",f"fetch('/api/analyze?id={sid}&run={run}&v={manual}'")
+        if manual:
+            template=(template.replace('TI 原始','人工复核').replace('TI · sentiment_c','复核 · sentiment_c')
+                .replace('原始情感','复核情感').replace('当前导入的原始文件',f'批次 {sid} · 人工复核 #{manual}')
+                .replace('原始数据快速交付','复核数据快速交付').replace('仅使用源文件 sentiment_c · 未运行模型或问题编码',f'人工复核 #{manual} · 排除项不计入分母'))
+        elif run:
+            template=(template.replace('TI 原始','GPT 回传').replace('TI · sentiment_c','GPT · sentiment_c')
+                .replace('原始情感','回传情感').replace('当前导入的原始文件',f'批次 {sid} · GPT 回传 #{run}')
+                .replace('原始数据快速交付','回传数据快速交付').replace('仅使用源文件 sentiment_c · 未运行模型或问题编码',f'GPT 回传 #{run} · 三分类 · 未运行问题编码'))
+    return template.replace('__DATA__',payload)
+
+def build_deck(data,target,post_ids=None,review_run=None,manual=0):
     """Generic raw-only report. Native editable charts; no cached case conclusions."""
     from pptx import Presentation
     from pptx.util import Inches,Pt
@@ -45,7 +58,7 @@ def build_deck(data,target,post_ids=None):
         else:
             ch.category_axis.tick_labels.font.size=Pt(9);ch.value_axis.tick_labels.font.size=Pt(9);ch.value_axis.minimum_scale=0;ch.value_axis.has_major_gridlines=True
     daylist=sorted(dates);dr=(daylist[0]+' – '+daylist[-1]) if daylist else '无日期'
-    label('CONSUMER INTELLIGENCE / QUICK DELIVERY',.35,.17,9,.2,10,'62626B',True);label('原始情感与渠道声量概览',.35,.48,12.5,.5,25,bold=True);label('直接使用 sentiment_c；未运行语义校正或事件识别。'+dr,.35,.98,12.4,.24,11,'62626B')
+    label('CONSUMER INTELLIGENCE / QUICK DELIVERY',.35,.17,9,.2,10,'62626B',True);label('复核情感与渠道声量概览' if manual else '回传情感与渠道声量概览' if review_run else '原始情感与渠道声量概览',.35,.48,12.5,.5,25,bold=True);label((f'人工复核 #{manual} · 排除项不计入分母 · ' if manual else f'GPT 回传 #{review_run} · 三分类 · ' if review_run else '直接使用 sentiment_c；未运行语义校正或事件识别。')+dr,.35,.98,12.4,.24,11,'62626B')
     for j,(name,value,sub) in enumerate([('总 Buzz',n,'有效帖子'),('负面',c[-1],f'{100*c[-1]/n:.1f}%' if n else '—'),('中性',c[0],f'{100*c[0]/n:.1f}%' if n else '—'),('正面',c[1],f'{100*c[1]/n:.1f}%' if n else '—')]):
         x=.35+3.17*j;panel(x,1.38,3.05,.93);label(name,x+.16,1.49,2.7,.18,10,'62626B');label(value,x+.16,1.69,2.7,.33,24,colors[j-1] if j else '1D1D1F',True);label(sub,x+.16,2.05,2.7,.16,9,'62626B')
     for x,w,title in [(.35,3.72,'01  情感构成'),(4.20,4.12,'02  渠道与情感'),(8.45,4.53,'03  日期声量')]:panel(x,2.48,w,4.17);label(title,x+.15,2.66,w-.3,.28,14,bold=True)
@@ -53,7 +66,7 @@ def build_deck(data,target,post_ids=None):
     pnames=[t for t,_ in platforms.most_common(6)];pc=Counter((r['platform'],r['sentiment_c']) for r in posts)
     chart(4.33,3.03,3.86,3.43,XL_CHART_TYPE.BAR_STACKED,pnames,[(lab,[pc[t,k] for t in pnames]) for k,lab in [(-1,'负面'),(0,'中性'),(1,'正面')]],colors,True)
     shown=daylist[-14:];chart(8.58,3.03,4.27,3.28,XL_CHART_TYPE.COLUMN_CLUSTERED,shown,[('Buzz',[dates[d] for d in shown])],['0066CC']);label('最近最多 14 个观测日期',8.6,6.35,4.05,.17,9,'62626B')
-    label('仅为原始标签与帖子计数，不代表真实产品故障率、用户比例或市场总体。',.35,6.87,12.5,.23,11,'1D1D1F',True);label('Source: '+data.get('source_file','input')+' · Raw-only / sentiment_c · 未生成 TU 标签。',.35,7.20,12.6,.14,8,'62626B')
+    label(('仅为复核标签与帖子计数，' if manual else '仅为回传标签与帖子计数，' if review_run else '仅为原始标签与帖子计数，')+'不代表真实产品故障率、用户比例或市场总体。',.35,6.87,12.5,.23,11,'1D1D1F',True);label('Source: '+data.get('source_file','input')+(f' · Human review #{manual}' if manual else ' · GPT review' if review_run else ' · Raw-only')+' / sentiment_c · 未生成 TU 标签。',.35,7.20,12.6,.14,8,'62626B')
     target=Path(target);target.parent.mkdir(parents=True,exist_ok=True);p.save(target)
 
 def main():

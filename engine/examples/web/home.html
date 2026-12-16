@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Studio · 研究工作台</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f7f7f3;
+      color: #223833;
+      font:
+        14px/1.65 -apple-system,
+        BlinkMacSystemFont,
+        "PingFang SC",
+        sans-serif;
+    }
+    main,
+    header {
+      max-width: 1180px;
+      margin: auto;
+      padding: 0 5%;
+    }
+    header,
+    .row,
+    nav,
+    .group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      padding-block: 22px;
+      border-bottom: 1px solid #dfe4de;
+    }
+    .logo {
+      font: bold 24px Georgia;
+      letter-spacing: -1px;
+    }
+    .logo i {
+      color: #ad8645;
+      font-size: 30px;
+      margin-right: 9px;
+    }
+    button,
+    a,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border-radius: 9px;
+      padding: 9px 14px;
+      border: 1px solid #d9dfda;
+      background: white;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    nav button,
+    .link {
+      background: none;
+      border: none;
+      padding: 7px 11px;
+    }
+    nav button.active,
+    button:hover,
+    a:hover {
+      background: #e3ebe6;
+    }
+    .dark {
+      background: #15493c;
+      color: white;
+      border-color: transparent;
+    }
+    .dark:hover {
+      background: #296452;
+    }
+    h1 {
+      font-size: 31px;
+      letter-spacing: -1px;
+      line-height: 1.25;
+      margin: 8px 0;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0;
+    }
+    small,
+    p,
+    label {
+      color: #61716a;
+    }
+    small {
+      font-size: 12px;
+    }
+    p {
+      margin: 6px 0 14px;
+    }
+    .intro {
+      margin: 34px 0 23px;
+    }
+    .tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #937037;
+      font-weight: 650;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin: 13px 0 30px;
+    }
+    .card,
+    article,
+    dialog {
+      background: white;
+      border: 1px solid #e0e4dd;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card:first-child {
+      background: #143f35;
+      color: white;
+      border-color: transparent;
+    }
+    .card:first-child small {
+      color: #c7d8ce;
+    }
+    .card a {
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+    .card strong {
+      display: block;
+      font: 32px Georgia;
+      margin: 10px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .card em {
+      font: 13px sans-serif;
+      opacity: 0.8;
+    }
+    .card b {
+      color: #af8847;
+    }
+    .card:first-child b {
+      color: #e2c186;
+    }
+    article {
+      margin: 12px 0;
+    }
+    article h2,
+    article b {
+      overflow-wrap: anywhere;
+    }
+    .empty {
+      text-align: center;
+      padding: 36px 18px;
+      background: linear-gradient(115deg, #fff, #f5f1e6);
+    }
+    .empty .group {
+      justify-content: center;
+    }
+    .pill {
+      background: #f6eddc;
+      color: #815d25;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    dialog {
+      width: min(740px, 95vw);
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #092c2766;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 280px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      padding: 9px;
+      white-space: nowrap;
+      max-width: 270px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    input,
+    select {
+      max-width: 100%;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+    }
+    .drop {
+      border: 1px dashed #9cafa3;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 16px 0;
+      background: #f7faf7;
+    }
+    .drop input {
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    #toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #183f35;
+      padding: 12px 22px;
+      border-radius: 12px;
+      color: white;
+      z-index: 9;
+      max-width: 90vw;
+    }
+    #error {
+      color: #a44225;
+    }
+    footer {
+      padding: 22px 0;
+      color: #6c7d75;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .card {
+        padding: 15px;
+      }
+      .card strong {
+        font-size: 25px;
+        display: inline-block;
+        margin: 4px 8px 0 0;
+      }
+      nav {
+        gap: 2px;
+      }
+      .grid label {
+        display: flex;
+        justify-content: space-between;
+      }
+      header {
+        gap: 8px;
+      }
+      .user {
+        display: none;
+      }
+      article {
+        padding: 16px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      .group {
+        gap: 7px;
+      }
+    }
+    .cardrow {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      flex-wrap: wrap;
+    }
+    .cardrow span {
+      flex: 1;
+      min-width: 145px;
+      overflow-wrap: anywhere;
+    }
+    .quote {
+      font-size: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 170px;
+      overflow: auto;
+      margin: 15px 0;
+    }
+    .vote {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      cursor: pointer;
+    }
+    .vote:has(:checked) {
+      background: #e8f1eb;
+      color: #164536;
+      border-color: #44735c;
+    }
+    #case label {
+      margin-bottom: 6px;
+    }
+    input[type="radio"] {
+      accent-color: #15493c;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #assets {
+      margin: 14px 0;
+    }
+    #outputs a {
+      padding: 6px 9px;
+    }
+    dialog {
+      max-height: 94vh;
+    }
+    #case article {
+      margin-top: 8px;
+    }
+    #case details {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <header>
+    <div class="logo"><i>◈</i>Studio</div>
+    <nav>
+      <button class="active" onclick="view(0)">工作台</button
+      ><button onclick="view(1)">研究项目</button
+      ><button onclick="view(2)">数据仓库</button>
+    </nav>
+    <small class="user">Winnie　 /　 Local</small>
+  </header>
+  <main>
+    <div class="row intro">
+      <div>
+        <div class="tag" id="date"></div>
+        <h1 id="title"></h1>
+        <small id="summary"></small>
+      </div>
+      <div class="group">
+        <button onclick="collectPanel()">采集</button
+        ><button class="dark" onclick="start()">＋ 新建研究 / 导入</button>
+      </div>
+    </div>
+    <section id="market">
+      <div class="row">
+        <h2>市场概览</h2>
+        <button class="link" onclick="prices(true)">↻ 刷新行情</button>
+      </div>
+      <div class="grid">
+        <div class="card" id="au"></div>
+        <div class="card" id="xau"></div>
+        <div class="card" id="fx"></div>
+      </div>
+    </section>
+    <div id="pulse"></div>
+    <section id="storage" hidden>
+      <div id="assets"></div>
+      <article>
+        <h2>本地数据维护</h2>
+        <p>
+          备份含原始文本与所有回传记录，请妥善保管。恢复时按仓库指南另存为新库。
+        </p>
+        <div class="group">
+          <button onclick="check()">完整性检查</button
+          ><button onclick="backup()">下载备份</button>
+        </div>
+      </article>
+    </section>
+    <div class="row">
+      <h2 id="heading">最近研究</h2>
+      <input
+        type="search"
+        id="search"
+        placeholder="搜索项目名称"
+        oninput="render()"
+        aria-label="搜索项目"
+      />
+    </div>
+    <div id="list"></div>
+    <footer class="row">
+      <small>Consumer Intelligence Studio · 1.5 试用版</small
+      ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
+    </footer>
+  </main>
+  <dialog id="modal">
+    <div class="row">
+      <h2 id="caption"></h2>
+      <button class="link" onclick="closeModal()" aria-label="关闭">✕</button>
+    </div>
+    <div id="form"></div>
+    <div id="error" role="alert"></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) => "&#" + c.charCodeAt(0) + ";",
+        );
+    let items = [],
+      page = 0,
+      upload,
+      timer;
+    function message(s) {
+      if ($("modal").open) {
+        $("error").textContent = s;
+        return;
+      }
+      $("toast").textContent = s;
+      $("toast").hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(() => ($("toast").hidden = true), 5500);
+    }
+    window.onunhandledrejection = (e) => message(e.reason.message);
+    async function api(url, body) {
+      const r = await fetch(
+        "/" + url,
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      );
+      if (!r.ok) throw Error((await r.json()).error || "请求失败");
+      return url === "backup" ? r.blob() : r.json();
+    }
+    function view(n) {
+      page = n;
+      if (n === 2) inventory();
+      $("search").value = "";
+      $("market").hidden = n !== 0;
+      $("storage").hidden = n !== 2;
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, i) => b.classList.toggle("active", n === i));
+      $("title").textContent = ["你好，Winnie", "研究项目", "数据仓库"][n];
+      $("heading").textContent = ["最近研究", "项目与批次", "样本清单"][n];
+      render();
+    }
+    function render() {
+      const latest = items[0];
+      const pulse = $("pulse");
+      pulse.hidden = page !== 0 || !latest;
+      if (latest) {
+        const labeled = latest.count - latest.missing;
+        const desc = latest.manual
+          ? "人工复核 #" + latest.manual + " · 待复核 " + latest.pending + " 条"
+          : latest.run
+            ? "GPT 回传 · 负面 " +
+              latest.reviewed_negative +
+              " 条，待复核 " +
+              latest.pending +
+              " 条"
+            : labeled
+              ? "原始标签 · 负面 " +
+                latest.negative +
+                " / " +
+                labeled +
+                " 条已标注"
+              : "尚未标注，可导出 GPT 分析包";
+        pulse.innerHTML =
+          '<article class="row"><div><div class="tag">最新批次 · ' +
+          latest.channels +
+          " 个平台</div><b>" +
+          esc(latest.name) +
+          "</b></div><div>" +
+          desc +
+          '</div><button onclick="detail(' +
+          latest.id +
+          ')">查看批次</button></article>';
+      }
+      $("summary").textContent =
+        `${new Set(items.map((i) => i.name)).size} 个项目　 /　 ${items.length} 个批次　 /　 ${items.reduce((s, i) => s + (i.pending ?? i.missing), 0)} 条待标注或复核（按批次）`;
+      let shown = items.filter((i) =>
+        i.name.toLowerCase().includes($("search").value.trim().toLowerCase()),
+      );
+      $("list").innerHTML = items.length
+        ? ((page ? shown : shown.slice(0, 4))
+            .map(
+              (
+                i,
+              ) => `<article class="row"><div><div class="tag">BATCH ${i.id}　·　${i.created.slice(0, 10)}</div><h2>${esc(i.name)}</h2><small>${i.count} 条记录　·　${i.run ? "回传 #" + i.run : "原始样本"}</small></div>
+<div class="group"><span class="pill">${i.manual || i.run ? i.pending + " 条待复核" : i.missing + " 条待标注"}</span><button onclick="openReview(${i.id},${i.run || 0})">人工复核</button><button onclick="start(${i.id})">追加批次</button><button class="dark" onclick="detail(${i.id})">打开 →</button></div></article>`,
+            )
+            .join("") || "<p>未找到匹配项目</p>") +
+          (!page && shown.length > 4
+            ? '<button onclick="view(1)">查看全部项目</button>'
+            : "")
+        : `<article class="empty"><div class="tag">FIRST STUDY</div><h2>从一份评论表开始</h2><p>导入 CSV 或 Excel，或用 8 条模拟珠宝评论体验分析流程。</p><div class="group"><button onclick="start()">导入文件</button><button class="dark" onclick="demo()">试用 SOINLOVE 样本 →</button></div></article>`;
+    }
+    async function load() {
+      items = await api("samples");
+      render();
+    }
+    function closeModal() {
+      $("modal").close();
+    }
+    function modal(title, body) {
+      $("caption").textContent = title;
+      $("form").innerHTML = body;
+      $("error").textContent = "";
+      $("modal").showModal();
+    }
+    async function demo() {
+      const id = await api("upload", { demo: true });
+      await load();
+      detail(id);
+    }
+    function start(id) {
+      upload = null;
+      modal(
+        "新建研究批次",
+        `<p>同名项目保留历史批次。每次导入一份完整样本。</p><label>研究项目<input id="name" placeholder="例如 SOINLOVE · 设计偏好" value="${esc(items.find((i) => i.id === id)?.name)}"></label>
+<label class="drop" id="drop">拖入或选择 CSV / XLSX · UTF-8，首个工作表<input type="file" accept=".csv,.xlsx" onchange="preview(this.files[0])"></label><div id="preview"></div>`,
+      );
+      $("drop").ondragover = (e) => e.preventDefault();
+      $("drop").ondrop = (e) => {
+        e.preventDefault();
+        preview(e.dataTransfer.files[0]);
+      };
+    }
+    const aliases = {
+      source: "平台|来源",
+      external_id: "原帖ID|帖子ID|笔记ID|id",
+      pub_time: "发布时间|日期",
+      headline: "标题",
+      content: "正文|评论内容|内容",
+      url: "链接",
+      sentiment_c: "情感值|情感",
+    };
+    async function encode(f) {
+      if (!f || f.size > 17000000) throw Error("请选择 17 MB 内的文件");
+      return new Promise((resolve, reject) => {
+        let reader = new FileReader();
+        reader.onload = () =>
+          resolve({
+            file: reader.result.split(",")[1],
+            xlsx: f.name.toLowerCase().endsWith(".xlsx"),
+          });
+        reader.onerror = reject;
+        reader.readAsDataURL(f);
+      });
+    }
+    async function preview(f) {
+      $("preview").textContent = "正在读取…";
+      $("error").textContent = "";
+      const input = await encode(f);
+      upload = input;
+      const d = await api("upload", input);
+      if (input !== upload || !$("preview")) return;
+      $("preview").innerHTML =
+        `<b>共 ${d.count} 条 · 前三行预览</b><div class="scroll"><table>${[d.columns, ...d.rows].map((row) => "<tr>" + row.map((c) => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("")}</table></div><p>匹配平台、原帖 ID、日期，以及标题或正文。情感可空，或填 -1 / 0 / 1。</p><div class="grid">${Object.entries(
+          aliases,
+        )
+          .map(
+            ([k, v]) =>
+              `<label>${v.split("|")[0]}<select id="${k}"><option value="">不导入</option>${d.columns.map((c) => `<option ${[k, ...v.split("|")].includes(c) ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`,
+          )
+          .join(
+            "",
+          )}</div><button class="dark" onclick="save()">确认入库</button>`;
+    }
+    async function save() {
+      const mapping = Object.fromEntries(
+        Object.keys(aliases).map((k) => [k, $(k).value]),
+      );
+      const id = await api("upload", {
+        ...upload,
+        mapping,
+        name: $("name").value,
+      });
+      await load();
+      detail(id);
+    }
+    function detail(id, version) {
+      const i = items.find((i) => i.id === id),
+        run = version ?? i.run ?? 0,
+        q = `?id=${id}&run=${run}`;
+      modal(
+        i.name,
+        `<p>批次 #${id} · ${i.count} 条 · 此批次的原始记录始终保留</p>
+<article><b>01　导出 GPT 分析包</b><p>解压后核对 01 数据，去除敏感内容。仅将允许上传的数据、02 提示词和 03 模板交给 GPT。分析其他品牌时请先替换 SOINLOVE。</p><a href="/package?id=${id}">下载 ZIP ↓</a></article>
+<article><b>02　回传与校验</b><p>选择按模板生成的 CSV。保留行号，review 填 0 或 1。系统核对证据和标签，成功后创建新版本。</p><input aria-label="回传 CSV" type="file" accept=".csv" onchange="review(${id},this)"></article>
+<article><b>03　复核与交付</b><p><select aria-label="结果版本" onchange="detail(${id},+this.value)"><option value="0">原始标签</option>${(
+          i.versions || ""
+        )
+          .split(",")
+          .filter(Boolean)
+          .map(
+            (v) =>
+              `<option value="${v}" ${+v === run ? "selected" : ""}>GPT 回传 #${v}</option>`,
+          )
+          .join(
+            "",
+          )}</select></p><div class="group"><a href="/csv${q}">下载明细 CSV</a><button onclick="openReview(${id},${run})">人工复核</button><span id="report"></span></div><p id="notice"></p></article>`,
+      );
+      const blocked = run
+        ? run === i.run
+          ? i.manual || i.pending
+          : true
+        : i.missing;
+      if (!blocked)
+        $("report").innerHTML =
+          `<a target="_blank" rel="noopener" href="/dashboard${q}">看板 ↗</a> <a href="/deck${q}">PPTX ↓</a>`;
+      $("notice").textContent = blocked
+        ? "进入人工复核后可查看判断记录及导出复核版本。"
+        : "按所选版本的三分类生成 Quick Delivery，报告按输入标签计数。";
+    }
+    async function review(id, input) {
+      input.disabled = true;
+      try {
+        await api("upload", { ...(await encode(input.files[0])), sid: id });
+        await load();
+        detail(id);
+        $("error").textContent = "校验通过，已保存新版本。";
+      } finally {
+        input.disabled = false;
+        input.value = "";
+      }
+    }
+    async function check() {
+      await api("check", {});
+      message("数据库完整性检查通过");
+    }
+    async function backup() {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(await api("backup", {}));
+      a.download = "research-" + Date.now() + ".db";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    }
+    function prices(force = false) {
+      for (const [key, name, code, source, unit] of [
+        ["au", "国内黄金 · 收盘", "Au99.99", "上海黄金交易所", "元 / 克"],
+        ["xau", "国际黄金", "XAU/USD", "Gold API", "美元 / 盎司"],
+        ["fx", "美元兑人民币", "USD/CNY", "Frankfurter", "人民币"],
+      ]) {
+        let card = $(key);
+        card.innerHTML = `<div class="row">${name}<b>${code}</b></div><div></div>`;
+        let output = card.lastChild;
+        output.textContent = "更新中…";
+        api("quote?key=" + key + (force ? "&refresh=1" : ""))
+          .catch(() => ({}))
+          .then(
+            (v) =>
+              (output.innerHTML = v.price
+                ? `<strong>${v.price.toFixed(key === "fx" ? 4 : 2)} <em>${unit}</em></strong><small><a target="_blank" rel="noreferrer" href="${esc(v.url)}">${source} ↗</a> · ${v.stamp.replace("T", " ").replace("+00:00", " UTC")}${v.offline ? " · 离线缓存" : ""}</small>`
+                : `<strong>—</strong><small>${source} · 暂无行情</small>`),
+          );
+      }
+    }
+    $("date").textContent = new Date().toLocaleDateString("zh-CN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long",
+    });
+    view(0);
+    load();
+    prices();
+    setInterval(() => prices(), 900000);
+    function collectPanel() {
+      modal(
+        "采集 · 小红书与抖音",
+        `
+<p>从公开搜索页选择作品，先核对再入库。不会自动登录或上传账号信息。</p>
+<article><div class="tag">01　选择来源</div><div class="group"><input id="keyword" value="SOINLOVE" aria-label="关键词"><button onclick="searchSite(0)">小红书 ↗</button><button onclick="searchSite(1)">抖音 ↗</button></div>
+<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展读取当前页。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a></article>
+<article><div class="tag">02　核对作品</div><input style="width:100%" id="projectName" aria-label="项目名称" placeholder="研究项目名称">
+<label class="drop">选择扩展生成的 JSON，可多选<input type="file" multiple accept=".json" onchange="cards(this.files)"></label>
+<div id="cards"></div></article>
+<div class="row"><small>没有可用搜索结果？使用 2024 年 iPhone 样本测试。</small><button onclick="capture('archive',this)">回放 421 条历史记录</button></div>`,
+      );
+    }
+    function searchSite(i) {
+      const term = encodeURIComponent($("keyword").value.trim());
+      if (term)
+        window.open(
+          (i
+            ? "https://www.douyin.com/search/"
+            : "https://www.xiaohongshu.com/search_result?keyword=") + term,
+          "_blank",
+          "noopener,noreferrer",
+        );
+    }
+    let incoming = [];
+    async function cards(files) {
+      $("cards").replaceChildren();
+      $("error").textContent = "";
+      const all = [];
+      for (const f of files) {
+        if (f.size > 5000000) throw Error("采集文件过大");
+        const data = JSON.parse(await f.text());
+        if (data.schema !== "studio.capture.1" || !Array.isArray(data.rows))
+          throw Error("请选择 Studio 采集文件");
+        all.push(...data.rows);
+      }
+      if (!all.length || all.length > 500)
+        throw Error("请一次核对 1 至 500 条");
+      incoming = all;
+      $("cards").innerHTML =
+        `<p>共 ${all.length} 条。仅勾选文案完整且可核实发布日期的作品。缺失日期需对照原帖补录。</p><div class="scroll">${all.map((r, i) => `<div class="cardrow"><input type="checkbox" id="pick${i}" aria-label="选择第 ${i + 1} 条" ${r.pub_time ? "checked" : ""}><span><small>${esc(r.url)}</small><br>${esc(r.content)}</span><input id="when${i}" type="date" aria-label="发布日期" value="${esc(r.pub_time)}"></div>`).join("")}</div><button class="dark" onclick="capture('browser',this)">将所选作品入库</button>`;
+    }
+    async function capture(mode, btn) {
+      btn.disabled = true;
+      try {
+        const rows =
+          mode === "archive"
+            ? []
+            : incoming.flatMap((r, i) =>
+                $("pick" + i).checked
+                  ? [{ ...r, pub_time: $("when" + i).value }]
+                  : [],
+              );
+        const res = await api("collect", {
+          mode,
+          name: $("projectName").value,
+          keyword: $("keyword").value,
+          rows,
+        });
+        await load();
+        closeModal();
+        view(2);
+        message(
+          "批次 #" +
+            res.id +
+            " · " +
+            res.count +
+            " 条有效作品，批内去重 " +
+            res.duplicates +
+            " 条",
+        );
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    async function inventory() {
+      const s = await api("stats");
+      $("assets").innerHTML =
+        `<div class="grid">${s.platforms.map((p) => `<div class="card"><div class="row">${esc(p.name)}<b>平台资产</b></div><strong>${p.items} <em>件作品</em></strong><small>${p.revisions} 个文本版本 · ${p.batches} 个批次</small></div>`).join("")}<div class="card"><b>人工复核</b><strong>${s.reviews} <em>次判断</em></strong><small>保留每次修改与理由</small></div></div>
+ <article><h2>采集记录</h2><div class="scroll"><table><tr><th>来源</th><th>批次 / 项目</th><th>检索词</th><th>收到 → 批内唯一</th><th>入库时间 UTC</th></tr>
+ ${s.log.map((t) => `<tr><td>${t.mode === "archive" ? "历史回放" : "浏览器文件"}</td><td>#${t.sample_id} · ${esc(t.name)}</td><td>${esc(t.keyword)}</td><td>${t.received} → ${t.accepted}</td><td>${t.created}</td></tr>`).join("")}</table></div><small>最近 20 次。相同项目重复导入同一份数据会复用批次。</small></article>`;
+    }
+    let desk,
+      operator = "";
+    const words = {
+      "-1": "负面",
+      0: "中性",
+      1: "正面",
+      exclude: "排除",
+      pending: "待复核",
+      "": "无标签",
+    };
+    async function openReview(sid, run, prior) {
+      const q = await api("queue", { sid, run });
+      desk = { ...q, sid, run };
+      const pending = q.rows.findIndex((r) => r.verdict === "pending");
+      modal(
+        "人工复核 · 批次 #" + sid,
+        `<div class="row"><small>${run ? "GPT #" + run : "原始标签"}　/　共 ${q.rows.length} 条　/　待复核 ${q.rows.filter((r) => r.verdict === "pending").length} 条　/　排除 ${q.rows.filter((r) => r.verdict === "exclude").length} 条</small><label>复核人<input id="who" value="${esc(operator)}" placeholder="请署名" oninput="operator=this.value"></label></div>
+ <div id="case"></div><div id="outputs" class="group"></div>`,
+      );
+      const next =
+        prior === undefined
+          ? pending < 0
+            ? 0
+            : pending
+          : q.rows.findIndex((r, i) => i > prior && r.verdict === "pending");
+      focusRow(next < 0 ? (pending < 0 ? prior : pending) : next);
+      if (q.version) {
+        const url = `?id=${sid}&run=${run}&v=${q.version}`;
+        const ready =
+          pending < 0 && q.rows.some((r) => r.verdict !== "exclude");
+        $("outputs").innerHTML =
+          `<small>复核 #${q.version}</small><a href="/csv${url}">复核明细</a><a href="/audit${url}">审计记录</a>${ready ? `<a target="_blank" rel="noopener" href="/dashboard${url}">复核看板 ↗</a><a href="/deck${url}">复核 PPTX ↓</a>` : "<small>完成待复核记录后可出报告</small>"}`;
+      }
+    }
+    function focusRow(index) {
+      const r = desk.rows[index];
+      desk.index = index;
+      $("error").textContent = "";
+      const log = desk.history.filter((v) => v.row_id === r.row_id);
+      $("case").innerHTML =
+        `<article><div class="row"><span class="tag">${esc(r.source)}　·　${esc(r.pub_time.slice(0, 10))}</span><span class="pill">${words[r.verdict]}</span></div>
+ <div class="quote" id="quote">${esc([r.headline, r.content].filter(Boolean).join("\n"))}</div>
+ <small>原始 · ${words[r.original]}　${r.label ? "GPT · " + esc(r.label) + "　" + esc(r.reason) : ""}</small>
+ ${r.label ? `<p>模型证据　${esc([r.positive_quote, r.negative_quote].filter(Boolean).join(" / ") || "无")}</p>` : ""}
+ <div class="group"><button onclick="focusRow(${index - 1})" ${index === 0 ? "disabled" : ""}>上一条</button><small>${index + 1} / ${desk.rows.length}</small><button onclick="focusRow(${index + 1})" ${index === desk.rows.length - 1 ? "disabled" : ""}>下一条</button><button onclick="jump()">下一条待复核</button></div></article>
+ <div class="group" style="margin-bottom:12px">${["1", "0", "-1", "exclude", "pending"].map((v) => `<label class="vote"><input type="radio" name="vote" value="${v}" ${v === r.verdict ? "checked" : ""}>${words[v]}</label>`).join("")}</div>
+ <label>原文证据 · 在上文划选即可带入<input id="span" value="${esc(r.evidence)}" placeholder="正负判断需连续原文"></label>
+ <label>判断理由<input id="why" placeholder="记录依据，方便回看"></label>
+ <div class="row" style="margin:14px 0"><details><summary>本条历史 · ${log.length}</summary>${log.map((v) => `<p>#${v.id}　${esc(v.reviewer)} · ${words[v.verdict]} · ${esc(v.reason)} · ${esc(v.evidence)}</p>`).join("")}</details><button class="dark" onclick="decide(this)">保存判断并继续</button></div>`;
+      $("quote").onmouseup = () => {
+        const text = window.getSelection().toString().trim();
+        if (text) $("span").value = text;
+      };
+    }
+    function jump() {
+      for (let n = 1; n <= desk.rows.length; n++) {
+        const i = (desk.index + n) % desk.rows.length;
+        if (desk.rows[i].verdict === "pending") return focusRow(i);
+      }
+      message("没有剩余待复核记录");
+    }
+    async function decide(btn) {
+      const { sid, run, version, rows, index } = desk;
+      btn.disabled = true;
+      try {
+        await api("decision", {
+          sid,
+          run,
+          version,
+          row_id: rows[index].row_id,
+          reviewer: $("who").value,
+          evidence: $("span").value,
+          reason: $("why").value,
+          verdict: document.querySelector("input[name=vote]:checked").value,
+        });
+        await load();
+        if (page === 2) await inventory();
+        await openReview(sid, run, index);
+      } catch (e) {
+        message(e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</html>
