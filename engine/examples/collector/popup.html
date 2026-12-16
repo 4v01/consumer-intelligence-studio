@@ -25,11 +25,13 @@
 </style>
 <h2>Studio · 采集当前页</h2>
 <p>
-  仅读取本页已展示的笔记标题、视频文案、作品链接和可识别的日期。不要导出私人内容。遇到验证或登录提示请停止。
+  仅读取本页已展示的笔记标题、视频文案、作品链接和可识别的日期。评论模式仅限有权处理的已展示评论，可能包含个人信息，仅留本机。不要导出私人内容。遇到验证或登录提示请停止。
 </p>
-<button id="collect">读取本页</button>
+<button id="collect">读取搜索页</button>
+<button id="thread">读取详情页评论</button>
 <ol id="items"></ol>
 <p id="status"></p>
 <button id="save" hidden>下载采集文件</button>
 <script src="read.js"></script>
+<script src="comments.js"></script>
 <script src="popup.js"></script>

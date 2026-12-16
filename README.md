@@ -1,5 +1,7 @@
 # Consumer Intelligence Studio
 
+[真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
+
 **本轮验收**　[离线快照与交互看板](delivery/Studio_Acceptance.html) · [小红书、抖音采集与人工复核说明](docs/COLLECT.md)。匿名在线检索受限，验收区分历史回放和模拟页面。
 
 **1.5 工作台试用版**　[启动指南](docs/HOME.md) · [Mac 启动脚本](Start-Studio.command)。支持本地项目与样本管理、行情卡片、GPT 文件往返和 Quick Delivery。完成安装后从 engine 目录执行 `python examples/workspace.py --open`。

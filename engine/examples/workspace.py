@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 import pandas as pd
-from consumer_intelligence import warehouse as wh, intake
+from consumer_intelligence import warehouse as wh, intake, fieldwork
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence.quick_delivery import raw_snapshot
@@ -26,6 +26,7 @@ def open_db(folder):
         id INTEGER PRIMARY KEY, sample_id INTEGER REFERENCES sample, created TEXT DEFAULT CURRENT_TIMESTAMP,
         results TEXT NOT NULL,pending INTEGER NOT NULL)""")
     intake.schema(db)
+    fieldwork.schema(db)
     return db
 
 
@@ -275,6 +276,16 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
             with closing(open_db(folder)) as db:
+                if path == "/query":
+                    return self.send(
+                        fieldwork.query(folder / "research.db", req["sql"])
+                    )
+                if path == "/quality":
+                    return self.send(fieldwork.record_test(db, req))
+                if path == "/comments":
+                    return self.send(fieldwork.comments(db, req))
+                if path == "/timeline":
+                    return self.send(fieldwork.timeline(db, req))
                 if path == "/collect":
                     return self.send(
                         intake.collect(db, req, ROOT / "case/source/AC Quiz(1).xlsx")
@@ -312,6 +323,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             return self.send(
                 (ROOT / "examples/web/home.html").read_bytes(),
+                "text/html; charset=utf-8",
+            )
+        if path == "/trial":
+            return self.send(
+                (ROOT / "examples/web/trial.html").read_bytes(),
                 "text/html; charset=utf-8",
             )
         if path == "/collector.zip":

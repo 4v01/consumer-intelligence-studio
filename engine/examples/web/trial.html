@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio · 双平台试采核对</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 4vw;
+      max-width: 1300px;
+      background: #f5f6f1;
+      color: #183c33;
+      font: 15px/1.65 system-ui;
+    }
+    header,
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2 {
+      margin: 6px 0;
+    }
+    h1 {
+      font-size: 30px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    b {
+      letter-spacing: 1px;
+      color: #947038;
+    }
+    p,
+    small {
+      color: #556d62;
+    }
+    article {
+      margin: 16px 0;
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid #e4e7dc;
+      background: white;
+    }
+    input,
+    select,
+    button {
+      border: 1px solid #cdd7cf;
+      background: #fff;
+      padding: 10px;
+      font: inherit;
+      border-radius: 9px;
+      max-width: 100%;
+      color: inherit;
+    }
+    button {
+      background: #194b3c;
+      color: white;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    #metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    #metrics div {
+      padding: 14px;
+      border-radius: 12px;
+      background: #edf2ec;
+    }
+    strong {
+      display: block;
+      font: 26px/1.6 Georgia;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    td,
+    th {
+      text-align: left;
+      border-top: 1px solid #ddd;
+      padding: 11px 6px;
+    }
+    td:first-child {
+      min-width: 230px;
+      max-width: 430px;
+      overflow-wrap: anywhere;
+    }
+    select {
+      min-width: 104px;
+    }
+    #error {
+      color: #863720;
+    }
+    textarea {
+      font: inherit;
+      width: 100%;
+      border: 1px solid #cdd7cf;
+      padding: 10px;
+      border-radius: 10px;
+    }
+  </style>
+  <header>
+    <div>
+      <b>STUDIO　 /　 FIELD TEST</b>
+      <h1>双平台试采核对</h1>
+    </div>
+    <button id="save" disabled>下载脱敏核对报告</button>
+  </header>
+  <p>
+    一次核对一个平台。所有运算在当前浏览器内完成，不会联网。报告只含平台、关键词、采集时间、计数和逐行核对标记，不含文案、链接、账号或作品编号。
+  </p>
+  <article>
+    <div class="line">
+      <label
+        >选择扩展下载的 JSON　<input
+          type="file"
+          id="upload"
+          accept=".json" /></label
+      ><label
+        >检索词　<input id="term" value="SOINLOVE" maxlength="60"
+      /></label>
+    </div>
+    <p id="error" role="alert"></p>
+    <div id="context">
+      在官方页面自行扫码后，先记录一组可见结果作为参照。不要把账号或登录材料填入此页。
+    </div>
+  </article>
+  <article>
+    <h2>01　独立参照样本 <small>· 可选</small></h2>
+    <p>
+      从同一页按顺序人工选取前 10
+      个作品，粘贴完整作品链接或编号，每行一个。不要从扩展结果反抄。仅在本地提取编号，用来估算这一组的找回率。无参照时不计算。
+    </p>
+    <textarea
+      id="reference"
+      rows="2"
+      placeholder="小红书 24 位作品编号或抖音长数字编号"
+    ></textarea
+    ><small id="feedback"></small>
+  </article>
+  <article>
+    <h2>02　核对结果</h2>
+    <p>
+      命中率按已人工判断的作品中与检索目标相关的比例计算。字段正确率仅计可核验的非空值。日期缺失保留为空，不用今天代替。未核对不计作正确。
+    </p>
+    <div id="metrics"></div>
+  </article>
+  <article>
+    <h2>03　对照平台原文逐项核实</h2>
+    <p>
+      检查标题或视频文案是否对应、编号是否指向该作品、日期是否与平台一致。优先核对前
+      10 条。切换文件前请先下载报告。
+    </p>
+    <div style="overflow: auto">
+      <table>
+        <thead>
+          <tr>
+            <th>作品摘要及编号</th>
+            <th>相关性</th>
+            <th>编号</th>
+            <th>文案</th>
+            <th>发布日期</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </article>
+  <script>
+    const get = (id) => document.getElementById(id);
+    let sample,
+      checks = [],
+      ids = [],
+      report;
+    const fields = ["relevance", "id", "content", "pub_time"];
+    function parseID(raw, p) {
+      const rule = p === "小红书" ? /^[0-9a-f]{24}$/ : /^\d{15,22}$/;
+      if (rule.test(raw)) return raw;
+      try {
+        const u = new URL(raw);
+        if (u.protocol !== "https:") return null;
+        const x = p === "小红书";
+        if (
+          !(
+            x ? /^(www\.)?xiaohongshu\.com$/ : /^(www\.)?(ies)?douyin\.com$/
+          ).test(u.hostname)
+        )
+          return null;
+        const m = u.pathname.match(
+          x
+            ? /^\/(?:explore|search_result|discovery\/item)\/([^/]+)\/?$/
+            : /^\/(?:share\/)?(?:video|note)\/([^/]+)\/?$/,
+        );
+        if (m && rule.test(m[1])) return m[1];
+      } catch {}
+      return null;
+    }
+    function update() {
+      if (!sample) return;
+      const ref = get("reference").value.trim().split(/\s+/).filter(Boolean);
+      const keys = [...new Set(ref.map((r) => parseID(r, sample.platform)))];
+      const invalid = keys.includes(null);
+      get("feedback").textContent = invalid
+        ? "存在无法解析的参照编号，请检查平台或清除参照。"
+        : "去重后 " + keys.length + " 条参照";
+      get("save").disabled = invalid || !get("term").value.trim();
+      const metrics = get("metrics");
+      metrics.replaceChildren();
+      const counts = {};
+      function score(key, label, yes, n) {
+        counts[key] = { numerator: yes, denominator: n };
+        const card = document.createElement("div");
+        card.innerHTML =
+          label +
+          "<strong>" +
+          (n ? ((100 * yes) / n).toFixed(1) + "%" : "—") +
+          "</strong><small>" +
+          yes +
+          " / " +
+          n +
+          "</small>";
+        metrics.append(card);
+      }
+      const total = checks.length;
+      fields.forEach((key, i) => {
+        const a = checks.map((c) => c[key]);
+        score(
+          key,
+          ["搜索命中率", "编号正确率", "文案正确率", "日期正确率"][i],
+          a.filter((x) => x === "yes").length,
+          a.filter((x) => x === "yes" || x === "no").length,
+        );
+      });
+      score(
+        "recall",
+        "参照找回率",
+        invalid ? 0 : keys.filter((k) => ids.includes(k)).length,
+        invalid ? 0 : keys.length,
+      );
+      score(
+        "date_missing",
+        "导出行缺日期",
+        checks.filter((r) => r.pub_time === "missing").length,
+        total,
+      );
+      score(
+        "text_missing",
+        "识别编号缺文案",
+        sample.diag.empty_text,
+        sample.diag.unique_ids,
+      );
+      report = {
+        schema: "studio.quality.1",
+        platform: sample.platform,
+        captured_at: sample.captured_at,
+        keyword: get("term").value.trim(),
+        exported: total,
+        truncated: sample.diag.truncated === true,
+        counts,
+        checks,
+      };
+    }
+    get("upload").onchange = async (e) => {
+      get("error").textContent = "";
+      get("save").disabled = true;
+      get("rows").replaceChildren();
+      get("metrics").replaceChildren();
+      get("context").textContent = "";
+      get("feedback").textContent = "";
+      sample = null;
+      report = null;
+      try {
+        const f = e.target.files[0];
+        if (!f || f.size > 5000000) throw Error("请选择不超过 5 MB 的文件");
+        const s = JSON.parse(await f.text());
+        if (
+          !["小红书", "抖音"].includes(s.platform) ||
+          s.schema !== "studio.capture.1" ||
+          !Array.isArray(s.rows) ||
+          s.rows.length > 100 ||
+          !s.diag ||
+          new Date(s.captured_at).toISOString() !== s.captured_at
+        )
+          throw Error("请使用 1.1 及以上版本的试采扩展下载的原始文件");
+        if (
+          !Number.isSafeInteger(s.diag.unique_ids) ||
+          !Number.isSafeInteger(s.diag.empty_text) ||
+          s.diag.empty_text < 0 ||
+          s.diag.unique_ids !== s.rows.length + s.diag.empty_text
+        )
+          throw Error("诊断计数不一致");
+        ids = s.rows.map((r) => parseID(r.url, s.platform));
+        if (
+          ids.includes(null) ||
+          new Set(ids).size !== ids.length ||
+          s.rows.some(
+            (r) =>
+              typeof r.content !== "string" ||
+              !r.content.trim() ||
+              typeof r.pub_time !== "string",
+          )
+        )
+          throw Error("作品编号或文案无效");
+        sample = s;
+        get("context").textContent =
+          s.platform +
+          " · " +
+          s.captured_at +
+          " · " +
+          s.rows.length +
+          " 条有效摘要" +
+          (s.diag.truncated ? " · 已达上限" : "");
+        checks = s.rows.map((r, i) => {
+          const tr = get("rows").insertRow();
+          const check = {};
+          const td = tr.insertCell();
+          td.textContent = i + 1 + "　" + r.content;
+          const small = document.createElement("small");
+          small.textContent = ids[i] + " · " + (r.pub_time || "无日期");
+          td.append(document.createElement("br"), small);
+          fields.forEach((field, j) => {
+            const el = document.createElement("select");
+            el.setAttribute("aria-label", i + 1 + " " + field);
+            if (j === 3 && !r.pub_time) {
+              el.add(new Option("缺失", "missing"));
+              el.disabled = true;
+            } else {
+              el.add(new Option("未核对", ""));
+              el.add(new Option(j ? "正确" : "相关", "yes"));
+              el.add(new Option(j ? "错误" : "无关", "no"));
+              el.add(new Option("不确定", "unknown"));
+            }
+            check[field] = el.value;
+            el.onchange = () => {
+              check[field] = el.value;
+              update();
+            };
+            tr.insertCell().append(el);
+          });
+          return check;
+        });
+        update();
+      } catch (err) {
+        get("error").textContent = err.message;
+      }
+    };
+    get("term").oninput = get("reference").oninput = update;
+    get("save").onclick = () => {
+      if (!report) return;
+      let a = document.createElement("a");
+      a.download = "quality-" + sample.platform + "-" + Date.now() + ".json";
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(report, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+  </script>
+</html>

@@ -9,12 +9,22 @@ function readCards() {
     /请完成验证|登录后查看搜索结果|请进行安全验证/.test(document.body.innerText)
   )
     return { error: "页面要求验证，已停止。" };
+  const platform = xhs ? "小红书" : "抖音";
+  const captured_at = new Date().toISOString();
   const rows = new Map();
+  const diag = {
+    matched_links: 0,
+    unique_ids: 0,
+    empty_text: 0,
+    missing_date: 0,
+    truncated: false,
+  };
+  const seen = new Set();
   const pattern = xhs
     ? /^\/(?:explore|search_result|discovery\/item)\/([a-f0-9]{24})\/?$/
     : /^\/(?:video|note)\/(\d{15,22})\/?$/;
   for (const a of document.querySelectorAll("a[href]")) {
-    if (a.hostname !== host) continue;
+    if (a.hostname !== host || a.protocol !== "https:") continue;
     const match = a.pathname.match(pattern);
     if (!match) continue;
     const card =
@@ -28,6 +38,8 @@ function readCards() {
       getComputedStyle(card).visibility !== "visible"
     )
       continue;
+    diag.matched_links++;
+    seen.add(match[1]);
     const text =
       card
         .querySelector(
@@ -48,7 +60,19 @@ function readCards() {
         ? [d[1], d[2].padStart(2, "0"), d[3].padStart(2, "0")].join("-")
         : "",
     });
-    if (rows.size === 100) break;
+    if (rows.size === 100) {
+      diag.truncated = true;
+      break;
+    }
   }
-  return { rows: [...rows.values()] };
+  diag.unique_ids = seen.size;
+  diag.empty_text = seen.size - rows.size;
+  diag.missing_date = [...rows.values()].filter((r) => !r.pub_time).length;
+  return {
+    schema: "studio.capture.1",
+    platform,
+    captured_at,
+    diag,
+    rows: [...rows.values()],
+  };
 }

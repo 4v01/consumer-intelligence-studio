@@ -378,6 +378,97 @@
     <section id="storage" hidden>
       <div id="assets"></div>
       <article>
+        <details id="advanced">
+          <summary style="cursor: pointer; font-weight: 650">
+            高级 · 采集质量、评论时序与 SQL 快查
+          </summary>
+          <div class="group" style="margin: 18px 0">
+            <button onclick="tool('audit')">采集核对</button
+            ><button onclick="tool('thread')">评论风向</button
+            ><button onclick="tool('sql')">SQL 快查</button>
+          </div>
+          <div id="audit">
+            <p>
+              先在离线核对表中载入扩展样本，对照平台逐项判断。此处仅保存脱敏汇总。每一行代表一份核对报告，不合并重复样本。
+            </p>
+            <div class="group">
+              <a href="/trial" target="_blank" rel="noopener">打开核对表 ↗</a
+              ><label
+                >导入 quality 报告<input
+                  type="file"
+                  accept=".json"
+                  onchange="auditFile(this.files[0])" /></label
+              ><button onclick="auditHistory()">核对记录</button>
+            </div>
+            <div id="auditLog"></div>
+          </div>
+          <div id="thread" hidden>
+            <p>
+              选已入库作品的独立详情页，用扩展读取可见评论，核对发布时间并为本次快照标注情感。日期统一使用北京时间。没有完整时间的评论请取消勾选。
+            </p>
+            <label
+              >载入本地评论快照 JSON<input
+                type="file"
+                accept=".json"
+                onchange="threadFile(this.files[0])"
+            /></label>
+            <div id="threadPreview"></div>
+            <label
+              >作品链接<input
+                id="threadUrl"
+                placeholder="https://www.douyin.com/video/…"
+            /></label>
+            <div class="group">
+              <label
+                >活动开始时间<input
+                  id="eventTime"
+                  type="datetime-local" /></label
+              ><label
+                >前后各几天<input
+                  type="number"
+                  value="7"
+                  min="1"
+                  max="90"
+                  id="days" /></label
+              ><label
+                >回看到何时（可选）<input
+                  type="datetime-local"
+                  id="asof" /></label
+              ><button class="dark" onclick="compare()">对比前后</button>
+            </div>
+            <div id="trend"></div>
+          </div>
+          <div id="sql" hidden>
+            <p>
+              只读 SQLite。仅限 SELECT 和 WITH，最多展示 200 行，每格 300
+              字。不能写库、附加外部文件或访问模型缓存。
+            </p>
+            <div class="group">
+              <button onclick="preset(0)">平台资产</button
+              ><button onclick="preset(1)">评论按日去重</button
+              ><button onclick="preset(2)">采集核对</button
+              ><button onclick="preset(3)">作品及原始标签</button>
+            </div>
+            <textarea
+              style="
+                width: 100%;
+                margin: 12px 0;
+                border: 1px solid #d3dbd2;
+                border-radius: 10px;
+                padding: 12px;
+                font: 14px/1.5 monospace;
+              "
+              rows="6"
+              id="sqlText"
+              aria-label="SQL"
+            ></textarea>
+            <button class="dark" onclick="query()">运行查询</button>
+            <div id="result"></div>
+          </div>
+        </details>
+      </article>
+
+      <article>
         <h2>本地数据维护</h2>
         <p>
           备份含原始文本与所有回传记录，请妥善保管。恢复时按仓库指南另存为新库。
@@ -690,7 +781,7 @@
         `
 <p>从公开搜索页选择作品，先核对再入库。不会自动登录或上传账号信息。</p>
 <article><div class="tag">01　选择来源</div><div class="group"><input id="keyword" value="SOINLOVE" aria-label="关键词"><button onclick="searchSite(0)">小红书 ↗</button><button onclick="searchSite(1)">抖音 ↗</button></div>
-<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展读取当前页。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a></article>
+<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展读取当前页。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
 <article><div class="tag">02　核对作品</div><input style="width:100%" id="projectName" aria-label="项目名称" placeholder="研究项目名称">
 <label class="drop">选择扩展生成的 JSON，可多选<input type="file" multiple accept=".json" onchange="cards(this.files)"></label>
 <div id="cards"></div></article>
@@ -849,6 +940,195 @@
       } finally {
         btn.disabled = false;
       }
+    }
+    function tool(t) {
+      for (const name of ["sql", "audit", "thread"])
+        $(name).hidden = t !== name;
+      if (t === "sql" && !$("sqlText").value) preset(0);
+      if (t === "audit") auditHistory();
+    }
+    function table(columns, rows) {
+      return (
+        '<div class="scroll"><table><thead><tr>' +
+        columns.map((c) => "<th>" + esc(c) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" +
+              row.map((v) => "<td>" + esc(v ?? "—") + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>"
+      );
+    }
+    const sqlPresets = [
+      "SELECT p.name AS 平台, count(i.id) AS 独立作品 FROM platform p JOIN item i ON p.id=i.platform_id GROUP BY p.id",
+      `WITH latest AS (
+ SELECT comment_id, max(captured) AS captured FROM comment_snapshot GROUP BY comment_id
+)
+SELECT p.name, i.external_id, substr(c.published,1,10) AS day, count(*) AS total,
+ count(s.sentiment) AS scored, sum(s.sentiment=1) AS positive, sum(s.sentiment=-1) AS negative
+FROM comment c JOIN item i ON i.id=c.item_id JOIN platform p ON p.id=i.platform_id
+JOIN comment_snapshot s ON s.comment_id=c.id JOIN latest USING(comment_id,captured)
+GROUP BY c.item_id, day ORDER BY day DESC`,
+      "SELECT platform,keyword,captured_at,exported,counts FROM field_test ORDER BY checked_at DESC",
+      `SELECT o.sample_id, p.name, i.external_id, o.original, o.url, r.headline
+FROM observation o JOIN revision r ON o.revision_id=r.id JOIN item i ON i.id=r.item_id
+JOIN platform p ON i.platform_id=p.id ORDER BY o.sample_id DESC`,
+    ];
+    function preset(i) {
+      $("sqlText").value = sqlPresets[i];
+      $("result").replaceChildren();
+    }
+    async function query() {
+      $("result").textContent = "查询中…";
+      try {
+        const d = await api("query", { sql: $("sqlText").value });
+        $("result").innerHTML =
+          "<p>" +
+          d.rows.length +
+          " 行" +
+          (d.truncated ? " · 仅展示前 200 行" : "") +
+          "</p>" +
+          table(d.columns, d.rows);
+      } catch (e) {
+        $("result").textContent = e.message;
+      }
+    }
+    async function readJson(file) {
+      if (!file || file.size > 5000000) throw Error("请选择 5 MB 以内的 JSON");
+      return JSON.parse(await file.text());
+    }
+    async function auditFile(f) {
+      await api("quality", await readJson(f));
+      message("核对记录已保存");
+      await auditHistory();
+    }
+    async function auditHistory() {
+      const data = await api("query", { sql: sqlPresets[2] });
+      const rate = ([n, d]) =>
+        d ? ((100 * n) / d).toFixed(1) + "% (" + n + "/" + d + ")" : "—";
+      $("auditLog").innerHTML = table(
+        [
+          "平台",
+          "检索词",
+          "采集时间",
+          "样本",
+          "相关命中",
+          "编号正确",
+          "文案正确",
+          "日期正确",
+          "缺日期",
+          "缺文案",
+          "参照找回",
+        ],
+        data.rows.map(([p, k, t, n, v]) => {
+          const s = JSON.parse(v);
+          return [
+            p,
+            k,
+            t.slice(0, 16),
+            n,
+            ...[
+              "relevance",
+              "id",
+              "content",
+              "pub_time",
+              "date_missing",
+              "text_missing",
+              "recall",
+            ].map((f) => rate(s[f])),
+          ];
+        }),
+      );
+    }
+    let threadData;
+    async function threadFile(f) {
+      $("threadPreview").replaceChildren();
+      $("trend").replaceChildren();
+      const d = await readJson(f);
+      if (
+        d.schema !== "studio.comments.1" ||
+        !Array.isArray(d.rows) ||
+        !d.rows.length ||
+        d.rows.length > 500
+      )
+        throw Error("请使用详情页评论快照");
+      threadData = d;
+      $("threadUrl").value = d.url;
+      $("threadPreview").innerHTML =
+        `<small>采集于 ${esc(d.captured_at)} · ${d.rows.length} 条 · 跳过 ${esc(d.skipped ?? 0)} 个节点</small><div class="scroll">${d.rows.map((r, i) => `<div class="cardrow"><input type="checkbox" aria-label="选择评论 ${i + 1}" id="c${i}" ${r.published ? "checked" : ""}><span><small>${esc(r.comment_id)} ${r.parent ? "↪ " + esc(r.parent) : ""}</small><br>${esc(r.content)}</span><input id="t${i}" aria-label="时间 ${i + 1}" value="${esc(r.published)}" placeholder="YYYY-MM-DD HH:mm"><select id="s${i}" aria-label="情感 ${i + 1}">${["", "1", "0", "-1"].map((v) => '<option value="' + v + '" ' + (String(r.sentiment ?? "") === v ? "selected" : "") + ">" + words[v] + "</option>").join("")}</select></div>`).join("")}</div><button onclick="saveThread()">保存所选评论</button>`;
+    }
+    async function saveThread() {
+      const d = threadData;
+      if (d.url !== $("threadUrl").value)
+        throw Error("链接已变，请重新载入快照");
+      const rows = d.rows.flatMap((r, i) =>
+        $("c" + i).checked
+          ? [{ ...r, published: $("t" + i).value, sentiment: $("s" + i).value }]
+          : [],
+      );
+      const count = await api("comments", {
+        url: d.url,
+        captured_at: d.captured_at,
+        rows,
+      });
+      message(
+        "新增快照 " +
+          count.inserted +
+          " 条 · 跳过重复 " +
+          count.duplicates +
+          " 条",
+      );
+    }
+    async function compare() {
+      $("trend").replaceChildren();
+      const [before, after] = await api("timeline", {
+        url: $("threadUrl").value,
+        event: $("eventTime").value,
+        asof: $("asof").value,
+        days: $("days").value,
+      });
+      let delta =
+        before.positive_rate === null || after.positive_rate === null
+          ? "缺少可比标签"
+          : ((after.positive_rate - before.positive_rate) * 100).toFixed(1) +
+            " 个百分点";
+      $("trend").innerHTML =
+        "<h2>正面占比变化　" +
+        delta +
+        "</h2>" +
+        table(
+          [
+            "时段",
+            "起始（含）",
+            "截至（不含）",
+            "评论",
+            "已知回复",
+            "正面",
+            "中性",
+            "负面",
+            "未标",
+            "正面占比",
+          ],
+          [before, after].map((w, i) => [
+            (i ? "活动后" : "活动前") + (w.partial ? " · 窗口未满" : ""),
+            w.start.slice(0, 16),
+            w.end.slice(0, 16),
+            w.total,
+            w.replies,
+            w.positive,
+            w.neutral,
+            w.negative,
+            w.unlabeled,
+            w.positive_rate === null
+              ? "—"
+              : (100 * w.positive_rate).toFixed(1) + "%",
+          ]),
+        ) +
+        "<p>按发布时间分组，每条评论使用截至回看时间可见的最近快照，未标不进分母。公开可见样本的变化不能证明促销或公关导致，也不能证明跟风。</p>";
     }
   </script>
 </html>
