@@ -4,13 +4,17 @@
 
 **从一条评论，到一页有依据的报告。**
 
-本地消费者研究工作台　·　Studio 1.10　 /　Chrome 试采扩展 1.7
+本地消费者研究工作台　·　Studio 1.11　 /　Chrome 试采扩展 1.8
 
 [启动指南](docs/HOME.md)　 ·　[下载示例 PPTX](delivery/Studio-Insights.pptx?raw=true)　 ·　[图表手册](docs/ATELIER.md)　 ·　[下载试采包](delivery/Studio-Field-Test.zip?raw=true)
 
 </div>
 
 [![Studio 首页 · 模拟项目](delivery/Studio-Home.png)](docs/HOME.md)
+
+[季度追踪与复采指南](docs/TRACKER.md)　 ·　[六页模拟季报](delivery/Studio-Quarterly.pptx?raw=true)　 ·　[任务质量快照](delivery/Studio-Tasks.png)
+
+[![季度追踪 · 珠宝模拟数据](delivery/Studio-Tracker.png)](docs/TRACKER.md)
 
 [平台覆盖与能力盘点](docs/COVERAGE.md) · [来源中心](delivery/Studio-Sources.png) · [移动端](delivery/Studio-Mobile.png) · [品牌问卷与图表](delivery/Studio-Atelier.png)
 

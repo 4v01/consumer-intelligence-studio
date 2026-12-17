@@ -1,5 +1,6 @@
-# Winnie 的本地工作台 · 1.10 试用版
+# Winnie 的本地工作台 · 1.11 试用版
 
+[季度追踪、任务质量与草稿恢复](TRACKER.md) · 按 ⌘ K 或 Ctrl K 快速跳转。
 [来源中心、平台覆盖与工作台导航](COVERAGE.md)
 
 [图表、问卷、预警和媒体识别](ATELIER.md) · [模拟问卷模板](brand-demo.csv)

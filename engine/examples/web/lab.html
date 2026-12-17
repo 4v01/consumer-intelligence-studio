@@ -356,6 +356,16 @@
         </p>
         <code id="folder"></code>
         <div id="failures"></div>
+        <article>
+          <span class="eyebrow">DATA HEALTH　 /　增量复采</span>
+          <h2>任务与数据质量</h2>
+          <div id="jobList" class="row"></div>
+          <p>
+            按项目、平台、原帖与评论编号比较。仅采集时间变化会跳过。下表保留最近
+            80 次内容变化或失败，时间为北京时间。暂停对下次读取生效。
+          </p>
+          <div id="jobHistory"></div>
+        </article>
         <details>
           <summary>此前 9 轮记录 · 每轮最多列出 50 个失败项</summary>
           <div id="recentJobs"></div>
@@ -489,20 +499,22 @@
     }
     async function load() {
       let all = await api("samples"),
-        prior = $("sid").value,
+        prior = $("sid").selectedOptions[0]?.text || localStorage.lastProject,
         seen = new Set();
+      $("sid").hidden = !all.length;
       $("sid").replaceChildren();
       for (let r of all)
         if (!seen.has(r.name)) {
           seen.add(r.name);
           $("sid").add(new Option(r.name, r.id));
         }
-      if ([...$("sid").options].some((o) => o.value === prior))
-        $("sid").value = prior;
+      for (const o of $("sid").options) if (o.text === prior) o.selected = true;
       if (all.length) await update({ eid: 0 });
-      else
+      else {
+        await restoreDraft(0, request);
         $("summary").textContent =
           "请从工作台导入数据，或在后台采集页接入文件。";
+      }
       go(tab);
     }
     async function update(body = {}) {
@@ -515,12 +527,16 @@
         ...body,
       });
       if (seq !== request) return;
+      await restoreDraft(res.project_id, seq);
+      if (seq !== request) return;
+      localStorage.lastProject = $("sid").selectedOptions[0].text;
       data = res;
       $("events").replaceChildren(
         ...data.events.map(
           (e) => new Option(e.title + " · " + e.time.slice(0, 10), e.id),
         ),
       );
+      $("events").hidden = !data.events.length;
       $("events").value = data.eid;
       $("anchors").replaceChildren(
         new Option("手动登记，或选择项目内公众号文章", ""),
@@ -901,8 +917,33 @@
     }
     $("numbers").oninput = calc;
     calc();
-    async function monitor(action) {
-      let j = await api("monitor", { action });
+    async function monitor(action, task) {
+      let j = await api("monitor", { action, task });
+      $("jobList").replaceChildren(
+        ...j.tasks.map(([id, name, paused]) => {
+          const b = document.createElement("button");
+          b.textContent = name + "　" + (paused ? "▶ 恢复" : "Ⅱ 暂停");
+          b.classList.toggle("violet", !!paused);
+          b.onclick = () => monitor(paused ? "resume" : "pause", id);
+          return b;
+        }),
+      );
+      $("jobHistory").innerHTML = j.history.length
+        ? table(
+            [
+              "运行时间",
+              "来源",
+              "状态",
+              "输入",
+              "新帖",
+              "新评",
+              "变更",
+              "未变",
+              "缺时间",
+            ],
+            j.history.map((row) => row.map((v) => v ?? "—")),
+          )
+        : "<p>首次扫描后显示质量记录。</p>";
       $("status").textContent =
         (j.enabled ? "定时已开启" : "定时关闭") +
         " · " +
@@ -914,7 +955,8 @@
         ? table(["未入库的来源", "检查建议"], errors)
         : "";
       $("recentJobs").innerHTML =
-        j.recent.slice(1)
+        j.recent
+          .slice(1)
           .map(
             (r) =>
               "<p>" +

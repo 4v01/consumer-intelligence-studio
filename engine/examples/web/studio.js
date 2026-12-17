@@ -484,6 +484,7 @@ function buildPlots() {
     list.push({ group, title, note, head, rows, opt });
   }
   brandCharts(add);
+  trackerCharts(add);
   if (data.eid) {
     const t = data.timeline,
       b = data.baseline,
@@ -1195,7 +1196,6 @@ function gallery() {
     e = data.events?.find((e) => e.id === data.eid);
   const key = JSON.stringify([project, data.eid]);
   if (key !== scope) {
-    carton = [];
     selected = "";
     scope = key;
   }
@@ -1223,9 +1223,19 @@ function gallery() {
  <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="csv">底表 CSV</button></div>
  </article>
  <article><div class="row spread"><h2>我的 Deck</h2><button id="ppt" class="violet">导出 PowerPoint</button></div>
- <small>按加入顺序生成，底表写入演讲者备注。点击 × 移除。只保留当前页面的快照，刷新或切换项目、事件前请导出。</small><div id="tray" class="row" aria-live="polite"></div></article>
+ <small>按加入顺序生成，底表写入演讲者备注。点击 × 移除。按项目保存快照，复采不改变已加入的图。<b id="draftState" role="status"></b></small><div id="tray" class="row" aria-live="polite"></div></article>
  <article><h2>实验与留存 · 情景参数</h2><div id="assumptions" class="fields"></div><p>转化数不能超过人数。每人仅计一次。留存模型从首月开始计算。</p><button id="simulate">重新试算</button></article></div></div>`;
   surveyControls();
+  const q = data.tracker?.summary;
+  if (q) {
+    const strip = document.createElement("div");
+    strip.className = "quarterStrip";
+    strip.innerHTML = `<div><small>最新样本季度 · ${q.months} / 3 月有样本</small><strong>${q.quarter}</strong></div>
+      <div><small>去重主帖</small><strong>${fmt(q.total)} 篇</strong></div>
+      <div title="本季与去年同季均需结束且各有三个月样本"><small>样本量同比</small><strong>${q.yoy == null ? "暂无可比数据" : (q.yoy > 0 ? "+" : "") + q.yoy + "%"}</strong></div>
+      <div><small>互动字段覆盖 · ${q.measured} / ${q.total}</small><strong>${pct(q.measured / q.total)}</strong></div>`;
+    $("plots").prepend(strip);
+  }
   $("assumptions").innerHTML = [
     "A 组人数",
     "A 组转化",
@@ -1266,11 +1276,12 @@ function gallery() {
       ? "A/B 转化率区间"
       : "复购与获客回本";
     inputs = vals;
+    saveDraft();
     gallery();
     $("plots").scrollIntoView();
   };
   let last = "";
-  if (!e)
+  if (!e && !data.tracker?.months.length)
     $("chartList").innerHTML =
       "<p>登记事件后可使用项目图表。当前为独立试算。</p>";
   for (const c of charts) {
@@ -1309,6 +1320,13 @@ function options(c, motion = false) {
   };
 }
 function context(c) {
+  if (c.group === "季度追踪")
+    return (
+      $("sid").selectedOptions[0].text +
+      " · 全项目去重主帖 · 排除公众号锚点及 " +
+      data.tracker.missing +
+      " 条无日期主帖"
+    );
   if (c.group === "品牌问卷") {
     let ns = c.head
         .map((h, i) => (/ n$|基数/.test(h) ? i : -1))
@@ -1405,6 +1423,7 @@ function drawPlot() {
         .join(String.fromCharCode(10)),
       img: imageFor(c, "png"),
     });
+    saveDraft();
     renderTray();
     $("pin").textContent = "已加入 · " + carton.length + " 页";
   };
@@ -1448,6 +1467,8 @@ function imageFor(c, type) {
 }
 window.addEventListener("resize", () => chart?.resize());
 function renderTray() {
+  $("draftState").textContent = draft?.status || "正在读取…";
+  $("pin").disabled = !draft;
   $("ppt").disabled = !carton.length;
   $("tray").replaceChildren();
   carton.forEach((c, i) => {
@@ -1459,9 +1480,21 @@ function renderTray() {
     x.setAttribute("aria-label", "移除" + c.title);
     x.onclick = () => {
       carton.splice(i, 1);
+      saveDraft();
       renderTray();
       $("pin").textContent = "＋ 加入 Deck";
     };
+    if (i) {
+      const up = document.createElement("button");
+      up.textContent = "↑";
+      up.setAttribute("aria-label", "上移" + c.title);
+      up.onclick = () => {
+        carton.splice(i - 1, 0, ...carton.splice(i, 1));
+        saveDraft();
+        renderTray();
+      };
+      chip.append(up);
+    }
     chip.append(x);
     $("tray").append(chip);
   });
@@ -1730,4 +1763,170 @@ function mediaDesk() {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
   };
+}
+
+let draft,
+  pendingSave = Promise.resolve();
+async function restoreDraft(project, seq) {
+  if (draft?.project === project) return;
+  await pendingSave;
+  const d = await api("draft", { project });
+  if (seq !== request) return;
+  draft = {
+    project,
+    version: d.version,
+    status: d.version ? "已恢复 · v" + d.version : "尚未保存",
+  };
+  carton = d.body?.pages || [];
+  inputs = d.body?.inputs || [1000, 80, 1000, 100, 180, 70, 70];
+}
+function saveDraft() {
+  const current = draft,
+    body = { pages: [...carton], inputs };
+  current.status = "保存中…";
+  pendingSave = pendingSave.then(async () => {
+    try {
+      const r = await api("draft", {
+        project: current.project,
+        version: current.version,
+        body,
+      });
+      current.version = r.version;
+      current.status = "已保存 · v" + r.version;
+    } catch (e) {
+      current.status = "未保存 · " + e.message;
+    }
+    if (current === draft && $("draftState"))
+      $("draftState").textContent = current.status;
+  });
+}
+function trackerCharts(add) {
+  const t = data.tracker;
+  if (!t?.months.length) return;
+  const put = (...args) => add("季度追踪", ...args);
+  const mh = ["月份", "主帖", "已知互动总量", "有互动字段的主帖", "篇均互动"];
+  const ms = t.months,
+    labels = ms.map((r) => r[0]);
+  const peak = ms.reduce((a, b) => (a[1] >= b[1] ? a : b));
+  const combo = cart(labels, [
+    bar(
+      "主帖 · 左",
+      ms.map((r) => r[1]),
+    ),
+    {
+      ...line(
+        "已知互动 · 右",
+        ms.map((r) => r[2]),
+      ),
+      yAxisIndex: 1,
+    },
+  ]);
+  combo.yAxis = [axis, { ...axis, splitLine: { show: false } }];
+  put(
+    "月度声量与互动",
+    `展示期内 ${peak[0]} 主帖最多，计 ${peak[1]} 篇。互动按发帖月归集最新快照，缺数据留空。`,
+    mh,
+    ms,
+    combo,
+  );
+  put(
+    "篇均互动趋势",
+    "仅以有互动数据的主帖为分母，包含已知零值。覆盖篇数见底表。",
+    mh,
+    ms,
+    cart(labels, [
+      line(
+        "篇均互动",
+        ms.map((r) => r[4]),
+      ),
+    ]),
+  );
+  const ps = t.platforms,
+    qs = [...new Set(ps.map((r) => r[0]))],
+    sources = [...new Set(ps.map((r) => r[1]))];
+  for (const k of [3, 4]) {
+    const series = sources.map((s) => {
+      const vals = qs.map(
+        (q) => ps.find((r) => r[0] === q && r[1] === s)?.[k] ?? null,
+      );
+      return k === 3 ? { ...bar(s, vals), stack: "share" } : line(s, vals);
+    });
+    if (k === 4 && !ps.some((r) => r[4] != null)) continue;
+    put(
+      k === 3 ? "季度平台份额" : "平台声量同比",
+      k === 3
+        ? "各平台发帖数占当季样本比重，含未完季度。"
+        : "仅比较两年均有三个月样本的已结束同季。样本覆盖不代表全量。",
+      [
+        "季度",
+        "平台",
+        "主帖",
+        "份额 %",
+        "同比 %",
+        "覆盖月数",
+        "已结束且三月均有样本",
+      ],
+      ps,
+      {
+        ...cart(qs, series),
+        yAxis: { ...axis, axisLabel: { formatter: "{value}%" } },
+      },
+    );
+  }
+  const latest = t.topics.at(-1)?.[0];
+  const ranking = t.topics.filter((r) => r[0] === latest).reverse();
+  if (!ranking.length) return;
+  const rh = [
+    "季度",
+    "话题",
+    "主帖",
+    "名次",
+    "较上季升位",
+    "同比 %",
+    "去年同期",
+  ];
+  put(
+    latest + " · 话题榜",
+    "按话题标签及活动字段计帖，一帖可命中多个话题。↑ 表示较上季升位，缺基准不标。",
+    rh,
+    ranking,
+    cart(
+      ranking.map(
+        (r) => r[1] + (r[4] ? (r[4] > 0 ? " ↑" : " ↓") + Math.abs(r[4]) : ""),
+      ),
+      [
+        bar(
+          "主帖",
+          ranking.map((r) => r[2]),
+        ),
+      ],
+      true,
+    ),
+  );
+  const growth = t.topics.filter((r) => r[5] != null);
+  if (growth.length) {
+    const q = growth.at(-1)[0],
+      rs = growth.filter((r) => r[0] === q);
+    put(
+      q + " · 增长机会",
+      "当季前 15 话题中有可比基数的样本。横轴为主帖数，纵轴为同比，虚线为零增长。",
+      rh,
+      rs,
+      {
+        grid,
+        xAxis: { ...axis, name: "篇" },
+        yAxis: { ...axis, name: "同比 %" },
+        series: [
+          {
+            type: "scatter",
+            symbolSize: 17,
+            label: { show: true, formatter: "{b}", position: "top" },
+            labelLayout: { hideOverlap: true },
+            markLine: { symbol: "none", data: [{ yAxis: 0 }] },
+            data: rs.map((r) => ({ name: r[1], value: [r[2], r[5]] })),
+          },
+        ],
+      },
+    );
+  }
 }

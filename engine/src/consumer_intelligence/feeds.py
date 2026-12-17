@@ -116,7 +116,7 @@ def preview(rows):
     )
 
 
-def ingest_rows(db, name, rows, mapping):
+def ingest_rows(db, name, rows, mapping, *, on_ingest=None):
     """Import a JSON-compatible list, including optional comment and parent keys."""
     schema(db)
     intake.schema(db)
@@ -193,6 +193,8 @@ def ingest_rows(db, name, rows, mapping):
             "INSERT OR IGNORE INTO input_archive VALUES(?,?,?)",
             (sid, json.dumps(selected, ensure_ascii=False), raw),
         )
+        if on_ingest:
+            on_ingest(sid)
     return sid
 
 

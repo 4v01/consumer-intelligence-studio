@@ -148,6 +148,13 @@ async function init() {
   ({ batch, thread } = await chrome.storage.session.get(["batch", "thread"]));
   [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
   render();
+  bind(el("single"), async () => {
+    const rows = await read(readPublicPage);
+    download(rows, rows[0].source);
+    show(
+      "已导出 1 篇，请核对正文" + (rows[0].pub_time ? "" : "和缺失的发布时间"),
+    );
+  });
   bind(el("save"), () => download(batch, batch.platform));
   bind(el("exportComments"), () => download(thread, "comments"));
   bind(el("reset"), async () => {

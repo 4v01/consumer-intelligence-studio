@@ -665,3 +665,120 @@ body footer {
     margin: 12px 8px 4px;
   }
 }
+.rail .quickJump,
+.jumpBox section button,
+.jumpBox > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rail .quickJump {
+  background: #f6f5fe;
+  color: #5645a1;
+  border: 1px solid #ebe7fe;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.quickJump kbd,
+.jumpBox section span {
+  margin-left: auto;
+}
+.jumpBox {
+  width: min(490px, 92vw);
+  border: 0;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 22px 100px #27195733;
+  color: var(--ink);
+}
+.jumpBox::backdrop {
+  background: #16173555;
+  backdrop-filter: blur(5px);
+}
+.jumpBox input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.jumpBox section {
+  display: grid;
+  gap: 4px;
+  max-height: 45vh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.jumpBox section button {
+  background: white;
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  padding: 11px;
+}
+.jumpBox section button:is(.chosen, :hover, :focus-visible) {
+  background: #efeaff;
+  color: #583dc6;
+}
+#draftState {
+  display: inline-block;
+  color: #5135b7;
+  padding: 4px 10px;
+  background: #f1edff;
+  border-radius: 12px;
+}
+#jobHistory td:nth-child(3) {
+  color: #5635a4;
+  font-weight: 650;
+}
+#jobList button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .rail .quickJump {
+    display: none;
+  }
+}
+.quarterStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 8% 120%, #8354ef, transparent 55%),
+    linear-gradient(108deg, #4936a7, #393778 62%, #254468);
+  padding: 18px 4px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px #48379b17;
+}
+.quarterStrip div {
+  display: grid;
+  gap: 5px;
+  padding: 0 22px;
+  border-left: 1px solid #ffffff33;
+}
+.quarterStrip div:first-child {
+  border: 0;
+}
+.quarterStrip small {
+  color: #e4e2ff;
+  font-size: 12px;
+}
+.quarterStrip strong {
+  color: white;
+  font-size: clamp(17px, 1.6vw, 26px);
+  font-variant-numeric: tabular-nums;
+}
+.quarterStrip div:last-child strong {
+  color: #8df4de;
+}
+@media (max-width: 850px) {
+  .quarterStrip {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 15px;
+  }
+  .quarterStrip div {
+    padding: 0 12px;
+  }
+}

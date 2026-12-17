@@ -17,6 +17,7 @@ from consumer_intelligence import (
     feeds,
     discovery,
     campaign,
+    drafts,
     coverage,
     brand,
     monitor,
@@ -327,7 +328,7 @@ class Handler(BaseHTTPRequestHandler):
             ):
                 return self.send({}, status=403)
             size = int(self.headers["Content-Length"])
-            if not 0 < size < 24000000:
+            if not 0 < size < (64000000 if path == "/draft" else 24000000):
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
             with closing(open_db(folder)) as db:
@@ -338,8 +339,15 @@ class Handler(BaseHTTPRequestHandler):
                         else base64.b64decode(req["file"], validate=True)
                     )
                     return self.send(brand.read(raw, req.get("format", "csv")))
+                if path == "/draft":
+                    return self.send(drafts.handle(db, req))
                 if path == "/monitor":
-                    return self.send(self.server.monitor.control(req.get("action")))
+                    return self.send(
+                        dict(
+                            **monitor.dashboard(db, req),
+                            **self.server.monitor.control(req.get("action")),
+                        )
+                    )
                 if path == "/campaign":
                     return self.send(campaign.handle(db, req, download))
                 if path == "/query":

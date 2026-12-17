@@ -44,6 +44,7 @@ function shell(lab) {
  <div class="railScroll"><div class="railLabel">工作空间</div><div id="primaryNav"></div><div class="railLabel">分析与交付</div><div id="labNav"></div></div>
  <div class="identity"><i>W</i><div>Winnie<small>本地工作空间</small></div></div>`;
   document.body.prepend(rail);
+  installJump(rail, lab);
   const menu = document.createElement("button");
   menu.className = "switchNav";
   menu.textContent = "全部功能";
@@ -80,4 +81,106 @@ function shell(lab) {
   nav.querySelectorAll("button").forEach((b, i) => {
     b.insertAdjacentHTML("afterbegin", icon(keys[i]));
   });
+}
+
+function installJump(rail, lab) {
+  const trigger = document.createElement("button"),
+    panel = document.createElement("dialog");
+  trigger.className = "quickJump";
+  trigger.innerHTML = icon("lens") + " 快速跳转 <kbd>⌘ K</kbd>";
+  rail.querySelector(".railScroll").before(trigger);
+  panel.className = "jumpBox";
+  panel.setAttribute("aria-label", "快速跳转");
+  panel.innerHTML =
+    '<div><input type="search" placeholder="搜索功能，例如 季报、采集、OCR" aria-label="搜索功能"><button>关闭</button></div><section></section><small>↑ ↓ 选择　↵ 前往　Esc 退出</small>';
+  const query = panel.querySelector("input"),
+    list = panel.querySelector("section");
+  const links = [
+    ...homeLinks,
+    ...labLinks,
+    ["check", "来源复核", "/lab#review"],
+    ["coin", "投放试算", "/lab#calc"],
+    ["star", "预期记录", "/lab#forecast"],
+  ];
+  let pos = 0;
+  function filter() {
+    pos = 0;
+    list.replaceChildren();
+    for (const [k, title, url] of links) {
+      const alias =
+        {
+          panel: "季度追踪 季报 PPT 同比",
+          timer: "定时任务 增量复采 数据质量",
+          radar: "平台",
+          lens: "图片 视频",
+        }[k] || "";
+      if (
+        !(title + alias)
+          .toLowerCase()
+          .includes(query.value.trim().toLowerCase())
+      )
+        continue;
+      const b = document.createElement("button");
+      b.innerHTML = icon(k) + title + "<span>↗</span>";
+      b.onclick = () => {
+        panel.close();
+        const hash = url.split("#")[1] || "";
+        if (lab !== url.startsWith("/lab")) location.href = url;
+        else if (lab)
+          go(
+            [
+              "",
+              "review",
+              "forecast",
+              "calc",
+              "jobs",
+              "charts",
+              "game",
+              "signals",
+              "media",
+            ].indexOf(hash),
+          );
+        else view(homeLinks.findIndex((r) => r[2] === url));
+      };
+      list.append(b);
+    }
+    if (!list.children.length) list.textContent = "没有匹配的功能";
+    list.firstElementChild?.classList.add("chosen");
+  }
+  panel.querySelector("button").onclick = () => panel.close();
+  query.oninput = filter;
+  panel.onclose = () => {
+    if (!panel.open) {
+      panel.remove();
+      list.replaceChildren();
+    }
+  };
+  trigger.onclick = () => {
+    document.body.append(panel);
+    query.value = "";
+    filter();
+    panel.showModal();
+    query.focus();
+  };
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      panel.open ? panel.close() : trigger.click();
+    }
+  });
+  query.onkeydown = (e) => {
+    const n = list.children.length;
+    if (!n) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      list.children[pos].click();
+    }
+    if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+      e.preventDefault();
+      list.children[pos].classList.remove("chosen");
+      pos = (pos + (e.key === "ArrowDown" ? 1 : -1) + n) % n;
+      list.children[pos].classList.add("chosen");
+      list.children[pos].scrollIntoView({ block: "nearest" });
+    }
+  };
 }

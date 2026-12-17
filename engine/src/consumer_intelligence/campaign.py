@@ -278,6 +278,8 @@ def study(rows, spec):
 
 
 def handle(db, req, download):
+    from . import tracker
+
     project, rows = project_data(db, int(req["sid"]), download)
     action = req.get("action")
     now = datetime.now(CN)
@@ -384,6 +386,8 @@ def handle(db, req, download):
         (e["prob"] - e["outcome"]) ** 2 for e in events if e["outcome"] is not None
     ]
     out = dict(
+        project_id=project,
+        tracker=tracker.report(rows),
         events=events,
         anchors=anchors,
         labels=saved,

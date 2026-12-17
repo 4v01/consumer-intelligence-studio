@@ -55,7 +55,11 @@ def summary(db, project=""):
         return dict(
             name=name,
             group=group,
-            mode={"小红书": "场景定时", "抖音": "手动扩展"}.get(name, "外部接入"),
+            mode={
+                "小红书": "场景定时",
+                "抖音": "手动扩展",
+                **dict.fromkeys(("微博", "微信公众号", "知乎", "B站"), "单页扩展"),
+            }.get(name, "外部接入"),
             posts=0,
             comments=0,
             missing=0,

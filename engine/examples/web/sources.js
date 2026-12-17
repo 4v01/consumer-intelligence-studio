@@ -16,7 +16,7 @@ async function loadCoverage() {
  <article><small>参考平台已有数据</small><strong>${covered} <em>/ 11</em></strong><div class="meter"><i style="width:${(covered / 11) * 100}%"></i></div></article>
  <article><small>主帖与评论</small><strong>${n(total)}</strong><small>含自定义来源</small></article>
  <article><small>缺少发布时间</small><strong>${n(missing)}</strong><small>${total ? "占全部记录 " + ((100 * missing) / total).toFixed(1) + "%" : "暂无记录"}</small></article>
- <article><small>浏览器扩展</small><strong>2 <em>个平台</em></strong><small>仅小红书支持定时场景</small></article>
+ <article><small>浏览器扩展</small><strong>6 <em>个平台</em></strong><small>仅小红书支持定时场景</small></article>
  </div>
  <article class="directory"><div class="row"><h2>采集与入库</h2><div class="group"><select aria-label="筛选平台" id="sourceFilter"><option>全部平台</option><option>已有数据</option><option>尚无数据</option><option>时间缺失</option><option>扩展支持</option></select></div></div>
  <p>外部接入支持文件和授权数据源。入库记录不能证明平台在线或采集完整。</p>
@@ -94,14 +94,23 @@ function saveTable(name, rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function connectSource(r, project) {
-  const native = r.mode !== "外部接入";
+  const single = r.mode === "单页扩展",
+    native = !single && r.mode !== "外部接入";
   modal(
     r.name + " · 数据接入",
     `
- <p id="sourceNote"></p><div class="group">${native ? '<button id="nativeCollect" class="dark">打开扩展采集入口</button>' : ""}<button id="sourceUpload">导入已有文件</button><a href="/lab#jobs">后台接入 ↗</a><button id="sourceTemplate">下载字段模板</button></div><h3>字段口径</h3><p>平台、原帖 ID 和正文或标题必填。评论沿用原帖 ID，填写评论 ID 和父评论 ID。建议补齐发布时间，区分关键词、账号和指定页面。模板中的示例编号与文字请替换。</p>`,
+ <p id="sourceNote"></p><div class="group">${single ? '<a href="/collector.zip">下载单页扩展 ↓</a>' : native ? '<button id="nativeCollect" class="dark">打开扩展采集入口</button>' : ""}<button id="sourceUpload">导入已有文件</button><a href="/lab#jobs">后台接入 ↗</a><button id="sourceTemplate">下载字段模板</button></div><h3>字段口径</h3><p>平台、原帖 ID 和正文或标题必填。评论沿用原帖 ID，填写评论 ID 和父评论 ID。建议补齐发布时间，区分关键词、账号和指定页面。模板中的示例编号与文字请替换。</p>`,
   );
-  $("sourceNote").textContent =
-    r.name === "小红书"
+  $("sourceNote").textContent = single
+    ? "打开" +
+      {
+        微博: "微博正文",
+        知乎: "知乎回答或专栏文章",
+        微信公众号: "公众号文章",
+        B站: "B站视频",
+      }[r.name] +
+      "，点击扩展的「读取当前公开页」，下载 JSON 后导入。仅提取页面展示的主帖，缺日期请核对。"
+    : r.name === "小红书"
       ? "支持搜索卡片、详情、可见评论、账号主页和定时任务。覆盖受实际加载范围限制。"
       : r.name === "抖音"
         ? "扩展可手动读取搜索结果和有稳定编号的可见评论，未提供自动历史遍历。"

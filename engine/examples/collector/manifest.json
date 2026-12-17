@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Studio · 小红书与抖音采集",
-  "version": "1.7",
+  "name": "Studio · 社媒采集",
+  "version": "1.8",
   "permissions": [
     "activeTab",
     "scripting",

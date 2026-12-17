@@ -2,7 +2,7 @@
 
 from contextlib import closing
 import hashlib, json, os, threading
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
@@ -51,42 +51,196 @@ def failure_hint(exc):
     return "检查文件格式、字段映射、编号冲突及日期"
 
 
+def schema(db):
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS task (id TEXT PRIMARY KEY, name TEXT, paused INTEGER DEFAULT 0)"
+    )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS task_run (id INTEGER PRIMARY KEY, task_id TEXT, stamp TEXT DEFAULT (datetime('now','+8 hours')), status TEXT, total INTEGER, posts INTEGER, replies INTEGER, changed INTEGER, skipped INTEGER, undated INTEGER)"
+    )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS task_record (key TEXT PRIMARY KEY, digest TEXT)"
+    )
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS task_last (id TEXT PRIMARY KEY, digest TEXT)"
+    )
+
+
+def dashboard(db, req):
+    schema(db)
+    if req.get("action") in ("pause", "resume"):
+        with db:
+            db.execute(
+                "UPDATE task SET paused=? WHERE id=?",
+                (req["action"] == "pause", req["task"]),
+            )
+    return dict(
+        tasks=list(db.execute("SELECT id,name,paused FROM task ORDER BY name")),
+        history=list(
+            db.execute(
+                """SELECT r.stamp,t.name,r.status,total,posts,replies,changed,skipped,undated
+       FROM task_run r JOIN task t ON t.id=r.task_id ORDER BY r.id DESC LIMIT 80"""
+            )
+        ),
+    )
+
+
+def digest(obj):
+    return hashlib.sha256(
+        json.dumps(obj, sort_keys=True, default=str).encode()
+    ).hexdigest()
+
+
 def scan(db, folder, errors=None):
+    schema(db)
     inbox = folder / "inbox"
     inbox.mkdir(exist_ok=True)
-    db.execute(
-        "CREATE TABLE IF NOT EXISTS monitor_seen (fingerprint TEXT PRIMARY KEY,sample_id INTEGER REFERENCES sample)"
-    )
     counts = [0, 0, 0]
+    legacy = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_seen'"
+    ).fetchone()
 
-    def failed(name, exc):
-        db.rollback()
-        counts[2] += 1
-        if errors is not None and len(errors) < 50:
-            errors.append([name, failure_hint(exc)])
-
-    def process(job, raw, fmt):
-        if len(raw) > MAX:
-            raise ValueError("oversize")
-        fingerprint = hashlib.sha256(
-            raw
-            + json.dumps(
-                [job["project"], job.get("mapping"), fmt], sort_keys=True
-            ).encode()
-        ).hexdigest()
-        if db.execute(
-            "SELECT 1 FROM monitor_seen WHERE fingerprint=?", (fingerprint,)
-        ).fetchone():
-            counts[1] += 1
-            return
-        rows = feeds.parse(raw, {"format": fmt})
-        mapping = job.get("mapping") or {
-            k: k for k in feeds.FIELDS if any(k in r for r in rows)
-        }
-        sid = feeds.ingest_rows(db, job["project"], rows, mapping)
+    def process(name, job, reader, fmt, identity):
+        tid = digest(identity)
         with db:
-            db.execute("INSERT INTO monitor_seen VALUES(?,?)", (fingerprint, sid))
-        counts[0] += 1
+            db.execute(
+                "INSERT INTO task(id,name) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
+                (tid, name),
+            )
+        if db.execute("SELECT paused FROM task WHERE id=?", (tid,)).fetchone()[0]:
+            return
+
+        def log(status, stats=(None,) * 6):
+            db.execute(
+                "INSERT INTO task_run(task_id,status,total,posts,replies,changed,skipped,undated) VALUES(?,?,?,?,?,?,?,?)",
+                (tid, status, *stats),
+            )
+
+        try:
+            raw = reader()
+            if len(raw) > MAX:
+                raise ValueError("oversize")
+            project = job["project"].strip()
+            fingerprint = digest(
+                [hashlib.sha256(raw).hexdigest(), project, job.get("mapping"), fmt]
+            )
+            if db.execute(
+                "SELECT 1 FROM task_last WHERE id=? AND digest=?", (tid, fingerprint)
+            ).fetchone():
+                counts[1] += 1
+                return
+            rows = feeds.parse(raw, {"format": fmt})
+            mapping = job.get("mapping") or {
+                k: k for k in feeds.FIELDS if any(k in r for r in rows)
+            }
+            if not set(filter(None, mapping.values())) <= {k for r in rows for k in r}:
+                raise ValueError("mapping")
+            updates = {}
+            delta = []
+            posts = replies = changed = undated = 0
+            for row in rows:
+
+                def field(k):
+                    return feeds.value(row.get(mapping.get(k)))
+
+                cid = field("comment_id")
+                key = digest([project, field("source"), field("external_id"), cid])
+                checksum = digest(
+                    [
+                        {
+                            k: v
+                            for k, v in mapping.items()
+                            if v in row and k != "captured_at"
+                        },
+                        {
+                            k: v
+                            for k, v in row.items()
+                            if k != mapping.get("captured_at")
+                        },
+                    ]
+                )
+                undated += not field("pub_time")
+                if key in updates:
+                    if updates[key] != checksum:
+                        raise ValueError("conflict")
+                    continue
+                updates[key] = checksum
+                prev = db.execute(
+                    "SELECT digest FROM task_record WHERE key=?", (key,)
+                ).fetchone()
+                if prev and prev[0] == checksum:
+                    continue
+                if prev:
+                    changed += 1
+                elif cid:
+                    replies += 1
+                else:
+                    posts += 1
+                delta.append(row)
+
+            def commit(sid):
+                db.executemany(
+                    "INSERT OR REPLACE INTO task_record VALUES(?,?)", updates.items()
+                )
+                db.execute(
+                    "INSERT OR REPLACE INTO task_last VALUES(?,?)", (tid, fingerprint)
+                )
+                log(
+                    "入库 #" + str(sid) if sid else "无变化",
+                    (
+                        len(rows),
+                        posts,
+                        replies,
+                        changed,
+                        len(rows) - len(delta),
+                        undated,
+                    ),
+                )
+
+            # On upgrade, seed row fingerprints from already imported unchanged files.
+            if (
+                legacy
+                and not db.execute(
+                    "SELECT 1 FROM task_last WHERE id=?", (tid,)
+                ).fetchone()
+            ):
+                old = hashlib.sha256(
+                    raw
+                    + json.dumps(
+                        [job["project"], job.get("mapping"), fmt], sort_keys=True
+                    ).encode()
+                ).hexdigest()
+                if db.execute(
+                    "SELECT 1 FROM monitor_seen WHERE fingerprint=?", (old,)
+                ).fetchone():
+                    with db:
+                        db.executemany(
+                            "INSERT OR IGNORE INTO task_record VALUES(?,?)",
+                            updates.items(),
+                        )
+                        db.execute(
+                            "INSERT INTO task_last VALUES(?,?)", (tid, fingerprint)
+                        )
+                        log("旧批次已导入", (len(rows), 0, 0, 0, len(rows), undated))
+                    counts[1] += 1
+                    return
+            if delta:
+                for col in filter(None, mapping.values()):
+                    if not any(col in row for row in delta):
+                        delta[0][col] = None
+                feeds.ingest_rows(db, project, delta, mapping, on_ingest=commit)
+                counts[0] += 1
+            else:
+                with db:
+                    commit(None)
+                counts[1] += 1
+        except Exception as exc:
+            db.rollback()
+            counts[2] += 1
+            with db:
+                log(failure_hint(exc))
+            if errors is not None and len(errors) < 50:
+                errors.append([name, failure_hint(exc)])
 
     for path in sorted(inbox.iterdir()):
         if (
@@ -95,15 +249,18 @@ def scan(db, folder, errors=None):
             or path.suffix.lower() not in (".csv", ".json", ".jsonl", ".xlsx")
         ):
             continue
-        try:
-            with path.open("rb") as stream:
-                process(
-                    {"project": path.stem.split("__")[0]},
-                    stream.read(MAX + 1),
-                    path.suffix.lower()[1:],
-                )
-        except Exception as exc:
-            failed(path.name, exc)
+
+        def read():
+            with path.open("rb") as f:
+                return f.read(MAX + 1)
+
+        process(
+            path.name,
+            {"project": path.stem.split("__")[0]},
+            read,
+            path.suffix.lower()[1:],
+            ["file", path.name],
+        )
     config = folder / "sources.json"
     if config.exists():
         try:
@@ -111,13 +268,21 @@ def scan(db, folder, errors=None):
             if not isinstance(jobs, list):
                 raise ValueError("Invalid config")
         except Exception as exc:
-            failed("sources.json", exc)
+
+            def invalid():
+                raise exc
+
+            process("sources.json", {}, invalid, "json", "config")
             jobs = []
         for index, job in enumerate(jobs, 1):
-            try:
-                process(job, fetch(job), "json")
-            except Exception as exc:
-                failed(f"sources.json · 接口 {index}", exc)
+            ref = job if isinstance(job, dict) else {}
+            process(
+                f"sources.json · 接口 {index}",
+                job,
+                lambda: fetch(job),
+                "json",
+                ["api", ref.get("url"), ref.get("project")],
+            )
     return "新增 %d · 重复 %d · 失败 %d" % tuple(counts)
 
 
@@ -161,7 +326,13 @@ class Monitor:
                             result = scan(db, self.folder, errors)
                     except Exception:
                         result = "扫描失败，请核对目录和 sources.json"
-                    self.last = datetime.now().strftime("%m-%d %H:%M") + " · " + result
+                    self.last = (
+                        datetime.now(timezone(timedelta(hours=8))).strftime(
+                            "%m-%d %H:%M"
+                        )
+                        + " · "
+                        + result
+                    )
                     self.recent = [
                         dict(summary=self.last, errors=errors),
                         *self.recent[:9],

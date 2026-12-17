@@ -11,7 +11,7 @@ from consumer_intelligence import feeds, coverage, monitor
 def test_coverage_contract(tmp_path):
     with closing(open_db(tmp_path)) as db:
         rows = coverage.summary(db)
-        assert len(rows) == 11 and sum(r["mode"] != "外部接入" for r in rows) == 2
+        assert len(rows) == 11 and sum(r["mode"] != "外部接入" for r in rows) == 6
         assert not any(r["sid"] for r in rows)
 
         def ingest(project, platform, text, date):
