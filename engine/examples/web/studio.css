@@ -379,3 +379,23 @@ section:not([hidden]),
     scroll-behavior: auto !important;
   }
 }
+.plotFilters {
+  display: grid;
+  gap: 8px;
+  background: #efedfc;
+  border-radius: 15px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.plotFilters :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  border-color: #e1def8;
+}
+.plotFilters small {
+  color: #574e84;
+}
+#chartList button[hidden],
+#chartList h3[hidden] {
+  display: none;
+}

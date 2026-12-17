@@ -58,7 +58,16 @@ function readThread() {
         time[5] +
         ":00+08:00"
       : "";
+    const likeText = own(
+      xhs
+        ? ".like-wrapper .count,.like .count,[data-like-count]"
+        : '[data-e2e="comment-like-count"],[data-like-count]',
+    )?.innerText.trim();
+    const likes = /^(?:\d{1,12}|\d{1,3}(?:,\d{3}){1,3})$/.test(likeText)
+      ? Number(likeText.replaceAll(",", ""))
+      : null;
     rows.set(comment_id, {
+      likes,
       comment_id,
       parent:
         (el.getAttribute("data-parent-id") === "0"

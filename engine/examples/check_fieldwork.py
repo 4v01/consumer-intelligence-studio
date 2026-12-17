@@ -28,14 +28,15 @@ def check(folder, server):
                 lambda route: route.fulfill(
                     content_type="text/html; charset=utf-8",
                     body="""
-            <div data-comment-id="first"><span class="content comment-content">工费贵</span><time>2025年5月16日 17:00</time></div>
+            <div data-comment-id="first"><span class="content comment-content">工费贵</span><span data-like-count>1,287</span><time>2025年5月16日 17:00</time></div>
             <div data-comment-id="reply" data-parent-id="first"><span class="content comment-content">现在有折扣，价格合适了</span><time>2025-05-20 19:00</time></div>
-            <div data-comment-id="third"><span class="content comment-content">未判断</span><time>昨天</time></div>""",
+            <div data-comment-id="third"><span class="content comment-content">未判断</span><span data-like-count>1.2万</span><time>昨天</time></div>""",
                 ),
             )
             page.goto(url)
             page.add_script_tag(path=str(ROOT / "examples/collector/comments.js"))
             fixture = page.evaluate("readThread()")
+            assert [r["likes"] for r in fixture["rows"]] == [1287, None, None]
             assert len(fixture["rows"]) == 3 and fixture["rows"][1]["parent"] == "first"
             assert fixture["rows"][2]["published"] == ""
             intake.collect(

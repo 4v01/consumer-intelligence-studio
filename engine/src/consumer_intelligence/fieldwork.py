@@ -8,6 +8,7 @@ import sqlite3
 import time
 
 from .intake import identity
+from . import pulse
 from .model_runner import digest
 
 CHINA = timezone(timedelta(hours=8))
@@ -33,6 +34,12 @@ def schema(db):
         comment_id INTEGER NOT NULL REFERENCES comment, captured TEXT NOT NULL,
         content TEXT NOT NULL, sentiment INTEGER CHECK(sentiment IN (-1,0,1)),
         PRIMARY KEY(comment_id,captured));
+    CREATE TABLE IF NOT EXISTS pulse_review(id INTEGER PRIMARY KEY,project TEXT,platform TEXT,root TEXT,cid TEXT,captured TEXT,label TEXT,reviewed TEXT DEFAULT CURRENT_TIMESTAMP);
+    CREATE TABLE IF NOT EXISTS pulse_member(
+        project TEXT NOT NULL, comment_id INTEGER, captured TEXT, likes INTEGER, origin TEXT, verdict INTEGER,
+        PRIMARY KEY(project,comment_id,captured),
+        FOREIGN KEY(comment_id,captured) REFERENCES comment_snapshot(comment_id,captured));
+    CREATE INDEX IF NOT EXISTS pulse_lookup ON pulse_member(comment_id,captured);
     """)
 
 
@@ -127,7 +134,8 @@ def record_test(db, report):
     return counts
 
 
-def comments(db, req, *, bulk=False):
+def comments(db, req, *, bulk=False, project="", origin="手动"):
+    project = project or (req.get("project", "").strip() if not bulk else "")
     source, external, _ = identity(req["url"])
     item = db.execute(
         "SELECT i.id FROM item i JOIN platform p ON p.id=i.platform_id WHERE p.name=? AND i.external_id=?",
@@ -195,6 +203,7 @@ def comments(db, req, *, bulk=False):
                 (cid, captured, content, value),
             )
             inserted += cur.rowcount
+            pulse.bind(db, project, cid, captured, row, origin)
             if not cur.rowcount and db.execute(
                 "SELECT content,sentiment FROM comment_snapshot WHERE comment_id=? AND captured=?",
                 (cid, captured),
@@ -263,7 +272,7 @@ def timeline(db, req):
 
 
 TABLES = set(
-    "platform project item revision sample observation capture external_review human_review analysis comment comment_snapshot note_detail field_test capture_history comment_date_raw".split()
+    "platform project item revision sample observation capture external_review human_review analysis comment pulse_member pulse_review comment_snapshot note_detail field_test capture_history comment_date_raw".split()
 )
 FUNCTIONS = set(
     "count sum avg min max total round abs nullif coalesce length lower upper substr date strftime json_extract row_number lag lead".split()
@@ -387,7 +396,7 @@ def history(db, req):
             if thread["schema"] != "studio.comments.1":
                 raise ValueError("评论文件版本不支持")
             item(thread["url"])
-            stats = comments(db, thread, bulk=True)
+            stats = comments(db, thread, bulk=True, project=name, origin="归档")
             result["comments"] += stats["inserted"]
             result["duplicates"] += stats["duplicates"]
             result["undated"] += sum(not c.get("published") for c in thread["rows"])

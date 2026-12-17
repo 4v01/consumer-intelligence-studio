@@ -996,6 +996,6 @@
         }[location.hash] ??
           0),
     );
-    load();
+    load().then(() => resumeTool(true));
   </script>
 </html>

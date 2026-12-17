@@ -101,12 +101,30 @@ function installJump(rail, lab) {
     ["check", "来源复核", "/lab#review"],
     ["coin", "投放试算", "/lab#calc"],
     ["star", "预期记录", "/lab#forecast"],
+    ["db", "高赞变化 · 评论风向 · 项目体检", "/#warehouse", "thread"],
+    ["db", "SQL 快查", "/#warehouse", "sql"],
+    ["db", "评论搜索 · 营销分析", "/#warehouse", "insight"],
+    ["db", "关联探索与经营风险", "/#warehouse", "network"],
+    ...[
+      "转化漏斗",
+      "增量利润瀑布",
+      "投放敏感性热力图",
+      "盈亏平衡曲线",
+      "A/B 转化率区间",
+      "复购与获客回本",
+    ].map((t) => ["chart", t, "/lab#charts", t]),
   ];
   let pos = 0;
   function filter() {
     pos = 0;
     list.replaceChildren();
-    for (const [k, title, url] of links) {
+    const extra =
+      lab && query.value.trim() && typeof charts !== "undefined"
+        ? charts
+            .filter((c) => !links.some((r) => r[1] === c.title))
+            .map((c) => ["panel", c.title, "/lab#charts", c.title])
+        : [];
+    for (const [k, title, url, action] of [...links, ...extra]) {
       const alias =
         {
           panel: "季度追踪 季报 PPT 同比",
@@ -114,16 +132,20 @@ function installJump(rail, lab) {
           radar: "平台",
           lens: "图片 视频",
         }[k] || "";
-      if (
-        !(title + alias)
-          .toLowerCase()
-          .includes(query.value.trim().toLowerCase())
-      )
-        continue;
+      if (!fuzzyTool(title + " " + alias, query.value)) continue;
       const b = document.createElement("button");
-      b.innerHTML = icon(k) + title + "<span>↗</span>";
+      b.innerHTML = icon(k);
+      b.append(title);
+      b.insertAdjacentHTML("beforeend", "<span>↗</span>");
       b.onclick = () => {
         panel.close();
+        if (action) {
+          if (lab !== url.startsWith("/lab")) {
+            sessionStorage.studioAction = action;
+            location.href = url;
+          } else runTool(action, lab);
+          return;
+        }
         const hash = url.split("#")[1] || "";
         if (lab !== url.startsWith("/lab")) location.href = url;
         else if (lab)
@@ -183,4 +205,64 @@ function installJump(rail, lab) {
       list.children[pos].scrollIntoView({ block: "nearest" });
     }
   };
+}
+function fuzzyTool(text, q) {
+  const clean = (s) =>
+    s
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  const hints = [
+    ["利润", "ROI 投资回报"],
+    ["回本", "LTV CAC 留存"],
+    ["盈亏", "break even"],
+    ["敏感", "热力 sensitivity"],
+    ["同比", "YoY"],
+    ["份额", "SOV"],
+    ["风向", "情感 高赞 复采"],
+    ["转化率", "AB test 实验"],
+    ["体检", "去重 异常 血缘"],
+    ["声量", "buzz"],
+    ["互动", "engagement"],
+  ];
+  const target = clean(
+    text +
+      " " +
+      hints
+        .filter(([k]) => text.includes(k))
+        .map((r) => r[1])
+        .join(" "),
+  );
+  return q
+    .trim()
+    .split(/\s+/)
+    .every((word) => {
+      let i = 0;
+      for (const c of clean(word)) {
+        i = target.indexOf(c, i) + 1;
+        if (!i) return false;
+      }
+      return true;
+    });
+}
+function runTool(action, lab) {
+  if (lab) {
+    go(5);
+    if (charts.some((c) => c.title === action)) {
+      selected = action;
+      drawPlot();
+    } else $("error").textContent = "请先补齐试算参数";
+  } else {
+    view(2);
+    $("advanced").open = true;
+    tool(action);
+    $("advanced").scrollIntoView();
+  }
+}
+function resumeTool(lab) {
+  const a = sessionStorage.studioAction;
+  if (!a) return;
+  sessionStorage.removeItem("studioAction");
+  if (lab || ["thread", "network", "sql", "insight"].includes(a))
+    runTool(a, lab);
 }

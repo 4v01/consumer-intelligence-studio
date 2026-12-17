@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
-from . import feeds
+from . import feeds, pulse, fieldwork, warehouse
 
 MAX = 16_000_000
 
@@ -121,6 +121,56 @@ def scan(db, folder, errors=None):
             if len(raw) > MAX:
                 raise ValueError("oversize")
             project = job["project"].strip()
+            if not project:
+                raise ValueError("project")
+            if fmt == "json":
+                obj = pulse.convert(job, json.loads(raw.decode("utf-8-sig")))
+                if isinstance(obj, dict) and obj.get("schema") == "studio.comments.1":
+                    platform, external, _ = fieldwork.identity(obj["url"])
+                    with db:
+                        db.execute("BEGIN IMMEDIATE")
+                        pid = warehouse.key(db, "platform", name=platform)
+                        item = warehouse.key(
+                            db, "item", platform_id=pid, external_id=external
+                        )
+                        warehouse.key(db, "project", name=project)
+                        stamp = fieldwork.stamp(obj["captured_at"])
+                        previous = dict(
+                            db.execute(
+                                """SELECT c.external_id,min(m.captured) FROM pulse_member m JOIN comment c ON c.id=m.comment_id
+                        WHERE c.item_id=? AND project=? GROUP BY c.external_id""",
+                                (item, project),
+                            )
+                        )
+                        before = db.execute(
+                            "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
+                            (project, stamp, item),
+                        ).fetchone()[0]
+                        fieldwork.comments(
+                            db, obj, bulk=True, project=project, origin=name
+                        )
+                        after = db.execute(
+                            "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
+                            (project, stamp, item),
+                        ).fetchone()[0]
+                        if after > before:
+                            n = len(obj["rows"])
+                            fresh = len(
+                                {r["comment_id"] for r in obj["rows"]} - previous.keys()
+                            )
+                            log(
+                                "评论快照 · 复见计入变更",
+                                (
+                                    n,
+                                    0,
+                                    fresh,
+                                    after - before - fresh,
+                                    n - after + before,
+                                    sum(not r.get("published") for r in obj["rows"]),
+                                ),
+                            )
+                    counts[int(after == before)] += 1
+                    return
             fingerprint = digest(
                 [hashlib.sha256(raw).hexdigest(), project, job.get("mapping"), fmt]
             )

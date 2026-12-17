@@ -782,3 +782,41 @@ body footer {
     padding: 0 12px;
   }
 }
+.pulseBars {
+  margin-top: 18px;
+  display: flex;
+  height: 136px;
+  background: linear-gradient(
+    transparent 49.5%,
+    #d8dde7 49.5% 50.5%,
+    transparent 50.5%
+  );
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: auto;
+}
+.pulseBars div {
+  position: relative;
+  flex: 1;
+  min-width: 38px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 650;
+  color: #494668;
+}
+.pulseBars i {
+  position: absolute;
+  width: min(40px, 75%);
+  border-radius: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#pulseResult {
+  margin-top: 18px;
+}
+#pulseResult .group {
+  margin-top: 18px;
+}
+#pulseResult td {
+  white-space: nowrap;
+}

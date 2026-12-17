@@ -1214,7 +1214,7 @@ function gallery() {
       : "");
   charts = buildPlots();
   $("plots").innerHTML =
-    `<div class="workbench"><aside id="chartList"></aside><div style="min-width:0">
+    `<div class="workbench"><div style="min-width:0"><div class="plotFilters"><input id="findPlot" type="search" aria-label="搜索图表和营销工具" placeholder="搜索图表 · ROI / 增瀑"><select id="plotGroup" aria-label="按用途筛选"></select><small id="plotCount" role="status"></small></div><aside id="chartList"></aside></div><div style="min-width:0">
  <article><div class="row spread"><span class="eyebrow">CHART ATELIER　 /　${charts.length} 张可用图表</span><button onclick="go(3)">调整投放参数 ↗</button></div>
  <h2 id="chartTitle"></h2><label>幻灯片标题<input maxlength="62" id="slideHeadline"></label><small id="context"></small>
  <div id="viz" role="img"></div><p id="insight"></p>
@@ -1299,6 +1299,36 @@ function gallery() {
     };
     $("chartList").append(btn);
   }
+  const groups = [...new Set(charts.map((c) => c.group))];
+  $("plotGroup").replaceChildren(
+    new Option("全部图表与工具", ""),
+    ...groups.map((g) => new Option(g, g)),
+  );
+  function filterPlots() {
+    const buttons = [...$("chartList").querySelectorAll("button")];
+    const matching = charts.filter((c, i) => {
+      const ok =
+        (!$("plotGroup").value || c.group === $("plotGroup").value) &&
+        fuzzyTool(c.group + " " + c.title, $("findPlot").value);
+      buttons[i].hidden = !ok;
+      return ok;
+    });
+    $("chartList")
+      .querySelectorAll("h3")
+      .forEach(
+        (h) => (h.hidden = !matching.some((c) => c.group === h.textContent)),
+      );
+    $("plotCount").textContent = matching.length
+      ? matching.length + " 项 · 回车打开首项"
+      : "无匹配，试试其他词或分类";
+  }
+  $("plotGroup").onchange = filterPlots;
+  $("findPlot").oninput = filterPlots;
+  $("findPlot").onkeydown = (e) => {
+    if (e.key === "Enter")
+      $("chartList").querySelector("button:not([hidden])")?.click();
+  };
+  filterPlots();
   $("ppt").onclick = writePpt;
   renderTray();
   drawPlot();

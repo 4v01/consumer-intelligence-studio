@@ -12,6 +12,7 @@ from consumer_intelligence import (
     warehouse as wh,
     intake,
     fieldwork,
+    pulse,
     screening,
     research,
     feeds,
@@ -339,6 +340,16 @@ class Handler(BaseHTTPRequestHandler):
                         else base64.b64decode(req["file"], validate=True)
                     )
                     return self.send(brand.read(raw, req.get("format", "csv")))
+                if path == "/pulse":
+                    if req.get("list"):
+                        return self.send(
+                            list(
+                                db.execute(
+                                    """SELECT DISTINCT m.project,p.name,i.external_id FROM pulse_member m JOIN comment c ON c.id=m.comment_id JOIN item i ON i.id=c.item_id JOIN platform p ON p.id=i.platform_id ORDER BY m.project,p.name,i.external_id"""
+                                )
+                            )
+                        )
+                    return self.send(pulse.compare(db, req))
                 if path == "/draft":
                     return self.send(drafts.handle(db, req))
                 if path == "/monitor":
