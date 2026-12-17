@@ -15,7 +15,7 @@ from . import intake, warehouse as wh
 from .model_runner import digest
 
 FIELDS = set(
-    "source external_id headline content pub_time sentiment_c url author_id campaign engagement comment_id parent_id captured_at".split()
+    "source external_id headline content pub_time sentiment_c url author_id campaign engagement comment_id parent_id captured_at collection_method account_type ocr_type".split()
 )
 LIMIT = 100000
 
@@ -150,6 +150,9 @@ def ingest_rows(db, name, rows, mapping):
         if parent and (parent == cid or not cid):
             raise ValueError(f"第 {n} 行回复关系错误")
         meta = {"input_digest": payload_id, "record_kind": "评论" if cid else "主帖"}
+        for field in ("collection_method", "account_type", "ocr_type"):
+            if detail := data.pop(field, ""):
+                meta[field] = detail[:80]
         if cid:
             parents[(source, root, cid)] = (source, root, parent)
             data["external_id"] = "comment:" + digest([root, cid])

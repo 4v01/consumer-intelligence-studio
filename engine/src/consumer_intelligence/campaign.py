@@ -148,6 +148,11 @@ def study(rows, spec):
     counts = Counter()
     topics = defaultdict(lambda: [0, 0, set(), set()])
     queue = []
+    channels = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    flows = Counter()
+    sources = Counter()
+    daily = {d: [0] * 4 for d in timeline}
+    sentiment = [[0] * 4 for _ in range(2)]
     for r in rows:
         if r["official"]:
             continue
@@ -174,14 +179,39 @@ def study(rows, spec):
         if not match:
             continue
         line[1] += 1
+        seed = r.get("search_seed", "")
+        method = r.get("collection_method") or (
+            "账号"
+            if re.fullmatch(r"博主 \d+", seed)
+            else "关键词" if seed else "未标注"
+        )
+        sources[
+            (method, r.get("account_type") or "未标注", r.get("ocr_type") or "未标注")
+        ] += 1
         counts[r["state"]] += 1
         queue.append(r)
+        after = int(d >= 0)
+        kind = "评论" if r["comment"] else "主帖"
+        source = r.get("source") or "未知平台"
+        group = (
+            "已排除"
+            if r["state"] in ("名单", "营销", "排除")
+            else "待核营销" if r["state"] == "疑似" else "严格样本"
+        )
+        flows[(kind, group)] += 1
+        channels[source][after] += 1
         if r["state"] in ("名单", "营销", "排除"):
             continue
         line[2] += 1
         if r["state"] == "疑似":
             continue
         line[3] += 1
+        channels[source][after + 2] += 1
+        if after:
+            channels[source][4] += int(r["comment"])
+            channels[source][5] += int(r.get("verdict") == "-1")
+        sentiment[after][{"1": 0, "0": 1, "-1": 2}.get(r.get("verdict"), 3)] += 1
+        daily[d][{"1": 0, "0": 1, "-1": 2}.get(r.get("verdict"), 3)] += 1
         phase = "after" if d >= 0 else "before"
         counts[phase + "评论" if r["comment"] else phase + "主帖"] += 1
         if r.get("verdict") in ("-1", "0", "1"):
@@ -228,6 +258,16 @@ def study(rows, spec):
             excess = round(observed - expected, 2)
         baseline.append([d, len(days), size, observed, expected, excess])
     return dict(
+        channels=[
+            [key, *counts]
+            for key, counts in sorted(
+                channels.items(), key=lambda item: -sum(item[1][:2])
+            )
+        ],
+        daily=[[k, *v] for k, v in daily.items()],
+        sources=[[*key, v] for key, v in sources.most_common()],
+        flows=[[*key, v] for key, v in sorted(flows.items())],
+        sentiment=sentiment,
         baseline=baseline,
         timeline=[[d, *v] for d, v in timeline.items()],
         counts=dict(counts),

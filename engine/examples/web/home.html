@@ -351,6 +351,7 @@
       overflow-wrap: anywhere;
     }
   </style>
+  <link rel="stylesheet" href="/studio.css">
   <header>
     <div class="logo"><i>◈</i>Studio</div>
     <nav>
@@ -384,6 +385,9 @@
         <div class="card" id="fx"></div>
       </div>
     </section>
+    <div id="launch" class="launch">
+      <a href="/lab#charts"><span class="eyebrow">01　/　CHART ATELIER</span><strong>图表与 Deck　↗</strong><span>活动洞察 · 情景推演 · 一键出稿</span><svg viewBox="0 0 160 82" aria-hidden="true"><path d="M2 76Q48 -22 85 48T158 14" stroke="#55bb9c" fill="none" stroke-width="16"/><path d="M5 62Q40 97 88 28T157 65" stroke="#ffc488" stroke-width="7" fill="none"/></svg></a>
+      <a href="/lab#game"><span class="eyebrow">02　/　PLAYGROUND</span><strong>星愿预测局　↗</strong><span>五轮概率挑战 · 练练判断力</span><svg viewBox="0 0 160 82" aria-hidden="true"><ellipse cx="82" cy="41" rx="70" ry="20" stroke="#7e65bc" stroke-width="2" fill="none" transform="rotate(-20 82 41)"/><path d="M80 0Q84 35 118 40Q84 45 80 82Q74 45 42 40Q76 35 80 0" fill="#7852c8"/><circle cx="134" cy="11" r="8" fill="#fb945e"/></svg></a></div>
     <div id="pulse"></div>
     <section id="storage" hidden>
       <div id="assets"></div>
@@ -578,6 +582,7 @@
       if (n === 2) inventory();
       $("search").value = "";
       $("market").hidden = n !== 0;
+      $("launch").hidden = n !== 0;
       $("storage").hidden = n !== 2;
       document
         .querySelectorAll("nav button")
@@ -682,6 +687,9 @@
       comment_id:"评论ID|评论编号",
       parent_id:"父评论ID|回复对象ID",
       captured_at:"采集时间|抓取时间",
+      collection_method:"采集方式|采集方法",
+      account_type:"账号类型|账号类别",
+      ocr_type:"识别来源|识别类型",
     };
     async function encode(f) {
       if (!f || f.size > 17000000) throw Error("请选择 17 MB 内的文件");

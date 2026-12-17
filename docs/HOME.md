@@ -1,4 +1,6 @@
-# Winnie 的本地工作台 · 1.8 试用版
+# Winnie 的本地工作台 · 1.9 试用版
+
+[图表、问卷、预警和媒体识别](ATELIER.md) · [模拟问卷模板](brand-demo.csv)
 
 [活动研究 · MKT 与后台接入](CAMPAIGN.md) · [公众号模拟样本](campaign-demo.jsonl)
 

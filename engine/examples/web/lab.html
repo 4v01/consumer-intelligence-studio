@@ -240,6 +240,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/studio.css" />
   <header class="spread">
     <a href="/"><b>◈ Studio</b>　 /　返回工作台</a
     ><select id="sid" aria-label="研究项目"></select>
@@ -255,9 +256,11 @@
         ><button class="primary" id="new">＋ 登记事件</button>
       </div>
     </div>
-    <nav>
+    <nav inert>
       <button>事件复盘</button><button>来源复核</button><button>预期记录</button
-      ><button>投放试算</button><button>后台采集</button>
+      ><button>投放试算</button><button>后台采集</button
+      ><button>图表与 Deck</button><button>星愿预测局</button
+      ><button>预警与来源</button><button>媒体 OCR</button>
     </nav>
     <div id="error" role="alert"></div>
     <article id="form" hidden>
@@ -320,6 +323,10 @@
       <div id="queue"></div>
       <button id="prev">上一页</button> <button id="next">下一页</button>
     </section>
+    <section id="signals" hidden></section>
+    <section id="media" hidden></section>
+    <section id="plots" hidden></section>
+    <section id="play" hidden></section>
     <section id="forecast" hidden></section>
     <section id="calc" hidden>
       <article>
@@ -420,18 +427,29 @@
     }
     function go(n) {
       tab = n;
-      ["summary", "review", "forecast", "calc", "jobs"].forEach(
-        (id, i) => ($(id).hidden = n !== i),
-      );
+      [
+        "summary",
+        "review",
+        "forecast",
+        "calc",
+        "jobs",
+        "plots",
+        "play",
+        "signals",
+        "media",
+      ].forEach((id, i) => ($(id).hidden = n !== i));
       document
         .querySelectorAll("nav button")
         .forEach((b, i) => b.classList.toggle("selected", i === n));
       $("form").hidden = n !== 0 || !!data.eid || !$("sid").value;
       if (n === 4) monitor();
+      if (n === 5) gallery();
+      if (n === 6) game();
+      if (n === 7) watchDesk();
+      if (n === 8 && !$("media").childElementCount) mediaDesk();
+      if (n !== 5) clearPlot();
+      if (n === 2) $("forecast").prepend(playLink());
     }
-    document
-      .querySelectorAll("nav button")
-      .forEach((b, i) => (b.onclick = () => go(i)));
     async function load() {
       let all = await api("samples"),
         prior = $("sid").value,
@@ -480,6 +498,9 @@
         $("model").textContent =
         $("saved").textContent =
           "";
+      if (tab === 5) gallery();
+      if (tab === 7) watchDesk();
+      if (tab === 2) $("forecast").prepend(playLink());
       if (!data.eid) {
         $("form").hidden = tab !== 0;
         return;
@@ -660,6 +681,7 @@
       };
       review();
       forecast(e);
+      if (tab === 2) $("forecast").prepend(playLink());
     }
     function review() {
       $("model").textContent =
@@ -856,7 +878,20 @@
     for (let action of ["run", "enable", "disable"])
       $(action).onclick = () => monitor(action);
     $("refresh").onclick = () => load();
-    go(0);
+  </script>
+  <script src="/echarts.min.js"></script>
+  <script src="/jszip.min.js"></script>
+  <script src="/pptxgen.min.js"></script>
+  <script src="/studio.js"></script>
+  <script>
+    document
+      .querySelectorAll("nav button")
+      .forEach((b, i) => (b.onclick = () => go(i)));
+    document.querySelector("nav").inert = false;
+    go(
+      tab ||
+        (location.hash === "#charts" ? 5 : location.hash === "#game" ? 6 : 0),
+    );
     load();
   </script>
 </html>

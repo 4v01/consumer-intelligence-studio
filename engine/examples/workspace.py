@@ -17,6 +17,7 @@ from consumer_intelligence import (
     feeds,
     discovery,
     campaign,
+    brand,
     monitor,
 )
 from consumer_intelligence.exchange import analyze_request
@@ -148,6 +149,9 @@ def package(data):
                         "root_id",
                         "search_parent",
                         "search_seed",
+                        "collection_method",
+                        "account_type",
+                        "ocr_type",
                         "search_level",
                         "url",
                         "comment_id",
@@ -326,6 +330,13 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
             with closing(open_db(folder)) as db:
+                if path == "/brand":
+                    raw = (
+                        (DOCS / "brand-demo.csv").read_bytes()
+                        if req.get("demo")
+                        else base64.b64decode(req["file"], validate=True)
+                    )
+                    return self.send(brand.read(raw, req.get("format", "csv")))
                 if path == "/monitor":
                     return self.send(self.server.monitor.control(req.get("action")))
                 if path == "/campaign":
@@ -387,6 +398,46 @@ class Handler(BaseHTTPRequestHandler):
                 (ROOT / "examples/web/home.html").read_bytes(),
                 "text/html; charset=utf-8",
             )
+        if path in {
+            "/echarts.min.js",
+            "/jszip.min.js",
+            "/pptxgen.min.js",
+            "/studio.js",
+            "/studio.css",
+        }:
+            base = ROOT / ("third_party" if ".min." in path else "examples/web")
+            return self.send(
+                (base / path[1:]).read_bytes(),
+                (
+                    "text/css; charset=utf-8"
+                    if path.endswith(".css")
+                    else "text/javascript; charset=utf-8"
+                ),
+            )
+        if path == "/brand-demo.csv":
+            return self.send(
+                (DOCS / "brand-demo.csv").read_bytes(),
+                "text/csv",
+                name="brand-demo.csv",
+            )
+        if path.startswith("/ocr/") and path[5:] in {
+            "tesseract.min.js",
+            "worker.min.js",
+            "tesseract-core-lstm.wasm.js",
+            "chi_sim.traineddata.gz",
+            "eng.traineddata.gz",
+        }:
+            from build_kit import KIT
+
+            with zipfile.ZipFile(KIT) as kit:
+                return self.send(
+                    kit.read("collector" + path),
+                    (
+                        "text/javascript"
+                        if path.endswith(".js")
+                        else "application/octet-stream"
+                    ),
+                )
         if path == "/lab":
             return self.send(
                 (ROOT / "examples/web/lab.html").read_bytes(),

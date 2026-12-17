@@ -1,16 +1,54 @@
-# Consumer Intelligence Studio
+<div align="center">
 
-[活动研究与后台采集指南](docs/CAMPAIGN.md) · [事件复盘快照](delivery/Studio-Campaign.png) · [来源复核](delivery/Studio-Campaign-Review.png) · [投放试算](delivery/Studio-MKT.png)
+# ◈ Consumer Intelligence Studio
 
-[关联探索与经营风险](delivery/Studio-Discovery.png) · [自定义字段统计](delivery/Studio-Pivot.png) · [公司数据接入与验收步骤](docs/DISCOVERY.md)
+**从一条评论，到一页有依据的报告。**
 
-[下载试采包 1.7](delivery/Studio-Field-Test.zip) · [来源复核快照](delivery/Studio-Source-Review.png) · [批量任务快照](delivery/Studio-Batch.png) · [真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
+本地消费者研究工作台　·　Studio 1.9　 /　Chrome 试采扩展 1.7
 
-**本轮验收**　[离线快照与交互看板](delivery/Studio_Acceptance.html) · [小红书、抖音采集与人工复核说明](docs/COLLECT.md)。匿名在线检索受限，验收区分历史回放和模拟页面。
+[启动指南](docs/HOME.md)　 ·　[下载示例 PPTX](delivery/Studio-Insights.pptx?raw=true)　 ·　[图表手册](docs/ATELIER.md)　 ·　[下载试采包](delivery/Studio-Field-Test.zip?raw=true)
 
-[场景与定时任务快照](delivery/Studio-Watch.png) · [评论搜索与营销分析快照](delivery/Studio-Research.png) · [使用和统计口径](docs/HOME.md)
+</div>
 
-**1.8 工作台试用版**　[启动指南](docs/HOME.md) · [Mac 启动脚本](Start-Studio.command)。支持本地项目与样本管理、行情卡片、GPT 文件往返和 Quick Delivery。完成安装后从 engine 目录执行 `python examples/workspace.py --open`。
+[![品牌问卷与机会象限，数据为模拟示例](delivery/Studio-Atelier.png)](docs/ATELIER.md)
+
+## 第一次使用
+
+下载并解压 [完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)。推荐 Python 3.12，在项目根目录打开终端。
+
+```sh
+cd engine
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[report]'
+.venv/bin/python examples/workspace.py --open
+```
+
+以后在 Mac 上双击 [Start-Studio.command](Start-Studio.command)。首次试用无需社媒账号或模型密钥。打开 **图表与 Deck → 载入模拟问卷**，选一张图、写下结论，加入 Deck 并导出。
+
+## 从问题出发
+
+| 想知道什么 | 工作台入口 | 可以带走的结果 |
+|---|---|---|
+| 谁在评论里第一次提到了品牌？ | [关联探索](docs/DISCOVERY.md) | 主帖、评论、回复与账号路径 |
+| 官宣后讨论真的变多了吗？ | [活动研究](docs/CAMPAIGN.md) | 同星期基线、对照词、三种筛选口径 |
+| 负面增加，还是发帖量增加？ | [预警与来源](docs/ATELIER.md) | 分母检查、每日负面率、累计净情感 |
+| 有知名度，为什么不考虑？ | [品牌问卷](docs/brand-demo.csv) | 品牌漏斗、形象联想、人群差异 |
+| 投放能否回本？ | [投放试算](delivery/Studio-MKT.png) | 增量利润瀑布、敏感性热力图、回本周期 |
+| 判断是否过于自信？ | [星愿预测局](delivery/Studio-Game.png) | 五轮练习与独立的正式预测记录 |
+
+| 事件复盘 | 概率练习 |
+|:---:|:---:|
+| [![事件研究](delivery/Studio-Campaign.png)](docs/CAMPAIGN.md) | [![星愿预测局](delivery/Studio-Game.png)](docs/ATELIER.md) |
+
+## 数据与边界
+
+- [授权试采](docs/FIELD_TEST.md) 支持小红书场景扩展与可见评论。平台限制、折叠和缺采会改变覆盖。抖音支持范围见 [采集说明](docs/COLLECT.md)。
+- [后台接入](docs/CAMPAIGN.md) 支持本地目录和已授权 HTTPS 数据源。问卷、工作台图表与媒体 OCR 可在本机处理。行情和主动启用的外部模型需要联网。
+- [人工复核](docs/WINNIE_GPT.md) 保留判断依据。项目数据默认在本机 ~/.consumer-studio 中。分享前检查正文、项目名、演讲者备注与公司授权范围。
+- [示例报告](delivery/Studio-Insights.pptx) 使用模拟问卷、模拟活动和试算参数。新图表以高清图片嵌入，标题、说明和备注可编辑。
+
+<details>
+<summary><strong>案例交付、历史版本与开发验证</strong></summary>
 
 ## 1.4 案例交付版
 
@@ -90,3 +128,5 @@ python -X utf8 examples/check_review_flow.py
 研究仓库试用版支持多批次导入、模型复核导出及备份恢复，见 [Winnie 的操作指南](docs/WAREHOUSE.md)。
 
 SOINLOVE 研究工具：[基本面研究备忘录](docs/SOINLOVE_RESEARCH.md) · [Winnie 的 GPT 复验卡](docs/WINNIE_GPT.md) · [模拟 CSV](docs/soinlove_demo.csv)
+
+</details>
