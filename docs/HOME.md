@@ -1,4 +1,6 @@
-# Winnie 的本地工作台 · 1.7 试用版
+# Winnie 的本地工作台 · 1.8 试用版
+
+[活动研究 · MKT 与后台接入](CAMPAIGN.md) · [公众号模拟样本](campaign-demo.jsonl)
 
 [新版导入、关联探索和金价试算指南](DISCOVERY.md) · [五行模拟样本](partner-demo.jsonl)
 

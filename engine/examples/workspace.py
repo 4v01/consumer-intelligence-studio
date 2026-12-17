@@ -16,6 +16,8 @@ from consumer_intelligence import (
     research,
     feeds,
     discovery,
+    campaign,
+    monitor,
 )
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
@@ -37,6 +39,7 @@ def open_db(folder):
     intake.schema(db)
     fieldwork.schema(db)
     feeds.schema(db)
+    campaign.schema(db)
     return db
 
 
@@ -323,6 +326,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
             with closing(open_db(folder)) as db:
+                if path == "/monitor":
+                    return self.send(self.server.monitor.control(req.get("action")))
+                if path == "/campaign":
+                    return self.send(campaign.handle(db, req, download))
                 if path == "/query":
                     return self.send(
                         fieldwork.query(folder / "research.db", req["sql"])
@@ -378,6 +385,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             return self.send(
                 (ROOT / "examples/web/home.html").read_bytes(),
+                "text/html; charset=utf-8",
+            )
+        if path == "/lab":
+            return self.send(
+                (ROOT / "examples/web/lab.html").read_bytes(),
                 "text/html; charset=utf-8",
             )
         if path == "/trial":
@@ -448,11 +460,21 @@ class Handler(BaseHTTPRequestHandler):
     do_POST = do_GET
 
 
+class StudioServer(ThreadingHTTPServer):
+    def server_close(self):
+        if hasattr(self, "monitor"):
+            self.monitor.stop.set()
+            self.monitor.wake.set()
+            self.monitor.thread.join(timeout=2)
+        super().server_close()
+
+
 def serve(folder, port):
     folder.mkdir(parents=True, exist_ok=True)
     open_db(folder).close()
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = StudioServer(("127.0.0.1", port), Handler)
     server.folder = folder
+    server.monitor = monitor.Monitor(folder, open_db)
     return server
 
 

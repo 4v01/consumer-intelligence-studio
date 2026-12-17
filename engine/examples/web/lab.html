@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Studio · 活动研究</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6f3;
+      color: #182f2d;
+      font:
+        14px/1.6 system-ui,
+        sans-serif;
+    }
+    header,
+    main {
+      padding: 0 5%;
+      max-width: 1480px;
+      margin: auto;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      height: 74px;
+      border-bottom: 1px solid #dde3dc;
+    }
+    a {
+      color: #176358;
+      text-decoration: none;
+    }
+    b {
+      font-size: 18px;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+    }
+    p,
+    small,
+    label {
+      color: #536967;
+    }
+    small {
+      font-size: 12px;
+    }
+    .spread {
+      justify-content: space-between;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #d9e1db;
+      border-radius: 8px;
+      padding: 8px 12px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    .selected,
+    .primary {
+      background: #15594f;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    input {
+      width: 100%;
+    }
+    nav {
+      margin-bottom: 18px;
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+    }
+    article {
+      background: white;
+      border-radius: 15px;
+      padding: 22px;
+      margin-bottom: 16px;
+      border: 1px solid #e1e7e1;
+      min-width: 0;
+    }
+    .grid,
+    .fields,
+    .metrics {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: 1.8fr 1fr;
+    }
+    .fields {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .metrics {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .num {
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: -1px;
+    }
+    .tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #27756a;
+      font-weight: 650;
+    }
+    .accent {
+      background: #153e38;
+      color: white;
+    }
+    .accent small {
+      color: #c3dcd1;
+    }
+    .scroll {
+      overflow: auto;
+      max-height: 430px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      text-align: left;
+      font-size: 13px;
+    }
+    td,
+    th {
+      padding: 10px 8px;
+      border-bottom: 1px solid #edf0ed;
+      overflow-wrap: anywhere;
+      min-width: 58px;
+    }
+    th {
+      background: #f6f8f5;
+      position: sticky;
+      top: 0;
+      white-space: nowrap;
+    }
+    td:first-child {
+      max-width: 260px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .chart {
+      display: flex;
+      gap: 5px;
+      height: 185px;
+      margin: 20px 0 5px;
+      overflow-x: auto;
+    }
+    .day {
+      flex: 1;
+      min-width: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      font-size: 11px;
+      color: #526465;
+    }
+    .bar {
+      background: #d7e6df;
+      position: relative;
+      border-radius: 3px 3px 0 0;
+    }
+    .bar i {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #238573;
+    }
+    .zero {
+      background: #fcf2dd;
+    }
+    #error {
+      background: #ffe8d9;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    #error:not(:empty) {
+      padding: 10px;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    #queue article {
+      padding: 14px;
+    }
+    #queue p {
+      color: #173932;
+      overflow-wrap: anywhere;
+    }
+    #queue button {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    main {
+      padding-bottom: 50px;
+    }
+    @media (max-width: 800px) {
+      .grid,
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+      article {
+        padding: 14px;
+      }
+      header {
+        height: auto;
+        padding-block: 10px;
+      }
+    }
+  </style>
+  <header class="spread">
+    <a href="/"><b>◈ Studio</b>　 /　返回工作台</a
+    ><select id="sid" aria-label="研究项目"></select>
+  </header>
+  <main>
+    <div class="row spread" style="margin: 26px 0">
+      <div>
+        <div class="tag">CAMPAIGN INTELLIGENCE</div>
+        <h1>活动研究</h1>
+      </div>
+      <div class="row">
+        <select id="events" aria-label="选择事件"></select
+        ><button class="primary" id="new">＋ 登记事件</button>
+      </div>
+    </div>
+    <nav>
+      <button>事件复盘</button><button>来源复核</button><button>预期记录</button
+      ><button>投放试算</button><button>后台采集</button>
+    </nav>
+    <div id="error" role="alert"></div>
+    <article id="form" hidden>
+      <form id="add">
+        <h2>登记时点 · 北京时间</h2>
+        <select id="anchors"></select>
+        <p>公众号公告与开售可分别建档。日级比较从事件当日零点起算。</p>
+        <div class="fields">
+          <label>活动名称<input name="title" required /></label
+          ><label
+            >公告或开售时间<input
+              type="datetime-local"
+              name="time"
+              required /></label
+          ><label>来源或公众号原文链接<input name="source" required /></label>
+          <label>目标词<input name="brand" required value="SOINLOVE" /></label
+          ><label>对照词（选填）<input name="control" /></label
+          ><label
+            >前后各几天<input
+              type="number"
+              name="days"
+              min="1"
+              max="90"
+              value="7"
+              required
+          /></label>
+        </div>
+        <details style="margin: 16px 0">
+          <summary>附加一个可核验的预测（选填）</summary>
+          <div class="fields">
+            <label
+              >问题及判定口径<input
+                name="question"
+                placeholder="七天内净样本提及量是否超过 100 条？" /></label
+            ><label
+              >发生概率 %<input
+                type="number"
+                min="0"
+                max="100"
+                name="prob"
+                value="50" /></label
+            ><label
+              >截止时间<input type="datetime-local" name="deadline"
+            /></label>
+          </div>
+        </details>
+        <button class="primary">保存并分析</button>
+      </form>
+    </article>
+    <section id="summary"></section>
+    <section id="review" hidden>
+      <article>
+        <h2>来源判断 · 当前事件</h2>
+        <p id="model"></p>
+        <details>
+          <summary id="saved"></summary>
+          <div id="labels"></div>
+        </details>
+      </article>
+      <div id="queue"></div>
+      <button id="prev">上一页</button> <button id="next">下一页</button>
+    </section>
+    <section id="forecast" hidden></section>
+    <section id="calc" hidden>
+      <article>
+        <h2>投放回报与盈亏平衡</h2>
+        <div class="fields" id="numbers"></div>
+        <p>
+          示例值可修改。退款按整单退回，退款订单的其他成本未计入。增量占比需结合实验或业务假设填写。
+        </p>
+        <div class="metrics" id="roi"></div>
+        <p id="breakEven"></p>
+      </article>
+    </section>
+    <section id="jobs" hidden>
+      <article>
+        <h2>后台接入 · 本机服务</h2>
+        <p id="status"></p>
+        <div class="row">
+          <button id="run" class="primary">立即扫描</button
+          ><button id="enable">每 15 分钟扫描</button
+          ><button id="disable">停止定时</button
+          ><button id="refresh">刷新任务与项目</button>
+        </div>
+        <p>
+          工作台服务运行时生效，关闭网页仍可扫描。停止定时不会中断本轮。数据目录如下。
+        </p>
+        <code id="folder"></code>
+        <p>
+          用「项目名__日期.jsonl」命名文件。也支持 CSV、JSON 和 XLSX。至少提供
+          source、external_id 和 content，可加入 pub_time、author_id
+          等标准字段。请将写完的文件移入目录。
+        </p>
+        <p>
+          授权 HTTPS 接口在同级 sources.json
+          配置。只读取配置的接口，不会自动登录社媒或读取浏览器凭证。
+        </p>
+      </article>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (x) =>
+        String(x ?? "—").replace(
+          /[&<>"']/g,
+          (c) => "&#" + c.charCodeAt(0) + ";",
+        );
+    let data = {},
+      offset = 0,
+      request = 0,
+      tab = 0;
+    window.onunhandledrejection = (e) =>
+      ($("error").textContent = e.reason.message);
+    async function api(name, body) {
+      let r = await fetch(
+          "/" + name,
+          body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {},
+        ),
+        j = await r.json();
+      if (!r.ok) throw Error(j.error || "请求失败");
+      return j;
+    }
+    function table(head, rows) {
+      return (
+        '<div class="scroll"><table><thead><tr>' +
+        head.map((x) => "<th>" + esc(x) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" +
+              row.map((v) => "<td>" + esc(v) + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table></div>"
+      );
+    }
+    function cards(rows) {
+      return rows
+        .map(
+          ([k, v, n], i) =>
+            '<article class="' +
+            (i ? "" : "accent") +
+            '"><small>' +
+            esc(k) +
+            '</small><div class="num">' +
+            esc(v) +
+            "</div><small>" +
+            esc(n) +
+            "</small></article>",
+        )
+        .join("");
+    }
+    function go(n) {
+      tab = n;
+      ["summary", "review", "forecast", "calc", "jobs"].forEach(
+        (id, i) => ($(id).hidden = n !== i),
+      );
+      document
+        .querySelectorAll("nav button")
+        .forEach((b, i) => b.classList.toggle("selected", i === n));
+      $("form").hidden = n !== 0 || !!data.eid || !$("sid").value;
+      if (n === 4) monitor();
+    }
+    document
+      .querySelectorAll("nav button")
+      .forEach((b, i) => (b.onclick = () => go(i)));
+    async function load() {
+      let all = await api("samples"),
+        prior = $("sid").value,
+        seen = new Set();
+      $("sid").replaceChildren();
+      for (let r of all)
+        if (!seen.has(r.name)) {
+          seen.add(r.name);
+          $("sid").add(new Option(r.name, r.id));
+        }
+      if ([...$("sid").options].some((o) => o.value === prior))
+        $("sid").value = prior;
+      if (all.length) await update({ eid: 0 });
+      else
+        $("summary").textContent =
+          "请从工作台导入数据，或在后台采集页接入文件。";
+      go(tab);
+    }
+    async function update(body = {}) {
+      $("error").textContent = "";
+      let seq = ++request;
+      const res = await api("campaign", {
+        sid: $("sid").value,
+        eid: data.eid,
+        offset,
+        ...body,
+      });
+      if (seq !== request) return;
+      data = res;
+      $("events").replaceChildren(
+        ...data.events.map(
+          (e) => new Option(e.title + " · " + e.time.slice(0, 10), e.id),
+        ),
+      );
+      $("events").value = data.eid;
+      $("anchors").replaceChildren(
+        new Option("手动登记，或选择项目内公众号文章", ""),
+        ...data.anchors.map(
+          ([t, title], i) => new Option(t.slice(0, 10) + " · " + title, i),
+        ),
+      );
+      $("summary").innerHTML =
+        $("queue").innerHTML =
+        $("forecast").innerHTML =
+        $("labels").innerHTML =
+        $("model").textContent =
+        $("saved").textContent =
+          "";
+      if (!data.eid) {
+        $("form").hidden = tab !== 0;
+        return;
+      }
+      $("form").hidden = true;
+      render();
+    }
+    $("anchors").onchange = () => {
+      if ($("anchors").value === "") return;
+      let [t, title, id] = data.anchors[$("anchors").value],
+        f = $("add").elements;
+      f.title.value = title;
+      f.source.value = id;
+      f.time.value = t.slice(0, 16);
+    };
+    $("new").onclick = () => {
+      if (!$("sid").value) return;
+      go(0);
+      $("form").hidden = false;
+      $("add").reset();
+    };
+    $("add").onsubmit = async (e) => {
+      e.preventDefault();
+      offset = 0;
+      await update({
+        action: "add",
+        ...Object.fromEntries(new FormData(e.target)),
+      });
+    };
+    $("sid").onchange = () => {
+      offset = 0;
+      go(0);
+      update({ eid: 0 });
+    };
+    $("events").onchange = () => {
+      offset = 0;
+      update({ eid: $("events").value });
+    };
+    function render() {
+      const e = data.events.find((x) => x.id === data.eid),
+        c = data.counts,
+        t = data.timeline;
+      let sum = (col, post) =>
+        t.filter((r) => r[0] >= 0 === post).reduce((a, r) => a + r[col], 0);
+      let delta = (i) => sum(i, true) - sum(i, false),
+        mix = (phase) => [
+          c[phase + "主帖"] || 0,
+          c[phase + "评论"] || 0,
+          (c[phase + "负面"] || 0) + " / " + (c[phase + "已判"] || 0),
+        ];
+      let max = Math.max(1, ...t.map((r) => r[2]));
+      let chart = t
+        .map(
+          ([d, all, n, m, k]) =>
+            '<div class="day ' +
+            (d === 0 ? "zero" : "") +
+            '" title="已采 ' +
+            all +
+            " · 目标 " +
+            n +
+            " · 严格 " +
+            k +
+            '">' +
+            n +
+            '<div class="bar" style="height:' +
+            (n / max) * 136 +
+            'px"><i style="height:' +
+            (n ? (k / n) * 100 : 0) +
+            '%"></i></div>' +
+            (d > 0 ? "+" : "") +
+            d +
+            "</div>",
+        )
+        .join("");
+      let metrics = cards([
+        ["事件后提及", sum(2, true), "事件前 " + sum(2, false)],
+        ["剔除名单及排除项", sum(3, true), "含待核线索"],
+        [
+          "再剔除疑似",
+          sum(4, true),
+          "前期 " + sum(4, false) + " · 差值 " + delta(4),
+        ],
+        [
+          "有记录天数",
+          t.filter((r) => r[1]).length + " / " + t.length,
+          "项目未定日期 " + (c.missing || 0) + " 条",
+        ],
+      ]);
+      $("summary").innerHTML =
+        "<p>" +
+        (data.overlaps.length
+          ? "窗口内另有 " +
+            esc(data.overlaps.join("、")) +
+            "，解读时留意重叠。<br>"
+          : "") +
+        esc(e.time.replace("T", " ")) +
+        "　 ·　" +
+        esc(e.source) +
+        "　 /　目标词 " +
+        esc(e.brand) +
+        '</p><div class="metrics">' +
+        metrics +
+        '</div><div class="grid"><article><h2>每日提及　<small>浅绿 全量　深绿 严格口径　黄色 事件日</small></h2><div class="chart">' +
+        chart +
+        "</div><small>横轴为相对天数。0 表示未观测到提及，可能缺采或窗口未结束。</small></article><article><h2>严格口径 · 讨论构成</h2>" +
+        table(
+          ["时段", "主帖", "评论", "负面 / 已判"],
+          [
+            ["前期", ...mix("before")],
+            ["后期", ...mix("after")],
+          ],
+        ) +
+        "<p>" +
+        (e.control
+          ? "全量目标变化 " +
+            delta(2) +
+            "，对照词「" +
+            esc(e.control) +
+            "」变化 " +
+            delta(5) +
+            "，变化之差 " +
+            (delta(2) - delta(5)) +
+            " 条。"
+          : "未设置对照词。") +
+        "</p><small>只比较样本变化，不推断因果。公众号文章仅作时点，评论独立匹配。</small></article></div><article><h2>值得追踪的账号与话题　<small>按严格口径新增提及排序 · 最多 20 项</small></h2>" +
+        (data.rank.length
+          ? table(
+              ["研究对象", "前期", "后期", "后期作者数", "平台数", "增量"],
+              data.rank,
+            )
+          : "暂无增长线索") +
+        "</article><article><h2>同星期基线 · 全量样本</h2><p>用事件前四周同一星期几的平均提及占比，乘以当日样本数。历史不足三天或当日缺采时留空。" +
+        (data.baseline.some((r) => r[5] != null)
+          ? "可估算 " +
+            data.baseline.filter((r) => r[5] != null).length +
+            " 天，累计超出预期 " +
+            data.baseline.reduce((s, r) => s + (r[5] ?? 0), 0).toFixed(2) +
+            " 条。"
+          : "当前历史覆盖不足，无法估算。") +
+        "</p><details><summary>查看每日预期与偏差</summary>" +
+        table(
+          ["相对天", "可比天数", "当日样本", "实际", "预期", "偏差"],
+          data.baseline,
+        ) +
+        '</details></article><details><summary>每日数据与 JSON 导出</summary><button id="export">导出复盘数据</button>' +
+        table(["相对天", "已采", "全量", "剔除已知", "严格", "对照"], t) +
+        "</details>";
+      $("export").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([
+            JSON.stringify(
+              {
+                event: e,
+                timeline: t,
+                columns: ["相对天", "已采", "全量", "剔除已知", "严格", "对照"],
+                baseline: data.baseline,
+                baselineColumns: [
+                  "相对天",
+                  "可比天数",
+                  "当日样本",
+                  "实际",
+                  "预期",
+                  "偏差",
+                ],
+                overlaps: data.overlaps,
+                counts: c,
+                rank: data.rank,
+              },
+              null,
+              2,
+            ),
+          ]),
+        );
+        a.download = "campaign.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      };
+      review();
+      forecast(e);
+    }
+    function review() {
+      $("model").textContent =
+        "命中 " +
+        data.total +
+        " 条 · 已标注 " +
+        data.trained +
+        " 条 · " +
+        (data.scored
+          ? "本地模型评分 " +
+            data.scored +
+            " 条，分数达到 0.70 会提示疑似，不能当作概率。"
+          : "自然、营销各需至少 5 条有效逐条标注。") +
+        " 逐条判断优先于账号名单。仅影响本页统计，不修改原帖情感。" +
+        (data.capped ? "相似度候选已截断。" : "");
+      $("saved").textContent = "项目标记与撤销 · " + data.labels.length;
+      for (let [key, kind, note] of data.labels) {
+        let row = document.createElement("p"),
+          btn = document.createElement("button");
+        btn.textContent = "撤销";
+        btn.onclick = () => update({ action: "label", target: key, kind: "" });
+        row.textContent = key + " · " + kind + " · " + note + " ";
+        row.append(btn);
+        $("labels").append(row);
+      }
+      $("queue").innerHTML = data.queue
+        .map(
+          ([key, author, day, text, state, why, score], i) =>
+            "<article><small>" +
+            esc(
+              day +
+                " · " +
+                key +
+                " · " +
+                state +
+                " " +
+                why +
+                " · 模型 " +
+                (score ?? "—"),
+            ) +
+            "</small><p>" +
+            esc(text) +
+            '</p><div class="row"><button data-i="' +
+            i +
+            '">营销</button><button data-i="' +
+            i +
+            '">自然</button>' +
+            (author
+              ? '<button data-i="' + i + '">加入营销账号名单</button>'
+              : "") +
+            "</div></article>",
+        )
+        .join("");
+      $("queue")
+        .querySelectorAll("button")
+        .forEach(
+          (b) =>
+            (b.onclick = () => {
+              let [id, author] = data.queue[b.dataset.i],
+                account = b.textContent.includes("名单"),
+                note = prompt(
+                  account
+                    ? "该账号在本项目的记录将统一标记。请填写核验依据"
+                    : "请填写判断依据",
+                );
+              if (note)
+                update({
+                  action: "label",
+                  kind: account ? "营销" : b.textContent,
+                  target: account ? "a:" + author : "p:" + id,
+                  note,
+                });
+            }),
+        );
+      $("prev").disabled = offset === 0;
+      $("next").disabled = offset + 30 >= data.total;
+    }
+    $("prev").onclick = () => {
+      offset = Math.max(0, offset - 30);
+      update();
+    };
+    $("next").onclick = () => {
+      offset += 30;
+      update();
+    };
+    function forecast(e) {
+      let list = data.events.filter((r) => r.question);
+      $("forecast").innerHTML =
+        "<article><h2>概率预测 · 平均 Brier 分数 " +
+        (data.brier ?? "待结算") +
+        "</h2><p>登记时锁定概率和问题。到期后按事先约定的证据人工结算，分数为概率与实际结果之差的平方，越低越好。未连接交易市场。</p>" +
+        table(
+          ["活动", "问题", "登记时间", "概率", "截止", "结果", "依据"],
+          list.map((r) => [
+            r.title,
+            r.question,
+            r.created.slice(0, 16),
+            r.prob * 100 + "%",
+            r.deadline,
+            ["否", "是"][r.outcome],
+            r.evidence,
+          ]),
+        ) +
+        "</article>";
+      if (e.question && e.outcome === null) {
+        $("forecast").innerHTML +=
+          "<article><h2>" +
+          esc(e.question) +
+          "</h2><p>截止 " +
+          esc(e.deadline) +
+          ' · 提交后不可更改</p><input placeholder="核验数据及来源" id="proof"><select id="result"><option value="1">发生</option><option value="0">未发生</option></select><button id="settle">确认结算</button></article>';
+        $("settle").onclick = () =>
+          update({
+            action: "settle",
+            note: $("proof").value,
+            outcome: $("result").value,
+          });
+      }
+    }
+    $("numbers").innerHTML = [
+      "投放费用 / 元",
+      "曝光次数",
+      "点击次数",
+      "支付订单",
+      "客单价 / 元",
+      "贡献毛利率 %",
+      "退款率 %",
+      "增量订单占比 %",
+    ]
+      .map(
+        (s, i) =>
+          "<label>" +
+          s +
+          '<input type="number" min="0" step="any" required value="' +
+          [30000, 500000, 12000, 240, 1500, 24, 10, 60][i] +
+          '"></label>',
+      )
+      .join("");
+    function calc() {
+      let inputs = [...$("numbers").querySelectorAll("input")],
+        [fee, views, clicks, orders, price, margin, refund, share] = inputs.map(
+          (x) => x.valueAsNumber,
+        );
+      $("roi").innerHTML = "";
+      if (
+        inputs.some((x) => !x.checkValidity()) ||
+        Math.max(margin, refund, share) > 100 ||
+        clicks > views ||
+        orders > clicks
+      ) {
+        $("breakEven").textContent = "请检查漏斗顺序、非负数和百分比范围";
+        return;
+      }
+      let unit = (((price * margin) / 100) * (1 - refund / 100) * share) / 100;
+      $("roi").innerHTML = cards([
+        ["增量贡献净额", (unit * orders - fee).toFixed(2), "元 · 扣除投放费用"],
+        [
+          "CTR",
+          views ? ((clicks / views) * 100).toFixed(2) + "%" : "—",
+          "点击 / 曝光",
+        ],
+        [
+          "CVR",
+          clicks ? ((orders / clicks) * 100).toFixed(2) + "%" : "—",
+          "订单 / 点击",
+        ],
+        [
+          "净销售额 ROAS",
+          fee ? ((price * orders * (1 - refund / 100)) / fee).toFixed(2) : "—",
+          "扣退款，未调整增量",
+        ],
+      ]);
+      $("breakEven").textContent =
+        "按当前假设，每笔支付订单贡献 " +
+        unit.toFixed(2) +
+        " 元。" +
+        (unit
+          ? "覆盖投放费用至少需要 " + Math.ceil(fee / unit) + " 笔支付订单。"
+          : "没有新增贡献。");
+    }
+    $("numbers").oninput = calc;
+    calc();
+    async function monitor(action) {
+      let j = await api("monitor", { action });
+      $("status").textContent =
+        (j.enabled ? "定时已开启" : "定时关闭") +
+        " · " +
+        (j.running ? "扫描中 · " : "") +
+        j.last;
+      $("folder").textContent = j.inbox;
+      $("run").disabled = j.running;
+      if (j.running && tab === 4) setTimeout(() => monitor(), 1200);
+    }
+    for (let action of ["run", "enable", "disable"])
+      $(action).onclick = () => monitor(action);
+    $("refresh").onclick = () => load();
+    go(0);
+    load();
+  </script>
+</html>
