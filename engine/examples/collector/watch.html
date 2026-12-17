@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>Studio · 场景搜索</title>
+  <style>
+    body {
+      background: #f4f4ee;
+      color: #143d36;
+      font: 16px/1.7 system-ui;
+      margin: 5vh auto;
+      padding: 0 24px;
+      max-width: 890px;
+    }
+    article {
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 6px 0 14px;
+    }
+    small,
+    p {
+      color: #506964;
+    }
+    button,
+    input {
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid #ced9d2;
+      padding: 8px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      padding: 10px 16px;
+      cursor: pointer;
+      margin: 6px 4px 6px 0;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    #start {
+      background: #105749;
+      color: white;
+    }
+    input[type="number"] {
+      width: 65px;
+    }
+    label {
+      display: inline-block;
+      margin: 6px 16px 6px 0;
+    }
+    progress {
+      width: 100%;
+      accent-color: #105749;
+    }
+    #status {
+      color: #8a5016;
+    }
+    #log {
+      max-height: 240px;
+      overflow: auto;
+      font-size: 14px;
+    }
+
+    #now {
+      background: #155447;
+      color: white;
+    }
+    #schedule {
+      background: #e3f1eb;
+    }
+    #notice {
+      color: #96521a;
+    }
+    textarea {
+      font: inherit;
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid #ced9d2;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    section {
+      border-top: 1px solid #d9e3df;
+      padding: 12px 0;
+    }
+  </style>
+  <small>STUDIO　/　小红书　 ·　1.6</small>
+  <h1>场景搜索与定时任务</h1>
+  <article>
+    <h2>01　从场景帖发现品牌讨论</h2>
+    <p>
+      搜索场景词，逐篇核对主帖和已加载评论。每行一词，品牌别名之间按“或”匹配。保留未命中的帖子作为对照。
+    </p>
+    <fieldset>
+      <div>
+        搜索场景 · 最多 8 个<textarea id="seeds" rows="4" aria-label="场景词">
+七夕送礼
+纪念日礼物
+送女朋友黄金项链</textarea>
+      </div>
+      <div>
+        品牌词 · 最多 12 个<textarea id="terms" rows="4" aria-label="品牌词">
+SOINLOVE</textarea>
+      </div>
+    </fieldset>
+    <label
+      >每词最多
+      <input id="perSeed" type="number" min="1" max="15" value="3" /> 篇</label
+    >
+    <label
+      >搜索滚动
+      <input id="scrolls" type="number" min="0" max="10" value="2" /> 次</label
+    >
+    <label
+      >评论滚动
+      <input id="depth" type="number" min="0" max="8" value="3" /> 次</label
+    >
+    <p>
+      <label
+        ><input
+          type="checkbox"
+          id="linkAuthors"
+        />本机关联账号与封面资源（只保存带密钥的摘要，用于跨批次分析）</label
+      >
+    </p>
+    <label
+      ><input id="newOnly" type="checkbox" />仅发现新作品 ·
+      跳过本机未清理的场景任务中已完成的作品。要跟踪评论变化请取消勾选。</label
+    >
+    <br /><small
+      >授权后用独立标签页串行访问小红书。每轮最多 60 篇，每篇最多 100
+      条已加载评论。无自动登录、封面 OCR
+      或折叠回复展开。账号受限、验证或页面异常时自动停用。</small
+    >
+  </article>
+  <article>
+    <h2>02　运行方式</h2>
+    <label
+      >每
+      <input id="hours" type="number" min="1" max="168" value="24" />
+      小时</label
+    >
+    <button id="now">立即运行一次</button
+    ><button id="schedule">启用或更新定时</button
+    ><button id="stop">停止并停用</button>
+    <p id="notice"></p>
+    <div id="next"></div>
+    <small
+      >仅在本机 Chrome
+      运行且设备唤醒时执行。定时从启用时开始计时，睡眠会推迟运行。重叠轮次跳过。可关闭本页，勿操作采集标签页。</small
+    >
+  </article>
+  <article>
+    <h2>03　本机记录</h2>
+    <small
+      >导出后在工作台「采集」批量归档至同一项目。达到空间保护阈值后暂停，请及时导出并清理。</small
+    >
+    <p><button id="bundle">合并导出已完成的轮次</button></p>
+    <div id="runs"></div>
+  </article>
+  <script src="watch-core.js"></script>
+  <script src="watch.js"></script>
+</html>

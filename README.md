@@ -1,10 +1,12 @@
 # Consumer Intelligence Studio
 
-[下载试采包 1.5](delivery/Studio-Field-Test.zip) · [来源复核快照](delivery/Studio-Source-Review.png) · [批量任务快照](delivery/Studio-Batch.png) · [真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
+[下载试采包 1.6](delivery/Studio-Field-Test.zip) · [来源复核快照](delivery/Studio-Source-Review.png) · [批量任务快照](delivery/Studio-Batch.png) · [真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
 
 **本轮验收**　[离线快照与交互看板](delivery/Studio_Acceptance.html) · [小红书、抖音采集与人工复核说明](docs/COLLECT.md)。匿名在线检索受限，验收区分历史回放和模拟页面。
 
-**1.5 工作台试用版**　[启动指南](docs/HOME.md) · [Mac 启动脚本](Start-Studio.command)。支持本地项目与样本管理、行情卡片、GPT 文件往返和 Quick Delivery。完成安装后从 engine 目录执行 `python examples/workspace.py --open`。
+[场景与定时任务快照](delivery/Studio-Watch.png) · [评论搜索与营销分析快照](delivery/Studio-Research.png) · [使用和统计口径](docs/HOME.md)
+
+**1.6 工作台试用版**　[启动指南](docs/HOME.md) · [Mac 启动脚本](Start-Studio.command)。支持本地项目与样本管理、行情卡片、GPT 文件往返和 Quick Delivery。完成安装后从 engine 目录执行 `python examples/workspace.py --open`。
 
 ## 1.4 案例交付版
 

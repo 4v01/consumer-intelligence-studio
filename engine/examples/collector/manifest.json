@@ -1,12 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Studio · 小红书与抖音采集",
-  "version": "1.5",
-  "permissions": ["activeTab", "scripting", "storage"],
+  "version": "1.6",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "alarms"
+  ],
   "action": {
     "default_popup": "popup.html"
   },
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'; worker-src 'self'"
+  },
+  "optional_host_permissions": [
+    "https://www.xiaohongshu.com/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
   }
 }

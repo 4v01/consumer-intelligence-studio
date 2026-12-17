@@ -207,3 +207,6 @@ el("batchOpen").onclick = async () => {
     url: chrome.runtime.getURL("batch.html") + "#" + source.id,
   });
 };
+
+el("monitor").onclick = () =>
+  chrome.tabs.create({ url: chrome.runtime.getURL("watch.html") });

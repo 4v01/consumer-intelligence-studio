@@ -245,6 +245,7 @@
     [hidden] {
       display: none !important;
     }
+    @media (min-width:751px){#insights .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#insights .card strong{font-size:30px;overflow-wrap:anywhere}}
     @media (max-width: 750px) {
       .grid {
         grid-template-columns: 1fr;
@@ -380,14 +381,18 @@
       <article>
         <details id="advanced">
           <summary style="cursor: pointer; font-weight: 650">
-            高级 · 采集质量、评论时序与 SQL 快查
+            高级 · 场景搜索、营销分析、评论时序与 SQL 快查
           </summary>
           <div class="group" style="margin: 18px 0">
-            <button onclick="tool('audit')">采集核对</button
+            <button onclick="tool('insight')">评论搜索与营销分析</button><button onclick="tool('audit')">采集核对</button
             ><button onclick="tool('thread')">评论风向</button
             ><button onclick="tool('sql')">SQL 快查</button>
           </div>
-          <div id="audit">
+          <div id="insight" hidden>
+<p>合并同项目所有批次。作品按平台和编号去重。可输入品牌别名，用逗号分隔，大小写及空格不敏感。</p>
+<div class="group"><select id="projectPick" aria-label="项目"></select><input id="terms" aria-label="品牌词" value="SOINLOVE"><button class="dark" onclick="exploreProject()">检索项目</button></div>
+<div id="insights"></div></div>
+<div id="audit">
             <p>
               先在离线核对表中载入扩展样本，对照平台逐项判断。此处仅保存脱敏汇总。每一行代表一份核对报告，不合并重复样本。
             </p>
@@ -814,8 +819,14 @@
           status.textContent="正在归档 "+(i+1)+" / "+files.length;
           try {
             if(f.size>20000000) throw Error("单文件超过 20 MB");
-            const result=await api("history",{name,keyword,file:JSON.parse(await f.text())});
-            for(const k in counts) counts[k]+=result[k];
+            const payload=JSON.parse(await f.text());
+            const jobs=payload.schema==="studio.runs.1"?payload.runs:[payload];
+            if(!Array.isArray(jobs)||!jobs.length)throw Error("未找到可归档任务");
+            for(const [index,file] of jobs.entries()){
+              status.textContent=f.name+" · 归档第 "+(index+1)+" / "+jobs.length+" 轮";
+              const result=await api("history",{name,keyword,file});
+              for(const k in counts)counts[k]+=result[k];
+            }
           } catch(e){failures.push(f.name+" · "+e.message)}
         }
         status.textContent=`已归档 ${files.length-failures.length}/${files.length} 份 · 有文案 ${counts.works} 行 · 待补文案 ${counts.empty} 行 · 新增评论快照 ${counts.comments} · 重复 ${counts.duplicates} · 输入缺时间 ${counts.undated}。 ${failures.join(" / ")}`;
@@ -832,7 +843,7 @@
       for (const f of files) {
         if (f.size > 5000000) { $("cards").textContent="大文件请用批量归档";return }
         const data = JSON.parse(await f.text());
-        if(data.schema==="studio.comments.1" || data.threads){$("cards").textContent="已选择含评论的文件，请用批量归档";return}
+        if(data.schema==="studio.runs.1" || data.schema==="studio.comments.1" || data.threads){$("cards").textContent="已选择含评论的文件，请用批量归档";return}
         if (
           !["studio.capture.1", "studio.capture.2"].includes(data.schema) ||
           !Array.isArray(data.rows)
@@ -984,8 +995,12 @@
       }
     }
     function tool(t) {
-      for (const name of ["sql", "audit", "thread"])
+      for (const name of ["sql", "audit", "thread","insight"])
         $(name).hidden = t !== name;
+      if(t==="insight"){
+        $("projectPick").replaceChildren(...[...new Map(items.map(i=>[i.name,i.id]))].map(([name,id])=>new Option(name,id)));
+        $("insights").textContent=items.length?"":"请先归档作品";
+      }
       if (t === "sql" && !$("sqlText").value) preset(0);
       if (t === "audit") auditHistory();
     }
@@ -1020,6 +1035,36 @@ WHERE c.published<>'' GROUP BY c.item_id, day ORDER BY day DESC`,
 FROM observation o JOIN revision r ON o.revision_id=r.id JOIN item i ON i.id=r.item_id
 JOIN platform p ON i.platform_id=p.id ORDER BY o.sample_id DESC`,
     ];
+    async function exploreProject(){
+      const target=$("insights");
+      target.textContent="正在按作品和评论编号去重…";
+      const terms=$("terms").value.split(/[,，、\n]/).map(x=>x.trim()).filter(Boolean);
+      try {
+        const d=await api("research",{sid:$("projectPick").value,terms});
+        const pct=(k,n)=>n?(100*k/n).toFixed(1)+"%":"—";
+        const labels=["全部命中主帖","排除品牌和门店账号","再排除疑似推广","按复核决定纳入"];
+        const matrix=d.scenarios.map(([n,p,z,m],i)=>{
+          const k=p+z+m;
+          return [labels[i],n,k,p+" · "+pct(p,k),z+" · "+pct(z,k),m+" · "+pct(m,k)];
+        });
+        target.innerHTML=`<div class="grid">${[["已归档作品",d.works],["主帖命中",d.direct],["评论命中",d.hits+" / "+d.comments],["仅评论命中的作品",d.extra]].map(([k,n])=>`<div class="card"><b>${k}</b><strong>${n}</strong></div>`).join("")}</div>
+        <article><h2>营销影响敏感性</h2>
+        <p>仅统计主帖文字中命中品牌词的作品。仅在评论出现的线索另行核对。前三行用同一批原始或 GPT 标签比较筛选影响，最后一行按当前复核状态计算。百分比分母为有三分类标签的作品数。</p>
+        ${table(["范围","作品","已标注","正面","中性","负面"],matrix)}
+        <small>第三行同时剔除活动话题等弱线索，可能误伤普通消费者。仅用于观察统计对筛选口径的敏感程度。</small></article>
+        <article><h2>评论里的新增线索</h2><p>共 ${d.unknown} 篇缺少可对照的主帖文字。使用项目内作品对应的全库最新评论快照（${d.indexed?'本地全文索引':'逐条匹配'}），每条评论仅计一次。评论提及不代表主帖作者评价了品牌。</p>
+        ${table(["命中位置","场景","作品","评论编号","评论摘录"],d.examples)}</article>
+        <article><h2>账号历史 · ${d.account_count} 个账号</h2>
+        <p>${d.linked} 篇可关联账号，${d.dated} 篇有完整日期。只反映本项目样本。周均仅使用有日期的作品，按首尾日期之间的天数折算。</p>
+        ${table(["本机编号","作品","品牌提及","有日期","周均","重复素材作品","推广线索"],d.accounts.map(([id,n,h,t,w,r,s])=>[id,n,h+" · "+pct(h,n),t,w??"—",r,s]))}</article>
+        <article><h2>同日集中发布</h2><p>按主帖显示的完整日期汇总，至少两个不同账号提到品牌才列出。日期缺少年份或仅有编辑时间时不计入。</p>
+        ${table(["发布日期","不同账号","品牌作品","有来源线索"],d.bursts)}</article>
+        <article><h2>跨账号相似作品 · ${d.pair_count} 对</h2>
+        <p>${d.assets} 篇有封面资源编号。去掉话题，按四字片段比较，重合度至少 72% 或同封面资源入选，优先显示相隔两天内的作品。相似不证明协同投放。</p>
+        ${table(["作品 A","作品 B","文案相似","相同封面资源","发布间隔"],d.pairs.map(([a,b,v,img,days])=>[a,b,v===null?"—":v+"%",img?"是":"—",days===null?"未知":days+" 天"]))}
+        <small>明细各展示前 200 条。${d.capped?"相似度候选达到处理上限，可能漏配。":""}</small></article>`;
+      } catch(e){target.textContent=e.message}
+    }
     function preset(i) {
       $("sqlText").value = sqlPresets[i];
       $("result").replaceChildren();

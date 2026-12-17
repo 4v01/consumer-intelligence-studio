@@ -1,5 +1,5 @@
 // Self-contained because Chrome injects this function into the active tab.
-function readCards(mode = "search", selectedId = "") {
+function readCards(mode = "search", selectedId = "", linkAuthors = false) {
   const xhs = ["www.xiaohongshu.com", "xiaohongshu.com"].includes(
     location.hostname,
   );
@@ -78,6 +78,24 @@ function readCards(mode = "search", selectedId = "") {
             ? "partial"
             : "unknown",
     };
+  }
+  function provenance(card) {
+    const profile = card.querySelector('a[href*="/user/profile/"]');
+    const author =
+      profile?.hostname === location.hostname
+        ? profile.pathname.match(/^\/user\/profile\/([a-f0-9]{24})\/?$/)?.[1]
+        : "";
+    const img = card.querySelector("a.cover img, .cover img, img.cover");
+    let asset = "";
+    try {
+      const u = new URL(img?.currentSrc || img?.src);
+      if (u.protocol === "https:" && u.hostname.endsWith(".xhscdn.com")) {
+        const file = u.pathname.split("/").pop().split("!")[0];
+        if (file.length >= 16 && !/default|loading|placeholder/i.test(file))
+          asset = file;
+      }
+    } catch {}
+    return { transientAuthor: author || "", transientAsset: asset };
   }
   const rows = new Map();
   let links = 0;
@@ -210,7 +228,9 @@ function readCards(mode = "search", selectedId = "") {
       rows.set(id, {
         id,
         url: a.origin + a.pathname,
-        ...(mode === "discover" ? { visit: a.href } : {}),
+        ...(mode === "discover"
+          ? { visit: a.href, ...(xhs && linkAuthors ? provenance(card) : {}) }
+          : {}),
         headline,
         ...(xhs ? { account_signal: account(card) } : {}),
         content: headline,

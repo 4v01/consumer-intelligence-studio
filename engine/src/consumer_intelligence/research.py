@@ -1,0 +1,291 @@
+"""Project-level post deduplication, comment discovery and source sensitivity."""
+
+from collections import Counter, defaultdict
+from datetime import date
+from itertools import combinations
+import re
+import unicodedata
+import sqlite3
+
+from . import intake
+
+
+def norm(text):
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
+
+
+def compare_posts(rows):
+    # Block on rare four-character sequences and exact asset IDs. Bound dense campaigns.
+    groups = defaultdict(list)
+    grams = []
+    for i, row in enumerate(rows):
+        if not row.get("author_key"):
+            grams.append(set())
+            continue
+        text = norm(re.sub(r"#[^#\s]+", "", row["text"]))[:2000]
+        tokens = (
+            {text[j : j + 4] for j in range(len(text) - 3)}
+            if len(text) >= 16
+            else set()
+        )
+        grams.append(tokens)
+        for word in sorted(tokens):
+            groups["t" + word].append(i)
+        if row.get("asset_key"):
+            groups["a" + row["asset_key"]].append(i)
+        if tokens:
+            groups["e" + text].append(i)
+    candidates = set()
+    capped = False
+    for key, ids in sorted(groups.items(), key=lambda pair: pair[0][0]):
+        if len(ids) < 2:
+            continue
+        if key.startswith("t") and len(ids) > 80:
+            capped = True
+            continue
+        if len(ids) > 80:
+            capped = True
+        for pair in combinations(ids[:80], 2):
+            candidates.add(pair)
+            if len(candidates) >= 80000:
+                break
+        if len(candidates) >= 80000:
+            capped = True
+            break
+    pairs = []
+    repeated = defaultdict(set)
+    for i, j in sorted(candidates):
+        a, b = rows[i], rows[j]
+        score = len(grams[i] & grams[j]) / max(1, len(grams[i] | grams[j]))
+        asset = bool(a.get("asset_key") and a["asset_key"] == b.get("asset_key"))
+        if score < 0.72 and not asset:
+            continue
+        if a["author_key"] == b["author_key"]:
+            repeated[a["author_key"]].update([i, j])
+            continue
+        delta = abs((a["day"] - b["day"]).days) if a["day"] and b["day"] else None
+        pairs.append(
+            [
+                a["id"],
+                b["id"],
+                round(score * 100, 1) if grams[i] and grams[j] else None,
+                asset,
+                delta,
+            ]
+        )
+    pairs.sort(key=lambda p: (p[4] is None or p[4] > 2, not p[3], -(p[2] or 0)))
+    return pairs, repeated, capped
+
+
+def terms_for(terms):
+    if not isinstance(terms, list):
+        raise ValueError("品牌别名格式错误")
+    words = {norm(x) for x in terms if isinstance(x, str)} - {""}
+    if not words or len(words) > 12 or max(map(len, words)) > 60:
+        raise ValueError("请提供 1 到 12 个品牌别名，每个最多 60 字")
+
+    return words
+
+
+def analyze(rows, comments, terms, *, count=None):
+    words = terms_for(terms)
+
+    def hits(text):
+        value = norm(text)
+        return any(w in value for w in words)
+
+    by_id = {r["id"]: r for r in rows}
+    brand = set()
+    authors = defaultdict(list)
+    for r in rows:
+        r["text"] = "\n".join([r["headline"], r["content"]])
+        r["day"] = date.fromisoformat(r["pub_time"][:10]) if r["pub_time"] else None
+        if hits(r["text"]):
+            brand.add(r["id"])
+        if r.get("author_key"):
+            authors[r["author_key"]].append(r)
+    extra = set()
+    unknown = set()
+    details = []
+    total = matched = 0
+    for pid, cid, text in comments:
+        total += 1
+        if not hits(text):
+            continue
+        matched += 1
+        row = by_id.get(pid, {})
+        if (
+            not row.get("text", "").strip()
+            or not norm(re.sub(r"#[^#\s]+", "", row["text"]))
+            and pid not in brand
+        ):
+            unknown.add(pid)
+            channel = "主帖待核"
+        elif pid in brand:
+            channel = "主帖也命中"
+        else:
+            extra.add(pid)
+            channel = "仅评论命中"
+        if len(details) < 200:
+            details.append([channel, row.get("search_seed", ""), pid, cid, text[:300]])
+    pairs, repeats, capped = compare_posts(rows)
+    history = []
+    for key, posts in authors.items():
+        dates = sorted(p["day"] for p in posts if p["day"])
+        # Observed span only; a single date does not establish a posting interval.
+        rate = (
+            round(7 * len(dates) / ((dates[-1] - dates[0]).days + 1), 2)
+            if dates and dates[-1] > dates[0]
+            else None
+        )
+        history.append(
+            [
+                key[:12],
+                len(posts),
+                sum(r["id"] in brand for r in posts),
+                len(dates),
+                rate,
+                len(repeats[key]),
+                sum(
+                    bool(r.get("source_hold")) and r.get("source_signal") != "信息不足"
+                    for r in posts
+                ),
+            ]
+        )
+    history.sort(key=lambda x: -x[1])
+    dates = defaultdict(list)
+    for r in rows:
+        if r["id"] in brand and r["day"] and r.get("author_key"):
+            dates[r["day"]].append(r)
+    bursts = []
+    for day, posts in dates.items():
+        distinct = len({r["author_key"] for r in posts})
+        if distinct > 1:
+            bursts.append(
+                [
+                    day.isoformat(),
+                    distinct,
+                    len(posts),
+                    sum(bool(r.get("source_hold")) for r in posts),
+                ]
+            )
+    bursts.sort(key=lambda b: (b[1], b[0]), reverse=True)
+    scenarios = [Counter() for _ in range(4)]
+    for row in rows:
+        if row["id"] not in brand:
+            continue
+        # Keep original/model labels as an explicitly unfiltered baseline.
+        label = row["sentiment_c"]
+        scenarios[0][label] += 1
+        if row["verdict"] not in ("exclude", "pending"):
+            scenarios[3][row["verdict"]] += 1
+        if row.get("auto_isolate"):
+            continue
+        scenarios[1][label] += 1
+        if row.get("source_hold") and row.get("source_signal") != "信息不足":
+            continue
+        scenarios[2][label] += 1
+
+    def stats(counts):
+        return [sum(counts.values()), counts["1"], counts["0"], counts["-1"]]
+
+    return dict(
+        works=len(rows),
+        direct=len(brand),
+        comments=total if count is None else count,
+        bursts=bursts[:200],
+        hits=matched,
+        extra=len(extra),
+        unknown=len(unknown),
+        examples=details,
+        accounts=history[:200],
+        account_count=len(history),
+        linked=sum(map(len, authors.values())),
+        pairs=pairs[:200],
+        pair_count=len(pairs),
+        capped=capped,
+        scenarios=list(map(stats, scenarios)),
+        dated=sum(bool(r["day"]) for r in rows),
+        assets=sum(bool(r.get("asset_key")) for r in rows),
+    )
+
+
+def report(db, request, download):
+    words = terms_for(request["terms"])
+    sid = int(request["sid"])
+    info = db.execute("SELECT project_id FROM sample WHERE id=?", (sid,)).fetchone()
+    if not info:
+        raise ValueError("请选择已有批次")
+    project = info[0]
+    latest = {}
+    for sample, run in db.execute(
+        """SELECT s.id,coalesce(max(e.id),0) FROM sample s
+          LEFT JOIN external_review e ON e.sample_id=s.id WHERE s.project_id=? GROUP BY s.id ORDER BY s.id""",
+        (project,),
+    ):
+        data = download(db, sample, "frame", run)
+        for r in intake.apply(db, sample, run, data)["rows"]:
+            pid = r["source"] + "/" + r["external_id"]
+            r["id"] = pid
+            stamp = r.get("detail_at") or r.get("observed_at", "")
+            old = latest.get(pid)
+            if old and stamp and stamp < old.get("stamp", ""):
+                continue
+            r["stamp"] = stamp
+            latest[pid] = r
+
+    scope = """WITH scope AS (
+      SELECT DISTINCT r.item_id FROM sample s JOIN observation o ON o.sample_id=s.id
+      JOIN revision r ON r.id=o.revision_id WHERE s.project_id=?
+      UNION SELECT h.item_id FROM capture_history h JOIN project p ON p.name=h.project WHERE p.id=?)
+    """
+    join = """ FROM scope a JOIN item i ON i.id=a.item_id JOIN platform p ON p.id=i.platform_id
+      JOIN comment c ON c.item_id=i.id """
+    params = (project, project)
+    count = None
+    clause = ""
+    if min(map(len, words)) >= 3 and sync_index(db):
+        count = db.execute(scope + "SELECT count(*)" + join, params).fetchone()[0]
+        clause = " AND c.id IN (SELECT rowid FROM comment_search WHERE comment_search MATCH ?)"
+        params += (" OR ".join('"' + w + '"' for w in words),)
+    comments = db.execute(
+        scope + "SELECT p.name||'/'||i.external_id,c.external_id,s.content" + join + """
+      JOIN comment_snapshot s ON s.comment_id=c.id
+      WHERE s.captured=(SELECT max(t.captured) FROM comment_snapshot t WHERE t.comment_id=c.id)
+      """ + clause + " ORDER BY c.id",
+        params,
+    )
+    result = analyze(list(latest.values()), comments, request["terms"], count=count)
+    result["indexed"] = count is not None
+    return result
+
+
+def sync_index(db):
+    """Lazy FTS index over only the newest snapshot of each comment."""
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if not db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='comment_search'"
+        ).fetchone():
+            try:
+                db.execute(
+                    "CREATE VIRTUAL TABLE comment_search USING fts5(body, tokenize='trigram case_sensitive 1')"
+                )
+            except sqlite3.OperationalError as exc:
+                if "tokenizer" in str(exc) or "no such module" in str(exc):
+                    return False
+                raise
+            db.execute("CREATE TABLE search_dirty(id INTEGER PRIMARY KEY)")
+            db.execute("INSERT INTO search_dirty SELECT id FROM comment")
+            db.execute("""CREATE TRIGGER dirty_comment AFTER INSERT ON comment_snapshot
+               BEGIN INSERT OR IGNORE INTO search_dirty VALUES(NEW.comment_id); END""")
+        rows = db.execute(
+            """SELECT d.id,s.content FROM search_dirty d JOIN comment_snapshot s ON s.comment_id=d.id
+             WHERE s.captured=(SELECT max(captured) FROM comment_snapshot WHERE comment_id=d.id)"""
+        )
+        db.executemany(
+            "INSERT OR REPLACE INTO comment_search(rowid,body) VALUES(?,?)",
+            ((i, norm(text)) for i, text in rows),
+        )
+        db.execute("DELETE FROM search_dirty")
+    return True

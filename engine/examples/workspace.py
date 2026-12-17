@@ -8,7 +8,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 import pandas as pd
-from consumer_intelligence import warehouse as wh, intake, fieldwork, screening
+from consumer_intelligence import (
+    warehouse as wh,
+    intake,
+    fieldwork,
+    screening,
+    research,
+)
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence.quick_delivery import raw_snapshot
@@ -118,7 +124,15 @@ def package(data):
     stream = io.BytesIO()
     guide = (DOCS / "WINNIE_GPT.md").read_text(encoding="utf8")
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("01_Data.csv", csv(data.drop(columns=["external_id", "original"])))
+        z.writestr(
+            "01_Data.csv",
+            csv(
+                data.drop(
+                    columns=["external_id", "original", "author_key", "asset_key"],
+                    errors="ignore",
+                )
+            ),
+        )
         z.writestr(
             "02_Prompt.txt",
             guide.split("```text")[1].split("```")[0]
@@ -304,6 +318,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(
                         fieldwork.query(folder / "research.db", req["sql"])
                     )
+                if path == "/research":
+                    return self.send(research.report(db, req, download))
                 if path == "/history":
                     return self.send(fieldwork.history(db, req))
                 if path == "/quality":

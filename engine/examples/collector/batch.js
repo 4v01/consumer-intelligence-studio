@@ -86,34 +86,6 @@ async function inject(func, ...args) {
   if (!out?.result) throw Error("无法读取原标签页，请从搜索页重开任务。");
   return out.result;
 }
-function inspect(move) {
-  if (
-    location.hostname !== "www.xiaohongshu.com" ||
-    location.protocol !== "https:"
-  )
-    return { blocked: true };
-  if (
-    /安全验证|请完成验证|访问频繁|操作频繁|访问受限|账号异常|登录后查看|请先登录|验证码中间页|访问异常/.test(
-      document.title + " " + document.body.innerText,
-    ) ||
-    document
-      .querySelector(".login-container, .login-modal, iframe[src*='captcha']")
-      ?.getClientRects().length
-  )
-    return { blocked: true };
-  if (move === "search" && location.pathname === "/search_result")
-    window.scrollBy(0, innerHeight * 0.9);
-  if (move === "comments") {
-    const pane = document.querySelector(
-      ".note-scroller, .comments-container, .comment-list",
-    );
-    if (pane) pane.scrollBy(0, Math.max(400, pane.clientHeight * 0.9));
-  }
-  return {
-    path: location.pathname,
-    keyword: new URLSearchParams(location.search).get("keyword") || "",
-  };
-}
 async function guard(move = "") {
   const state = await inject(inspect, move);
   if (state.blocked) throw Error("页面要求登录、验证或限制访问，任务已停止。");
@@ -126,7 +98,12 @@ async function discover() {
     if (info.path !== "/search_result" || info.keyword !== job.keyword)
       throw Error("请回原关键词的搜索页继续。");
     show("正在整理搜索结果 · 第 " + (i + 1) + " 屏");
-    const data = await inject(readCards, "discover");
+    const data = await inject(
+      readCards,
+      "discover",
+      "",
+      job.linkAuthors === true,
+    );
     if (data.error) throw Error(data.error);
     const before = visits.size;
     for (const { visit, ...row } of data.rows) {
@@ -150,6 +127,9 @@ async function discover() {
         (job.targets.length && !job.targets.includes(row.id))
       )
         continue;
+      await protectKeys(row);
+      row.search_seed = job.keyword;
+      row.observed_at = job.captured_at;
       job.rows.push(row);
     }
     job.unmatched = job.targets.filter(
@@ -199,39 +179,7 @@ async function capture(row) {
     throw Error("原标签页已切换，请回原搜索结果页继续。");
   check();
   await chrome.tabs.update(source, { url: visits.get(row.id) });
-  let detail;
-  for (let i = 0; i < 6; i++) {
-    await wait(i === 0 ? 3500 : 1500);
-    const info = await guard();
-    if (!info.path.endsWith("/" + row.id)) continue;
-    const data = await inject(readCards, "detail");
-    if (data.rows?.[0]?.id === row.id) {
-      detail = data;
-      break;
-    }
-  }
-  if (!detail) throw Error("未能核实详情页编号或内容，已暂停，请检查原页面。");
-  mergeNote(job, detail);
-  const comments = new Map();
-  let latest;
-  for (let i = 0; i <= job.depth; i++) {
-    const info = await guard(i ? "comments" : "");
-    if (!info.path.endsWith("/" + row.id))
-      throw Error("原页面已改变，已停止。");
-    if (i) await wait(1600);
-    const t = await inject(readThread);
-    if (t.error && t.error.includes("停止")) throw Error(t.error);
-    if (!t.rows) continue;
-    if (!new URL(t.url).pathname.endsWith("/" + row.id))
-      throw Error("评论与作品不匹配。");
-    latest = t;
-    for (const c of t.rows)
-      if (comments.size < 100) comments.set(c.comment_id, c);
-    if (comments.size >= 100) break;
-  }
-  if (latest) job.threads.push({ ...latest, rows: [...comments.values()] });
-  row.complete = true;
-  row.state = comments.size ? comments.size + " 条评论" : "未读到评论";
+  await collectDetail(job, row, { inject, guard, wait });
   await checkpoint();
 }
 async function start(fresh) {
@@ -262,6 +210,7 @@ async function start(fresh) {
     visits.clear();
     previews.clear();
     job = {
+      linkAuthors: $("linkAuthors").checked,
       ocrMode: $("ocrMode").value,
       ...opts,
       keyword: info.keyword,

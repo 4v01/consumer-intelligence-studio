@@ -58,6 +58,14 @@ def run():
             )
             assert signal["account_signal"] == expected and name not in str(signal)
         page.evaluate(
+            """()=>{document.querySelector('section').insertAdjacentHTML('beforeend','<a href="/user/profile/bbbbbbbbbbbbbbbbbbbbbbbb">用户</a>');}"""
+        )
+        assert "transientAuthor" not in page.evaluate("readCards('discover').rows[0]")
+        assert (
+            page.evaluate("readCards('discover','',true).rows[0].transientAuthor")
+            == "b" * 24
+        )
+        page.evaluate(
             """()=>document.body.innerHTML='<div id="noteContainer"><div class="note-content"><div id="detail-desc">想找活动 <a>#新品</a></div><span class="date">编辑于 2025-10-21</span></div><span class="date">2025-09-01</span></div>'"""
         )
         detail = page.evaluate("readCards('detail')")

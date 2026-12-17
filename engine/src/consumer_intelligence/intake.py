@@ -94,7 +94,7 @@ def collect(db, req, archive, *, atomic_group=False):
             text = r["content"].strip()
             title = r.get("headline", "").strip()
             if mode == "browser" and (
-                "date_raw" in r or "cover_text" in r or "body" in r
+                "date_raw" in r or "cover_text" in r or "body" in r or "author_key" in r
             ):
                 meta = {
                     k: r.get(k, "").strip()
@@ -110,6 +110,16 @@ def collect(db, req, archive, *, atomic_group=False):
                 for field in ("account_signal", "ocr_state"):
                     if r.get(field):
                         meta[field] = r[field].strip()[:50]
+                for field in ("author_key", "asset_key"):
+                    key_value = r.get(field, "")
+                    if key_value:
+                        if not re.fullmatch("[0-9a-f]{32}", key_value):
+                            raise ValueError("匿名编号格式错误")
+                        meta[field] = key_value
+                if r.get("search_seed"):
+                    meta["search_seed"] = r["search_seed"].strip()[:80]
+                if r.get("observed_at"):
+                    meta["observed_at"] = r["observed_at"][:35]
                 tags = r.get("tags", [])
                 if not isinstance(tags, list) or not all(
                     isinstance(t, str) for t in tags

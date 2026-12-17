@@ -29,3 +29,101 @@ function mergeNote(data, detail) {
   });
   refresh(entry);
 }
+
+function inspect(move) {
+  if (
+    location.hostname !== "www.xiaohongshu.com" ||
+    location.protocol !== "https:"
+  )
+    return { blocked: true };
+  if (
+    /安全验证|请完成验证|访问频繁|操作频繁|访问受限|账号异常|登录后查看|请先登录|验证码中间页|访问异常/.test(
+      document.title + " " + document.body.innerText,
+    ) ||
+    document
+      .querySelector(".login-container, .login-modal, iframe[src*='captcha']")
+      ?.getClientRects().length
+  )
+    return { blocked: true };
+  if (move === "search" && location.pathname === "/search_result")
+    window.scrollBy(0, innerHeight * 0.9);
+  if (move === "comments") {
+    const pane = document.querySelector(
+      ".note-scroller, .comments-container, .comment-list",
+    );
+    if (pane) pane.scrollBy(0, Math.max(400, pane.clientHeight * 0.9));
+  }
+  return {
+    path: location.pathname,
+    keyword: new URLSearchParams(location.search).get("keyword") || "",
+  };
+}
+
+async function collectDetail(job, row, { inject, guard, wait }) {
+  let detail;
+  for (let i = 0; i < 6; i++) {
+    await wait(i === 0 ? 3500 : 1500);
+    const info = await guard();
+    if (!info.path.endsWith("/" + row.id)) continue;
+    const data = await inject(readCards, "detail");
+    if (data.rows?.[0]?.id === row.id) {
+      detail = data;
+      break;
+    }
+  }
+  if (!detail) throw Error("未能核实详情页编号或内容，已暂停，请检查原页面。");
+  mergeNote(job, detail);
+  const comments = new Map();
+  let latest;
+  for (let i = 0; i <= job.depth; i++) {
+    const info = await guard(i ? "comments" : "");
+    if (!info.path.endsWith("/" + row.id))
+      throw Error("原页面已改变，已停止。");
+    if (i) await wait(1600);
+    const t = await inject(readThread);
+    if (t.error && t.error.includes("停止")) throw Error(t.error);
+    if (!t.rows) continue;
+    if (!new URL(t.url).pathname.endsWith("/" + row.id))
+      throw Error("评论与作品不匹配。");
+    latest = t;
+    for (const c of t.rows)
+      if (comments.size < 100) comments.set(c.comment_id, c);
+    if (comments.size >= 100) break;
+  }
+  if (latest) job.threads.push({ ...latest, rows: [...comments.values()] });
+  row.complete = true;
+  row.state = comments.size ? comments.size + " 条评论" : "未读到评论";
+}
+// Raw profile and resource IDs are transient. Only a keyed digest enters the archive.
+async function protectKeys(row) {
+  const { transientAuthor, transientAsset } = row;
+  delete row.transientAuthor;
+  delete row.transientAsset;
+  if (!transientAuthor && !transientAsset) return;
+  let { linkSalt } = await chrome.storage.local.get("linkSalt");
+  if (!linkSalt) {
+    linkSalt = Array.from(crypto.getRandomValues(new Uint8Array(32)));
+    await chrome.storage.local.set({ linkSalt });
+  }
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new Uint8Array(linkSalt),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  for (const [field, value] of [
+    ["author_key", transientAuthor],
+    ["asset_key", transientAsset],
+  ]) {
+    if (!value) continue;
+    const bytes = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      new TextEncoder().encode(field + "|" + value),
+    );
+    row[field] = Array.from(new Uint8Array(bytes).slice(0, 16), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+  }
+}
