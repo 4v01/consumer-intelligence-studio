@@ -42,6 +42,21 @@ def run():
         )
         assert "ignored" not in str(batch)
         assert page.evaluate("id=>readCards('cover',id)", key)["w"] == 250
+        for name, expected in [
+            ("SOINLOVE", "品牌同名"),
+            ("周大福小金（示例路北段）", "疑似门店销售"),
+            ("周大福爱好者", "未见账号线索"),
+        ]:
+            signal = page.evaluate(
+                """name=>{
+              let box=document.querySelector('.author-wrapper');
+              if(!box){box=document.createElement('div');box.className='author-wrapper';box.innerHTML='<span class="name"></span>';document.querySelector('section').append(box)}
+              box.querySelector('span').innerText=name;
+              return readCards().rows[0];
+            }""",
+                name,
+            )
+            assert signal["account_signal"] == expected and name not in str(signal)
         page.evaluate(
             """()=>document.body.innerHTML='<div id="noteContainer"><div class="note-content"><div id="detail-desc">想找活动 <a>#新品</a></div><span class="date">编辑于 2025-10-21</span></div><span class="date">2025-09-01</span></div>'"""
         )
@@ -79,6 +94,51 @@ def run():
             )
             print("synthetic OCR:", text)
             assert "soinlove" in text.lower() and "折扣" in text.replace(" ", "")
+            page.add_init_script("""{
+              let saved={},active=2;
+              const c=document.createElement("canvas"); c.width=500;c.height=650;
+              const g=c.getContext("2d");g.fillStyle="white";g.fillRect(0,0,500,650);g.fillStyle="black";g.font='bold 48px "Noto Sans CJK SC"';
+              g.fillText("求周大福",55,290);g.fillText("soinlove折扣",55,365);
+              window.testApi={
+                tabs:{query:async()=>[{id:active}],getCurrent:async()=>({id:2,windowId:1}),
+                  update:async id=>({id:active=id,windowId:1}),captureVisibleTab:async()=>c.toDataURL()},
+                storage:{local:{set:async obj=>saved=structuredClone(obj),get:async()=>structuredClone(saved)}},
+                scripting:{executeScript:async({func,args})=>{
+                const result=func.name==="inspect"?{path:"/search_result",keyword:"fixture"}:
+                  args[0]==="discover"?{diag:{matched_links:1},rows:[{id:"a".repeat(24),headline:"",body:"#新品",content:"#新品",visit:"https://www.xiaohongshu.com/explore/"+"a".repeat(24)}]}:
+                  args[0]==="center"?{y:0}:{x:0,y:0,w:250,h:325,vw:250,vh:325};
+                return [{result}]}},
+                runtime:{getURL:file=>new URL(file,location.href).href}
+              }
+            }""")
+            page.route(
+                "**/batch.html*",
+                lambda r: r.fulfill(
+                    body=(ext / "batch.html")
+                    .read_text()
+                    .replace(
+                        '<script src="read.js">',
+                        '<script>window.chrome=testApi</script><script src="read.js">',
+                    ),
+                    content_type="text/html;charset=utf-8",
+                ),
+            )
+            page.goto(f"http://127.0.0.1:{srv.server_port}/batch.html#1")
+            page.evaluate(
+                """async()=>{job={ocrMode:"empty",keyword:"fixture",limit:1,scrolls:0,targets:[],exclude:[],unmatched:[],rows:[],threads:[],diag:{},discovering:true};await discover();}"""
+            )
+            candidate = page.evaluate("job.rows[0]")
+            assert (
+                "soinlove" in candidate["cover_candidate"].lower()
+                and candidate["content"] == "#新品"
+            ), candidate
+            page.locator("#covers textarea").fill("求周大福 soinlove折扣")
+            page.get_by_text("确认采用", exact=True).click()
+            page.wait_for_function("job.diag.ocr_confirmed===1")
+            assert page.evaluate(
+                "job.rows[0].content.includes('折扣') && job.diag.tags_only===0"
+            )
+            print("Batch OCR and confirmation OK")
             srv.shutdown()
         browser.close()
 

@@ -29,3 +29,16 @@ python3 -m venv .venv
 ## 开发验收
 
 在 engine 虚拟环境安装 `python -m pip install -e '.[test,browser,report]'`，准备 Chromium 后运行 `python -m pytest -q tests` 和 `python examples/check_workspace.py`。浏览器测试使用临时仓库、模拟回传和离线行情，不调用 GPT。
+
+## 来源初筛与可选 Rust 加速
+
+进入「研究项目 → 人工复核」。来源初筛按账号线索和文案提示分流，规则见 engine/src/consumer_intelligence/screening.py。品牌与门店类账号按当前 SOINLOVE 研究范围默认隔离，可署名改判。疑似营销或只有话题的帖子先复核，再决定是否计入。未见线索也可能包含软广。比较情感比例时，记录总样本、隔离、待核、实际入分母数量。下载全量 CSV 时保留 source_signal、source_evidence、source_hold 和 auto_isolate，复核版本以 verdict 为准。对其他品牌开展研究前需调整扩展的品牌词表。
+
+默认使用 Python。Python 3.11 以上可用预编译的 Rust 匹配库加速多短语搜索。在 engine 目录运行以下命令。没有兼容安装包时保留原环境即可。
+
+```sh
+.venv/bin/python -m pip install --only-binary=:all: ahocorasick-rs==1.0.4
+.venv/bin/python examples/benchmark_screen.py /path/to/studio-batch.json
+```
+
+脚本对比两套实现的分类与证据，打印五轮耗时中位数。计时仅包括文本初筛。浏览器等待、OCR、网络和模型推理单独计量。

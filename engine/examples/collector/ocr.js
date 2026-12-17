@@ -18,6 +18,11 @@ async function cropCover(tab, id) {
   const snap = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "png",
   });
+  const [stillActive] = await chrome.tabs.query({
+    active: true,
+    windowId: tab.windowId,
+  });
+  if (stillActive?.id !== tab.id) throw Error("页面已切换");
   if (JSON.stringify(await bounds()) !== JSON.stringify(rect))
     throw Error("页面已移动，请重新识别");
   const image = new Image();

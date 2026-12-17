@@ -13,7 +13,15 @@ function mergeNote(data, detail) {
   const headline = note.headline || entry.headline;
   const date = note.pub_time || entry.pub_time;
   const dateRaw = note.date_raw || entry.date_raw;
+  const signals = [entry.account_signal, note.account_signal];
+  const account_signal = [
+    "品牌同名",
+    "疑似门店销售",
+    "未见账号线索",
+    "未读到昵称",
+  ].find((s) => signals.includes(s));
   Object.assign(entry, note, {
+    account_signal,
     headline,
     pub_time: date,
     date_raw: dateRaw,

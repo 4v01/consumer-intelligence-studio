@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 import pandas as pd
-from consumer_intelligence import warehouse as wh, intake, fieldwork
+from consumer_intelligence import warehouse as wh, intake, fieldwork, screening
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence.quick_delivery import raw_snapshot
@@ -64,12 +64,22 @@ def samples(db):
 
     for item in items:
         sid, run = item["id"], item["run"] or 0
-        if db.execute(
-            "SELECT 1 FROM human_review WHERE sample_id=? AND run=?", (sid, run)
-        ).fetchone():
+        if (
+            run
+            or item["missing"] < item["count"]
+            or db.execute(
+                "SELECT 1 FROM human_review WHERE sample_id=? AND run=?", (sid, run)
+            ).fetchone()
+        ):
             result = intake.apply(db, sid, run, download(db, sid, "frame", run))
-            item["manual"] = result["version"]
+            if result["version"]:
+                item["manual"] = result["version"]
             item["pending"] = sum(r["verdict"] == "pending" for r in result["rows"])
+            item["excluded"] = sum(r["verdict"] == "exclude" for r in result["rows"])
+            item["eligible"] = item["count"] - item["pending"] - item["excluded"]
+            item["consumer_negative"] = sum(
+                r["verdict"] == "-1" for r in result["rows"]
+            )
     return items
 
 
@@ -127,6 +137,7 @@ def validate(data, result):
         raise ValueError("行号重复、缺失或批次不匹配")
     indexed = result.set_index("row_id")
     forced = set()
+    screening.annotate(data)
     for row in data.itertuples():
         r = indexed.loc[row.row_id]
         if (
@@ -150,7 +161,12 @@ def validate(data, result):
             r.duplicate_of not in indexed.index or r.duplicate_of == row.row_id
         ):
             raise ValueError(row.row_id + " 重复行引用错误")
-        if not r.sentiment_c or r.duplicate_of or "推广" in r.content_type:
+        if (
+            not r.sentiment_c
+            or r.duplicate_of
+            or row.source_hold
+            or screening.PROMOTIONAL.search(r.content_type)
+        ):
             forced.add(row.row_id)
     result.loc[result.row_id.isin(forced), "review"] = "1"
     return int((result.review == "1").sum())
@@ -159,7 +175,7 @@ def validate(data, result):
 def download(db, sid, kind, run, version=0):
     data = records(db, sid)
     if kind == "package":
-        return package(data)
+        return package(screening.annotate(data))
     if run:
         saved = db.execute(
             "SELECT results FROM external_review WHERE id=? AND sample_id=?", (run, sid)
@@ -173,6 +189,7 @@ def download(db, sid, kind, run, version=0):
         )
     else:
         data["sentiment_c"] = data.original
+    screening.annotate(data)
     if kind == "frame":
         return data
     if version:
@@ -189,6 +206,10 @@ def download(db, sid, kind, run, version=0):
             data["review"] = "0"
     if kind == "csv":
         return csv(data)
+    if not version:
+        data = data[~data.auto_isolate].copy()
+        if data.empty or data.source_hold.any():
+            raise ValueError("来源仍有未决记录或没有可交付记录，请先人工复核")
     if (data.sentiment_c == "").any() or (run and (data.review == "1").any()):
         raise ValueError("仍有未决记录。请下载复核表，人工核实后作为新批次导入。")
     with TemporaryDirectory() as tmp:

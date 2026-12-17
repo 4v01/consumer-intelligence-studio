@@ -28,11 +28,20 @@ function draw() {
     "　缺文案 " +
     rows.filter((r) => !r.content).length +
     "　未匹配旧编号 " +
-    (job?.unmatched.length || 0);
+    (job?.unmatched.length || 0) +
+    "　品牌或门店线索 " +
+    (job?.diag.brand_or_store || 0) +
+    "　未读到昵称 " +
+    (job?.diag.account_unread || 0) +
+    "　仅话题 " +
+    (job?.diag.tags_only || 0);
+  $("ocrMode").disabled = running;
+  renderCovers(rows);
   $("log").replaceChildren(
     ...rows.map((r) => {
       const p = document.createElement("div");
       p.textContent = (r.state || "待处理") + "　" + (r.headline || r.id);
+      if (r.account_signal) p.textContent += " · " + r.account_signal;
       return p;
     }),
   );
@@ -44,7 +53,22 @@ function draw() {
   $("stop").disabled = !running;
 }
 async function checkpoint() {
+  job.revision = (job.revision || 0) + 1;
   const d = job.diag;
+  d.ocr_candidates = job.rows.filter((r) => r.ocr_state === "待确认").length;
+  d.ocr_confirmed = job.rows.filter((r) => r.cover_text).length;
+  d.ocr_unread = job.rows.filter((r) =>
+    ["未识别", "识别失败"].includes(r.ocr_state),
+  ).length;
+  d.account_unread = job.rows.filter(
+    (r) => r.account_signal === "未读到昵称",
+  ).length;
+  d.brand_or_store = job.rows.filter((r) =>
+    ["品牌同名", "疑似门店销售"].includes(r.account_signal),
+  ).length;
+  d.tags_only = job.rows.filter(
+    (r) => r.content && !r.content.replace(/#[^#\s]+/gu, "").trim(),
+  ).length;
   d.unique_ids = job.rows.length;
   d.empty_text = job.rows.filter((r) => !r.content).length;
   d.missing_date = job.rows.filter((r) => !r.pub_time).length;
@@ -134,6 +158,21 @@ async function discover() {
     job.diag.matched_links = data.diag.matched_links;
     job.diag.truncated = data.diag.truncated || job.rows.length === job.limit;
     await checkpoint();
+    const onPage = new Set(data.rows.map((r) => r.id));
+    if (job.ocrMode && job.ocrMode !== "off") {
+      for (const r of job.rows) {
+        if (
+          !onPage.has(r.id) ||
+          r.ocr_state ||
+          r.cover_text ||
+          (job.ocrMode === "empty" && r.headline)
+        )
+          continue;
+        show("本机识别封面 " + r.id);
+        await scanCover(r);
+        await checkpoint();
+      }
+    }
     stale = visits.size === before ? stale + 1 : 0;
     if (
       i === job.scrolls ||
@@ -221,7 +260,9 @@ async function start(fresh) {
     }
     if (job && !confirm("将覆盖上次任务，请确认已导出。")) return;
     visits.clear();
+    previews.clear();
     job = {
+      ocrMode: $("ocrMode").value,
       ...opts,
       keyword: info.keyword,
       exclude: $("skipOld").checked ? [...ids] : [],
@@ -292,6 +333,7 @@ $("clear").onclick = () =>
       if (lock && confirm("清空本机批量任务？")) {
         await chrome.storage.local.remove("researchJob");
         job = null;
+        previews.clear();
         visits.clear();
         draw();
         show("已清空");
@@ -309,5 +351,6 @@ $("save").onclick = () => {
 };
 chrome.storage.local.get("researchJob").then((data) => {
   job = data.researchJob;
+  if (job?.ocrMode) $("ocrMode").value = job.ocrMode;
   draw();
 });

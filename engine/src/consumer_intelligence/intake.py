@@ -107,6 +107,9 @@ def collect(db, req, archive, *, atomic_group=False):
                         "detail_at",
                     )
                 }
+                for field in ("account_signal", "ocr_state"):
+                    if r.get(field):
+                        meta[field] = r[field].strip()[:50]
                 tags = r.get("tags", [])
                 if not isinstance(tags, list) or not all(
                     isinstance(t, str) for t in tags
@@ -204,7 +207,9 @@ def apply(db, sid, run, data, cutoff=None):
         decision = latest.get(r["row_id"])
         if decision:
             verdict = decision["verdict"]
-        elif r.get("review") == "1" or not r["sentiment_c"]:
+        elif r.get("auto_isolate"):
+            verdict = "exclude"
+        elif r.get("source_hold") or r.get("review") == "1" or not r["sentiment_c"]:
             verdict = "pending"
         else:
             verdict = r["sentiment_c"]

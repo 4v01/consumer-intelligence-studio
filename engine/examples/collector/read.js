@@ -28,6 +28,31 @@ function readCards(mode = "search", selectedId = "") {
   function text(root, selector) {
     return find(root, selector)?.innerText?.trim() || "";
   }
+  // Only the signal leaves the page. A nickname is not verified identity.
+  function account(root, detail = false) {
+    const selector = detail
+      ? ".author-container .username, .author-wrapper .username, .author .name"
+      : ".author-wrapper .name, .author .name, .author-wrapper .username, .author-name, a[href*='/user/profile/'] .name";
+    const name = text(root, selector)
+      .normalize("NFKC")
+      .replace(/[\s·_\-]/g, "")
+      .toLowerCase();
+    if (!name) return "未读到昵称";
+    if (
+      /^(周大福)?(soinlove|周大福|chowtaifook)(官方账号|官方旗舰店|官方|珠宝|品牌官方账号)?$/.test(
+        name,
+      )
+    )
+      return "品牌同名";
+    if (
+      /周大福|soinlove|chowtaifook/.test(name) &&
+      /柜姐|柜哥|导购|店长|专柜|门店|旗舰店|直营店|分店|顾问|销售|商场|广场|中心店|路(?!人|过)|街|大道|商厦|百货|珠宝店|店$/.test(
+        name,
+      )
+    )
+      return "疑似门店销售";
+    return "未见账号线索";
+  }
   function dateFields(root, selector) {
     const node = find(root, selector);
     const raw = (node?.innerText?.trim() || "").slice(0, 90);
@@ -116,6 +141,7 @@ function readCards(mode = "search", selectedId = "") {
       content: [title, body].filter(Boolean).join("\n"),
       ...date,
       detail_at: captured_at,
+      account_signal: account(root, true),
     });
     return finish();
   }
@@ -130,12 +156,19 @@ function readCards(mode = "search", selectedId = "") {
           : 'li, [data-e2e="search-card-video"], article',
       ) || a;
     if (!visible(card)) continue;
-    if (mode === "cover") {
+    if (mode === "cover" || mode === "center") {
       const image =
         find(card, "a.cover img, .cover img, img.cover, img[data-xhs-img]") ||
         find(card, "a.cover") ||
         find(card, "img");
       if (!image) continue;
+      if (mode === "center") {
+        const y = window.scrollY;
+        image.scrollIntoView({ block: "center", behavior: "instant" });
+        return { y };
+      }
+      if (image.tagName === "IMG" && image.currentSrc && !image.naturalWidth)
+        continue;
       const r = image.getBoundingClientRect();
       if (
         r.width < 80 ||
@@ -179,6 +212,7 @@ function readCards(mode = "search", selectedId = "") {
         url: a.origin + a.pathname,
         ...(mode === "discover" ? { visit: a.href } : {}),
         headline,
+        ...(xhs ? { account_signal: account(card) } : {}),
         content: headline,
         ...date,
       });
@@ -190,7 +224,7 @@ function readCards(mode = "search", selectedId = "") {
     }
     if (rows.size >= (mode === "discover" ? 2000 : 100)) break;
   }
-  if (mode === "cover")
+  if (mode === "cover" || mode === "center")
     return {
       error: "请让这张封面完整显示在屏幕内，重新读取搜索页，或手动录入。",
     };

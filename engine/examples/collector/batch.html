@@ -68,7 +68,7 @@
       font-size: 14px;
     }
   </style>
-  <small>STUDIO　/　小红书　 ·　1.4</small>
+  <small>STUDIO　/　小红书　 ·　1.5</small>
   <h1>批量采集与历史回补</h1>
   <article>
     <h2>01　任务范围</h2>
@@ -86,6 +86,19 @@
     <label
       >每篇评论滚动
       <input type="number" id="depth" value="2" min="0" max="12" /> 次</label
+    >
+    <p>
+      <label
+        >封面识别
+        <select id="ocrMode">
+          <option value="empty">仅空标题（推荐）</option>
+          <option value="all">全部封面</option>
+          <option value="off">关闭</option>
+        </select></label
+      >
+    </p>
+    <small
+      >识别时会短暂切回搜索页，在本机截取可见区域并裁剪。请保持窗口前台。图片仅供本页临时核对，关闭后清除。候选文字须确认才计入分析。</small
     >
     <details>
       <summary>历史回补 · 可选</summary>
@@ -115,10 +128,18 @@
     <p id="status">等待开始</p>
     <button id="save">导出作品和已采评论</button
     ><button id="clear">清空任务</button>
+    <div id="ocrCounts"></div>
     <div id="log"></div>
   </article>
   <script src="read.js"></script>
   <script src="comments.js"></script>
   <script src="merge.js"></script>
+  <article>
+    <h2>03　封面复核</h2>
+    <div id="covers">暂无待确认封面</div>
+  </article>
+  <script src="ocr/tesseract.min.js"></script>
+  <script src="ocr.js"></script>
+  <script src="batch-ocr.js"></script>
   <script src="batch.js"></script>
 </html>

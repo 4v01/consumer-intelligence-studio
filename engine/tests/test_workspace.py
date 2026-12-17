@@ -85,3 +85,82 @@ def test_market(tmp_path):
     with patch.object(market, "urlopen", side_effect=OSError):
         assert market.quote(tmp_path, "fx") == dict(cached, offline=True)
         assert market.quote(tmp_path, "au") == dict(offline=True)
+
+
+def test_source_filter_and_override(tmp_path):
+    from consumer_intelligence import intake, screening
+
+    with closing(home.open_db(tmp_path)) as db:
+        rows = [
+            dict(
+                url=f"https://www.xiaohongshu.com/explore/{n:024x}",
+                account_signal=kind,
+                content="好看",
+                body="好看",
+                pub_time="2025-01-01",
+            )
+            for n, kind in enumerate(["品牌同名", "疑似门店销售", "未见账号线索"])
+        ]
+        sid = intake.collect(
+            db, dict(name="来源核对", mode="browser", rows=rows), None
+        )["id"]
+        data = home.records(db, sid)
+        result = pd.DataFrame("", columns=home.FIELDS, index=data.index)
+        result["row_id"] = data.row_id
+        for k, v in dict(
+            relevance="相关",
+            label="Positive",
+            sentiment_c="1",
+            positive_quote="好看",
+            reason="款式",
+            review="0",
+        ).items():
+            result[k] = v
+        home.upload(db, dict(sid=sid, file=base64.b64encode(home.csv(result))))
+        frame = home.download(db, sid, "frame", 1)
+        assert [r["verdict"] for r in intake.apply(db, sid, 1, frame)["rows"]] == [
+            "exclude",
+            "exclude",
+            "1",
+        ]
+        assert home.samples(db)[0]["eligible"] == 1
+        assert len(pd.read_csv(BytesIO(home.download(db, sid, "csv", 1)))) == 3
+        assert home.download(db, sid, "snapshot", 1)
+        version = intake.save(
+            db,
+            dict(
+                row_id=frame.row_id[1],
+                sid=sid,
+                run=1,
+                verdict="1",
+                version=0,
+                reviewer="测试",
+                reason="核实为消费者",
+                evidence="好看",
+            ),
+            frame,
+        )
+        assert home.samples(db)[0]["eligible"] == 2
+        assert home.download(db, sid, "snapshot", 1, version)
+        result.loc[2, "content_type"] = "广告"
+        home.upload(db, dict(sid=sid, file=base64.b64encode(home.csv(result))))
+        with pytest.raises(ValueError, match="未决"):
+            home.download(db, sid, "snapshot", 2)
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("好看，求个折扣，蹲柜姐", "未见线索"),
+        ("欢迎到店，找我下单", "销售招揽"),
+        ("#首饰 #SOINLOVE", "信息不足"),
+        ("我买了这个戒指 #SOINLOVE七夕", "活动话题"),
+        ("美术设计：某工作室", "创作署名"),
+        ("没有想到售后这么差", "未见线索"),
+    ],
+)
+def test_screening_engines(text, expected):
+    from consumer_intelligence.screening import screen
+
+    assert screen("", text) == screen("", text, engine=None)
+    assert screen("", text)[0] == expected

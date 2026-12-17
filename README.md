@@ -1,6 +1,6 @@
 # Consumer Intelligence Studio
 
-[下载试采包 1.4](delivery/Studio-Field-Test.zip) · [批量任务快照](delivery/Studio-Batch.png) · [真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
+[下载试采包 1.5](delivery/Studio-Field-Test.zip) · [来源复核快照](delivery/Studio-Source-Review.png) · [批量任务快照](delivery/Studio-Batch.png) · [真实页面试采指南](docs/FIELD_TEST.md) · [离线核对表](engine/examples/web/trial.html)
 
 **本轮验收**　[离线快照与交互看板](delivery/Studio_Acceptance.html) · [小红书、抖音采集与人工复核说明](docs/COLLECT.md)。匿名在线检索受限，验收区分历史回放和模拟页面。
 

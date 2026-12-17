@@ -14,7 +14,15 @@ with sync_playwright() as pw:
 
     def handle(route):
         path = route.request.url.split("/")[-1].split("#")[0]
-        if path in ("batch.html", "batch.js", "merge.js", "read.js", "comments.js"):
+        if path in (
+            "batch.html",
+            "batch.js",
+            "merge.js",
+            "read.js",
+            "comments.js",
+            "batch-ocr.js",
+            "ocr.js",
+        ):
             route.fulfill(path=root / path)
         else:
             route.fulfill(body="<html><body></body></html>", content_type="text/html")

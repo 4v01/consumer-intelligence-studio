@@ -558,18 +558,18 @@
       const pulse = $("pulse");
       pulse.hidden = page !== 0 || !latest;
       if (latest) {
-        const labeled = latest.count - latest.missing;
+        const labeled = latest.eligible ?? (latest.count - latest.missing);
         const desc = latest.manual
           ? "人工复核 #" + latest.manual + " · 待复核 " + latest.pending + " 条"
           : latest.run
             ? "GPT 回传 · 负面 " +
-              latest.reviewed_negative +
+              latest.consumer_negative +
               " 条，待复核 " +
               latest.pending +
               " 条"
             : labeled
               ? "原始标签 · 负面 " +
-                latest.negative +
+                latest.consumer_negative +
                 " / " +
                 labeled +
                 " 条已标注"
@@ -714,8 +714,8 @@
         ? run === i.run
           ? i.manual || i.pending
           : true
-        : i.missing;
-      if (!blocked)
+        : (i.pending ?? i.missing);
+      if (!blocked && i.excluded!==i.count)
         $("report").innerHTML =
           `<a target="_blank" rel="noopener" href="/dashboard${q}">看板 ↗</a> <a href="/deck${q}">PPTX ↓</a>`;
       $("notice").textContent = blocked
@@ -912,6 +912,9 @@
       modal(
         "人工复核 · 批次 #" + sid,
         `<div class="row"><small>${run ? "GPT #" + run : "原始标签"}　/　共 ${q.rows.length} 条　/　待复核 ${q.rows.filter((r) => r.verdict === "pending").length} 条　/　排除 ${q.rows.filter((r) => r.verdict === "exclude").length} 条</small><label>复核人<input id="who" value="${esc(operator)}" placeholder="请署名" oninput="operator=this.value"></label></div>
+ <article><b>消费者口径</b>　已纳入 ${q.rows.filter(r=>!["pending","exclude"].includes(r.verdict)).length} 条　·　来源待核 ${q.rows.filter(r=>r.source_hold && r.verdict==="pending").length} 条　·　账号隔离 ${q.rows.filter(r=>r.auto_isolate && r.verdict==="exclude").length} 条
+ <p>品牌同名和疑似门店账号默认隔离，可在下方改判。活动话题、推广措辞只提示复核。未见线索不代表已核实消费者身份。</p>
+ <div class="group">${q.rows.map((r,i)=>r.source_hold?`<button onclick="focusRow(${i})">#${i+1} ${esc(r.source_signal)} · ${words[r.verdict]}</button>`:"").filter(Boolean).slice(0,30).join("")}</div></article>
  <div id="case"></div><div id="outputs" class="group"></div>`,
       );
       const next =
@@ -935,7 +938,8 @@
       $("error").textContent = "";
       const log = desk.history.filter((v) => v.row_id === r.row_id);
       $("case").innerHTML =
-        `<article><div class="row"><span class="tag">${esc(r.source)}　·　${esc(r.pub_time.slice(0, 10))}</span><span class="pill">${words[r.verdict]}</span></div>
+        `<article><div class="row"><span class="tag">${esc(r.source)}　·　${esc(r.pub_time.slice(0, 10)||r.date_raw||"日期未知")}</span><span class="pill">${words[r.verdict]}</span></div>
+ <p><b>${esc(r.source_signal)}</b>　${esc(r.source_evidence || "")}　${r.auto_isolate ? "" : esc(r.account_signal||"无账号信息")}</p>
  <div class="quote" id="quote">${esc([r.headline, r.content].filter(Boolean).join("\n"))}</div>
  <small>原始 · ${words[r.original]}　${r.label ? "GPT · " + esc(r.label) + "　" + esc(r.reason) : ""}</small>
  ${r.label ? `<p>模型证据　${esc([r.positive_quote, r.negative_quote].filter(Boolean).join(" / ") || "无")}</p>` : ""}
