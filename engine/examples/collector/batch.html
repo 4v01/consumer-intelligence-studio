@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>Studio · 批量采集</title>
+  <style>
+    body {
+      background: #f4f4ee;
+      color: #143d36;
+      font: 16px/1.7 system-ui;
+      margin: 5vh auto;
+      padding: 0 24px;
+      max-width: 890px;
+    }
+    article {
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 6px 0 14px;
+    }
+    small,
+    p {
+      color: #506964;
+    }
+    button,
+    input {
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid #ced9d2;
+      padding: 8px;
+      background: white;
+      color: inherit;
+    }
+    button {
+      padding: 10px 16px;
+      cursor: pointer;
+      margin: 6px 4px 6px 0;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    #start {
+      background: #105749;
+      color: white;
+    }
+    input[type="number"] {
+      width: 65px;
+    }
+    label {
+      display: inline-block;
+      margin: 6px 16px 6px 0;
+    }
+    progress {
+      width: 100%;
+      accent-color: #105749;
+    }
+    #status {
+      color: #8a5016;
+    }
+    #log {
+      max-height: 240px;
+      overflow: auto;
+      font-size: 14px;
+    }
+  </style>
+  <small>STUDIO　/　小红书　 ·　1.4</small>
+  <h1>批量采集与历史回补</h1>
+  <article>
+    <h2>01　任务范围</h2>
+    <p>
+      请从已登录的小红书搜索结果页打开。任务会滚动并逐篇切换原标签页，请保留这两个标签页。遇登录、验证或访问限制即停。请只采集有权使用的内容。
+    </p>
+    <label
+      >本轮最多
+      <input type="number" id="limit" value="10" min="1" max="100" /> 篇</label
+    >
+    <label
+      >搜索滚动
+      <input type="number" id="scrolls" value="3" min="0" max="30" /> 次</label
+    >
+    <label
+      >每篇评论滚动
+      <input type="number" id="depth" value="2" min="0" max="12" /> 次</label
+    >
+    <details>
+      <summary>历史回补 · 可选</summary>
+      <p>
+        选择旧版作品
+        JSON，只处理本次搜索中再次出现的旧编号。旧链接缺少访问参数时不直接访问。未找到的编号单独列入导出。
+      </p>
+      <label
+        ><input type="checkbox" id="skipOld" />增量模式 ·
+        跳过已选文件中的旧编号，继续发现新作品</label
+      >
+      <input id="old" type="file" accept=".json" multiple />
+    </details>
+    <p>
+      <button id="start">开始新任务</button
+      ><button id="resume">继续未完成</button
+      ><button id="stop" disabled>暂停</button>
+    </p>
+    <small
+      >单篇串行。只读已加载的评论，不点击互动按钮。任务数据保存在本机扩展内，直到清空或覆盖。临时访问参数不写入任务文件。</small
+    >
+  </article>
+  <article>
+    <h2>02　采集进度</h2>
+    <progress id="bar" value="0" max="1"></progress>
+    <div id="counts"></div>
+    <p id="status">等待开始</p>
+    <button id="save">导出作品和已采评论</button
+    ><button id="clear">清空任务</button>
+    <div id="log"></div>
+  </article>
+  <script src="read.js"></script>
+  <script src="comments.js"></script>
+  <script src="merge.js"></script>
+  <script src="batch.js"></script>
+</html>

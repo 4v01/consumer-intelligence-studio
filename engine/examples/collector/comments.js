@@ -68,6 +68,7 @@ function readThread() {
         "",
       content,
       published,
+      date_raw: raw.trim().slice(0,90),
       sentiment: "",
     });
     if (rows.size >= 100) break;

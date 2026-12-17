@@ -177,15 +177,18 @@ function readCards(mode = "search", selectedId = "") {
       rows.set(id, {
         id,
         url: a.origin + a.pathname,
+        ...(mode === "discover" ? { visit: a.href } : {}),
         headline,
         content: headline,
         ...date,
       });
     else {
+      if (mode === "discover" && a.search && !new URL(old.visit).search)
+        old.visit = a.href;
       if (!old.content && headline) old.content = old.headline = headline;
       if (!old.pub_time && date.pub_time) Object.assign(old, date);
     }
-    if (rows.size >= 100) break;
+    if (rows.size >= (mode === "discover" ? 2000 : 100)) break;
   }
   if (mode === "cover")
     return {

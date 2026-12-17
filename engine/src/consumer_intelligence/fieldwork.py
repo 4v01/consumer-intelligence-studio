@@ -1,6 +1,6 @@
 """Local capture audits, comment history and bounded analytical reads."""
 
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timedelta, timezone
 import json
 import re
@@ -15,6 +15,12 @@ CHINA = timezone(timedelta(hours=8))
 
 def schema(db):
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS capture_history(
+        item_id INTEGER REFERENCES item, captured TEXT NOT NULL, project TEXT NOT NULL,
+        date_raw TEXT, missing_text INTEGER, PRIMARY KEY(item_id,captured,project));
+    CREATE TABLE IF NOT EXISTS comment_date_raw(
+        comment_id INTEGER REFERENCES comment, captured TEXT, date_raw TEXT,
+        PRIMARY KEY(comment_id,captured));
     CREATE TABLE IF NOT EXISTS field_test(
         key TEXT PRIMARY KEY, platform TEXT NOT NULL, keyword TEXT NOT NULL,
         captured_at TEXT NOT NULL, exported INTEGER NOT NULL, truncated INTEGER NOT NULL,
@@ -78,7 +84,13 @@ def record_test(db, report):
         values = [r[name] for r in report["checks"]]
         if any(
             v not in ("", "yes", "no", "unknown")
-            and not (v == "missing" and (name == "pub_time" or (name == "content" and report["schema"] == "studio.quality.2")))
+            and not (
+                v == "missing"
+                and (
+                    name == "pub_time"
+                    or (name == "content" and report["schema"] == "studio.quality.2")
+                )
+            )
             for v in values
         ):
             raise ValueError("无效核对标记")
@@ -115,7 +127,7 @@ def record_test(db, report):
     return counts
 
 
-def comments(db, req):
+def comments(db, req, *, bulk=False):
     source, external, _ = identity(req["url"])
     item = db.execute(
         "SELECT i.id FROM item i JOIN platform p ON p.id=i.platform_id WHERE p.name=? AND i.external_id=?",
@@ -127,12 +139,15 @@ def comments(db, req):
     if not 1 <= len(req["rows"]) <= 500:
         raise ValueError("每批 1 至 500 条评论")
     inserted = 0
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with nullcontext() if bulk else db:
+        if not bulk:
+            db.execute("BEGIN IMMEDIATE")
         for row in req["rows"]:
             key = row["comment_id"]
             parent = row.get("parent") or None
-            published = stamp(row["published"])
+            published = (
+                "" if bulk and row.get("published") == "" else stamp(row["published"])
+            )
             content = row["content"].strip()
             label = str(row.get("sentiment", ""))
             if (
@@ -157,8 +172,23 @@ def comments(db, req):
                 "SELECT id,parent,published FROM comment WHERE item_id=? AND external_id=?",
                 (item[0], key),
             ).fetchone()
-            if (oldparent, oldpub) != (parent, published):
+            if oldparent != parent or (oldpub and published and oldpub != published):
                 raise ValueError("历史评论发布时间或父级不一致")
+            if not oldpub and published:
+                earliest = db.execute(
+                    "SELECT min(captured) FROM comment_snapshot WHERE comment_id=?",
+                    (cid,),
+                ).fetchone()[0]
+                if earliest and published > earliest:
+                    raise ValueError("发布时间晚于首次采集")
+                db.execute(
+                    "UPDATE comment SET published=? WHERE id=?", (published, cid)
+                )
+            if row.get("date_raw"):
+                db.execute(
+                    "INSERT OR IGNORE INTO comment_date_raw VALUES(?,?,?)",
+                    (cid, captured, row["date_raw"][:90]),
+                )
             value = int(label) if label else None
             cur = db.execute(
                 "INSERT OR IGNORE INTO comment_snapshot VALUES(?,?,?,?)",
@@ -233,7 +263,7 @@ def timeline(db, req):
 
 
 TABLES = set(
-    "platform project item revision sample observation capture external_review human_review analysis comment comment_snapshot note_detail field_test".split()
+    "platform project item revision sample observation capture external_review human_review analysis comment comment_snapshot note_detail field_test capture_history comment_date_raw".split()
 )
 FUNCTIONS = set(
     "count sum avg min max total round abs nullif coalesce length lower upper substr date strftime json_extract row_number lag lead".split()
@@ -287,3 +317,78 @@ def query(path, sql):
             )
         except sqlite3.Error as exc:
             raise ValueError("查询被拒绝、超时或语法错误 · " + str(exc)) from exc
+
+
+def history(db, req):
+    """Commit one archive file atomically. Reuse item IDs across independent files."""
+    from . import intake, warehouse
+
+    data = req["file"]
+    name = req["name"].strip()
+    if not name or len(name) > 200:
+        raise ValueError("请输入研究项目名称")
+    if data["schema"] in ("studio.capture.1", "studio.capture.2"):
+        rows, threads = data["rows"], data.get("threads", [])
+    elif data["schema"] == "studio.comments.1":
+        rows, threads = [], [data]
+    else:
+        raise ValueError("请选择 Studio 作品或评论 JSON")
+    if (
+        not isinstance(rows, list)
+        or not isinstance(threads, list)
+        or len(rows) > 500
+        or len(threads) > 500
+        or not (rows or threads)
+    ):
+        raise ValueError("每份文件最多 500 篇作品和 500 组评论")
+    result = dict(works=0, empty=0, comments=0, undated=0, duplicates=0)
+
+    def item(url):
+        platform, external, _ = identity(url)
+        pid = warehouse.key(db, "platform", name=platform)
+        return warehouse.key(db, "item", platform_id=pid, external_id=external)
+
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        valid = []
+        for row in rows:
+            missing = not row["content"].strip()
+            db.execute(
+                """INSERT INTO capture_history VALUES(?,?,?,?,?)
+                ON CONFLICT(item_id,captured,project) DO UPDATE SET missing_text=min(missing_text,excluded.missing_text)""",
+                (
+                    item(row["url"]),
+                    stamp(data["captured_at"]),
+                    name,
+                    row.get("date_raw", "")[:90],
+                    int(missing),
+                ),
+            )
+            if missing:
+                result["empty"] += 1
+            else:
+                valid.append(row)
+        if valid:
+            batch = intake.collect(
+                db,
+                dict(
+                    mode="browser",
+                    name=name,
+                    keyword=data.get("keyword") or req.get("keyword", ""),
+                    rows=valid,
+                    allow_undated=True,
+                ),
+                None,
+                atomic_group=True,
+            )
+            result["works"] = batch["count"]
+            result["sample"] = batch["id"]
+        for thread in threads:
+            if thread["schema"] != "studio.comments.1":
+                raise ValueError("评论文件版本不支持")
+            item(thread["url"])
+            stats = comments(db, thread, bulk=True)
+            result["comments"] += stats["inserted"]
+            result["duplicates"] += stats["duplicates"]
+            result["undated"] += sum(not c.get("published") for c in thread["rows"])
+    return result

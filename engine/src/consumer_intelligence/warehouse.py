@@ -1,7 +1,7 @@
 """Local research warehouse. Each import is an independent, immutable sample."""
 
 import argparse
-from contextlib import closing
+from contextlib import closing, nullcontext
 import hashlib
 import json
 from pathlib import Path
@@ -83,7 +83,16 @@ def key(db, table, **values):
     return db.execute(f"SELECT id FROM {table} WHERE {where}", params).fetchone()[0]
 
 
-def ingest(db, project, path, *, capture=None, details=None, allow_undated=False):
+def ingest(
+    db,
+    project,
+    path,
+    *,
+    capture=None,
+    details=None,
+    allow_undated=False,
+    atomic_group=False,
+):
     frame = (pd.read_csv if path.suffix.lower() == ".csv" else pd.read_excel)(
         path, dtype=str, keep_default_na=False
     )
@@ -119,7 +128,7 @@ def ingest(db, project, path, *, capture=None, details=None, allow_undated=False
         if row[2] == "NaT" or rows.setdefault((source, external), row) != row:
             raise ValueError(f"Invalid date or conflicting duplicate at row {n}")
     records = sorted(rows.values())
-    with db:
+    with nullcontext() if atomic_group else db:
         project_id = key(db, "project", name=project.strip())
         sample = key(
             db,

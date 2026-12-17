@@ -51,7 +51,7 @@ def identity(url):
     raise ValueError("无法识别平台或作品编号")
 
 
-def collect(db, req, archive):
+def collect(db, req, archive, *, atomic_group=False):
     mode = req["mode"]
     keyword = req.get("keyword", "").strip()
     if mode == "archive":
@@ -152,6 +152,7 @@ def collect(db, req, archive):
             path,
             capture=(mode, keyword, len(entries)),
             details=details,
+            atomic_group=atomic_group,
             allow_undated=mode == "browser" and req.get("allow_undated") is True,
         )
     return dict(

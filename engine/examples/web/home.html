@@ -781,9 +781,11 @@
         `
 <p>从公开搜索页选择作品，先核对再入库。不会自动登录或上传账号信息。</p>
 <article><div class="tag">01　选择来源</div><div class="group"><input id="keyword" value="SOINLOVE" aria-label="关键词"><button onclick="searchSite(0)">小红书 ↗</button><button onclick="searchSite(1)">抖音 ↗</button></div>
-<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展「读取搜索页」。空标题可识别封面；点击笔记后选「补采当前笔记」。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
+<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。小红书搜索结果页可启动「批量采集与历史回补」。单篇也可手动读取和识别封面。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
 <article><div class="tag">02　核对作品</div><input style="width:100%" id="projectName" aria-label="项目名称" placeholder="研究项目名称">
-<label class="drop">选择扩展生成的 JSON，可多选<input type="file" multiple accept=".json" onchange="cards(this.files)"></label>
+<label class="drop">选择作品、批量任务和评论 JSON，可跨批次多选<input id="historyFiles" type="file" multiple accept=".json" onchange="cards(this.files)"></label>
+<p>历史归档会处理所选文件中的所有记录，忽略下方手动勾选。无文案的编号单独留存。缺发布时间的评论不参与时间窗口统计。</p>
+<button onclick="archiveFiles(this)">批量归档全部文件</button><p id="historyResult"></p>
 <div id="cards"></div></article>
 <div class="row"><small>没有可用搜索结果？使用 2024 年 iPhone 样本测试。</small><button onclick="capture('archive',this)">回放 421 条历史记录</button></div>`,
       );
@@ -800,13 +802,37 @@
         );
     }
     let incoming = [];
+    async function archiveFiles(button) {
+      const files = Array.from($("historyFiles").files);
+      const name = $("projectName").value.trim(), keyword=$("keyword").value.trim();
+      const status = $("historyResult");
+      if(!files.length || !name){status.textContent="请填写项目名称并选择文件";return}
+      button.disabled=true;
+      const counts={works:0,empty:0,comments:0,duplicates:0,undated:0}, failures=[];
+      try {
+        for (const [i,f] of files.entries()) {
+          status.textContent="正在归档 "+(i+1)+" / "+files.length;
+          try {
+            if(f.size>20000000) throw Error("单文件超过 20 MB");
+            const result=await api("history",{name,keyword,file:JSON.parse(await f.text())});
+            for(const k in counts) counts[k]+=result[k];
+          } catch(e){failures.push(f.name+" · "+e.message)}
+        }
+        status.textContent=`已归档 ${files.length-failures.length}/${files.length} 份 · 有文案 ${counts.works} 行 · 待补文案 ${counts.empty} 行 · 新增评论快照 ${counts.comments} · 重复 ${counts.duplicates} · 输入缺时间 ${counts.undated}。 ${failures.join(" / ")}`;
+        await load();
+      } finally {button.disabled=false}
+    }
     async function cards(files) {
+      incoming=[];
+      $("historyResult").textContent="";
       $("cards").replaceChildren();
       $("error").textContent = "";
       const all = [];
+      if(files.length>10){$("cards").textContent="多文件请用批量归档";return}
       for (const f of files) {
-        if (f.size > 5000000) throw Error("采集文件过大");
+        if (f.size > 5000000) { $("cards").textContent="大文件请用批量归档";return }
         const data = JSON.parse(await f.text());
+        if(data.schema==="studio.comments.1" || data.threads){$("cards").textContent="已选择含评论的文件，请用批量归档";return}
         if (
           !["studio.capture.1", "studio.capture.2"].includes(data.schema) ||
           !Array.isArray(data.rows)
@@ -815,7 +841,7 @@
         all.push(...data.rows);
       }
       if (!all.length || all.length > 500)
-        throw Error("请一次核对 1 至 500 条");
+        { $("cards").textContent="请用批量归档";return }
       incoming = all;
       $("cards").innerHTML =
         `<p>共 ${all.length} 条。未核实日期可留空，标为未知。无文案的作品请在扩展里补录后再导入。</p><div class="scroll">${all.map((r, i) => `<div class="cardrow"><input type="checkbox" id="pick${i}" aria-label="选择第 ${i + 1} 条" ${r.content ? "checked" : "disabled"}><span><small>${esc(r.url)}</small><br>${esc(r.content || "空标题 · 需先补录文字")}<small>${esc([r.date_raw, r.cover_text ? "含封面文字" : "", r.tags?.join(" ")].filter(Boolean).join(" · "))}</small></span><input id="when${i}" type="date" aria-label="发布日期" value="${esc(r.pub_time)}"></div>`).join("")}</div><button class="dark" onclick="capture('browser',this)">将所选作品入库</button>`;
@@ -984,7 +1010,7 @@ SELECT p.name, i.external_id, substr(c.published,1,10) AS day, count(*) AS total
  count(s.sentiment) AS scored, sum(s.sentiment=1) AS positive, sum(s.sentiment=-1) AS negative
 FROM comment c JOIN item i ON i.id=c.item_id JOIN platform p ON p.id=i.platform_id
 JOIN comment_snapshot s ON s.comment_id=c.id JOIN latest USING(comment_id,captured)
-GROUP BY c.item_id, day ORDER BY day DESC`,
+WHERE c.published<>'' GROUP BY c.item_id, day ORDER BY day DESC`,
       "SELECT platform,keyword,captured_at,exported,counts FROM field_test ORDER BY checked_at DESC",
       `SELECT o.sample_id, p.name, i.external_id, o.original, o.url, r.headline
 FROM observation o JOIN revision r ON o.revision_id=r.id JOIN item i ON i.id=r.item_id

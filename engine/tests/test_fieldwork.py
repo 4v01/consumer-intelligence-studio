@@ -143,3 +143,32 @@ def test_quality_retained_empty(db):
     report["counts"]["text_missing"]["numerator"] = 0
     with pytest.raises(ValueError):
         fw.record_test(db, report)
+
+
+def test_batch_history(db):
+    row = post("undated", "", "")
+    row["date_raw"] = "昨天"
+    capture = "2025-02-02T01:00"
+    thread = dict(schema="studio.comments.1", url=URL, captured_at=capture, rows=[row])
+    data = dict(
+        schema="studio.capture.2",
+        captured_at=capture,
+        rows=[
+            dict(url=URL, content="折扣", pub_time=""),
+        ],
+        threads=[thread],
+    )
+    req = dict(name="测试", file=data)
+    broken = dict(thread, rows=[post("bad", "昨天", "")])
+    with pytest.raises(ValueError):
+        fw.history(db, dict(req, file=dict(data, threads=[thread, broken])))
+    for table in ["comment", "capture_history", "comment_date_raw"]:
+        assert db.execute("select count(*) from " + table).fetchone()[0] == 0
+    assert db.execute("select count(*) from sample").fetchone()[0] == 1
+    assert fw.history(db, req)["undated"] == 1
+    assert fw.history(db, req)["duplicates"] == 1
+    assert db.execute("select date_raw from comment_date_raw").fetchone()[0] == "昨天"
+    event = dict(url=URL, event="2025-02-01 00:00", days=2, asof=capture)
+    assert fw.timeline(db, event)[1]["total"] == 0
+    fw.comments(db, dict(thread, rows=[dict(row, published="2025-02-01 08:00")]))
+    assert fw.timeline(db, event)[1]["total"] == 1

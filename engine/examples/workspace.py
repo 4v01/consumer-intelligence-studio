@@ -283,6 +283,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(
                         fieldwork.query(folder / "research.db", req["sql"])
                     )
+                if path == "/history":
+                    return self.send(fieldwork.history(db, req))
                 if path == "/quality":
                     return self.send(fieldwork.record_test(db, req))
                 if path == "/comments":

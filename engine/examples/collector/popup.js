@@ -22,29 +22,6 @@ async function read(fn, args = []) {
   if (!result || result.error) throw Error(result?.error || "未读取到内容");
   return result;
 }
-function refresh(row) {
-  row.content = [
-    ...new Set([row.headline, row.body, row.cover_text].filter(Boolean)),
-  ].join("\n");
-}
-function mergeNote(data, detail) {
-  if (data.platform !== detail.platform)
-    throw Error("平台不匹配，请下载当前批次后清空暂存。");
-  const note = detail.rows[0];
-  const entry = data.rows.find((r) => r.id === note.id);
-  if (!entry)
-    throw Error("当前笔记不在本批次。请先保存并清空旧批次，再单独读取。");
-  const headline = note.headline || entry.headline;
-  const date = note.pub_time || entry.pub_time;
-  const dateRaw = note.date_raw || entry.date_raw;
-  Object.assign(entry, note, {
-    headline,
-    pub_time: date,
-    date_raw: dateRaw,
-    date_kind: date ? "day" : note.date_raw ? note.date_kind : entry.date_kind,
-  });
-  refresh(entry);
-}
 async function persist() {
   if (batch) {
     batch.diag.empty_text = batch.rows.filter((r) => !r.content).length;
@@ -220,3 +197,13 @@ async function init() {
   }
 }
 init().catch((e) => show(e.message));
+
+el("batchOpen").onclick = async () => {
+  const [source] = await chrome.tabs.query({
+    currentWindow: true,
+    active: true,
+  });
+  await chrome.tabs.create({
+    url: chrome.runtime.getURL("batch.html") + "#" + source.id,
+  });
+};
