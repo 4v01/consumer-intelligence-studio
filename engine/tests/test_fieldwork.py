@@ -116,3 +116,30 @@ def test_reports(db):
     req["counts"]["content"]["numerator"] = 1
     with pytest.raises(ValueError):
         fw.record_test(db, req)
+
+
+def test_quality_retained_empty(db):
+    check = dict(relevance="", content="missing", id="yes", pub_time="missing")
+    metrics = dict(
+        relevance=(0, 0),
+        id=(1, 1),
+        content=(0, 0),
+        pub_time=(0, 0),
+        date_missing=(1, 1),
+        text_missing=(1, 1),
+        recall=(1, 1),
+    )
+    report = dict(
+        schema="studio.quality.2",
+        platform="小红书",
+        exported=1,
+        keyword="样本",
+        captured_at="2026-02-01T11:30Z",
+        truncated=False,
+        checks=[check],
+        counts={k: dict(numerator=n, denominator=d) for k, (n, d) in metrics.items()},
+    )
+    assert fw.record_test(db, report)["text_missing"] == [1, 1]
+    report["counts"]["text_missing"]["numerator"] = 0
+    with pytest.raises(ValueError):
+        fw.record_test(db, report)

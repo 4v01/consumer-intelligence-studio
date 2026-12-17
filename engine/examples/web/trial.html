@@ -266,7 +266,10 @@
         sample.diag.unique_ids,
       );
       report = {
-        schema: "studio.quality.1",
+        schema:
+          sample.schema === "studio.capture.2"
+            ? "studio.quality.2"
+            : "studio.quality.1",
         platform: sample.platform,
         captured_at: sample.captured_at,
         keyword: get("term").value.trim(),
@@ -291,7 +294,7 @@
         const s = JSON.parse(await f.text());
         if (
           !["小红书", "抖音"].includes(s.platform) ||
-          s.schema !== "studio.capture.1" ||
+          !["studio.capture.1", "studio.capture.2"].includes(s.schema) ||
           !Array.isArray(s.rows) ||
           s.rows.length > 100 ||
           !s.diag ||
@@ -302,7 +305,12 @@
           !Number.isSafeInteger(s.diag.unique_ids) ||
           !Number.isSafeInteger(s.diag.empty_text) ||
           s.diag.empty_text < 0 ||
-          s.diag.unique_ids !== s.rows.length + s.diag.empty_text
+          s.diag.unique_ids !==
+            s.rows.length +
+              (s.schema === "studio.capture.1" ? s.diag.empty_text : 0) ||
+          (s.schema === "studio.capture.2" &&
+            s.diag.empty_text !==
+              s.rows.filter((r) => !r.content?.trim()).length)
         )
           throw Error("诊断计数不一致");
         ids = s.rows.map((r) => parseID(r.url, s.platform));
@@ -312,7 +320,7 @@
           s.rows.some(
             (r) =>
               typeof r.content !== "string" ||
-              !r.content.trim() ||
+              (s.schema === "studio.capture.1" && !r.content.trim()) ||
               typeof r.pub_time !== "string",
           )
         )
@@ -324,20 +332,28 @@
           s.captured_at +
           " · " +
           s.rows.length +
-          " 条有效摘要" +
+          " 个作品编号" +
           (s.diag.truncated ? " · 已达上限" : "");
         checks = s.rows.map((r, i) => {
           const tr = get("rows").insertRow();
           const check = {};
           const td = tr.insertCell();
-          td.textContent = i + 1 + "　" + r.content;
+          td.textContent = i + 1 + "　" + (r.content || "无文字 · 待识别封面");
           const small = document.createElement("small");
-          small.textContent = ids[i] + " · " + (r.pub_time || "无日期");
+          small.textContent = [
+            ids[i],
+            r.pub_time || r.date_raw || "无日期",
+            r.date_corrected ? "人工补录日期" : "",
+            r.cover_text ? "含已确认封面文字" : "",
+            r.tags?.join(" "),
+          ]
+            .filter(Boolean)
+            .join(" · ");
           td.append(document.createElement("br"), small);
           fields.forEach((field, j) => {
             const el = document.createElement("select");
             el.setAttribute("aria-label", i + 1 + " " + field);
-            if (j === 3 && !r.pub_time) {
+            if ((j === 3 && !r.pub_time) || (j === 2 && !r.content.trim())) {
               el.add(new Option("缺失", "missing"));
               el.disabled = true;
             } else {

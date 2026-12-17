@@ -781,7 +781,7 @@
         `
 <p>从公开搜索页选择作品，先核对再入库。不会自动登录或上传账号信息。</p>
 <article><div class="tag">01　选择来源</div><div class="group"><input id="keyword" value="SOINLOVE" aria-label="关键词"><button onclick="searchSite(0)">小红书 ↗</button><button onclick="searchSite(1)">抖音 ↗</button></div>
-<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展读取当前页。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
+<p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。打开搜索结果，点击扩展「读取搜索页」。空标题可识别封面；点击笔记后选「补采当前笔记」。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
 <article><div class="tag">02　核对作品</div><input style="width:100%" id="projectName" aria-label="项目名称" placeholder="研究项目名称">
 <label class="drop">选择扩展生成的 JSON，可多选<input type="file" multiple accept=".json" onchange="cards(this.files)"></label>
 <div id="cards"></div></article>
@@ -807,7 +807,10 @@
       for (const f of files) {
         if (f.size > 5000000) throw Error("采集文件过大");
         const data = JSON.parse(await f.text());
-        if (data.schema !== "studio.capture.1" || !Array.isArray(data.rows))
+        if (
+          !["studio.capture.1", "studio.capture.2"].includes(data.schema) ||
+          !Array.isArray(data.rows)
+        )
           throw Error("请选择 Studio 采集文件");
         all.push(...data.rows);
       }
@@ -815,7 +818,7 @@
         throw Error("请一次核对 1 至 500 条");
       incoming = all;
       $("cards").innerHTML =
-        `<p>共 ${all.length} 条。仅勾选文案完整且可核实发布日期的作品。缺失日期需对照原帖补录。</p><div class="scroll">${all.map((r, i) => `<div class="cardrow"><input type="checkbox" id="pick${i}" aria-label="选择第 ${i + 1} 条" ${r.pub_time ? "checked" : ""}><span><small>${esc(r.url)}</small><br>${esc(r.content)}</span><input id="when${i}" type="date" aria-label="发布日期" value="${esc(r.pub_time)}"></div>`).join("")}</div><button class="dark" onclick="capture('browser',this)">将所选作品入库</button>`;
+        `<p>共 ${all.length} 条。未核实日期可留空，标为未知。无文案的作品请在扩展里补录后再导入。</p><div class="scroll">${all.map((r, i) => `<div class="cardrow"><input type="checkbox" id="pick${i}" aria-label="选择第 ${i + 1} 条" ${r.content ? "checked" : "disabled"}><span><small>${esc(r.url)}</small><br>${esc(r.content || "空标题 · 需先补录文字")}<small>${esc([r.date_raw, r.cover_text ? "含封面文字" : "", r.tags?.join(" ")].filter(Boolean).join(" · "))}</small></span><input id="when${i}" type="date" aria-label="发布日期" value="${esc(r.pub_time)}"></div>`).join("")}</div><button class="dark" onclick="capture('browser',this)">将所选作品入库</button>`;
     }
     async function capture(mode, btn) {
       btn.disabled = true;
@@ -825,12 +828,21 @@
             ? []
             : incoming.flatMap((r, i) =>
                 $("pick" + i).checked
-                  ? [{ ...r, pub_time: $("when" + i).value }]
+                  ? [
+                      {
+                        ...r,
+                        pub_time: $("when" + i).value,
+                        date_corrected:
+                          r.date_corrected ||
+                          r.pub_time !== $("when" + i).value,
+                      },
+                    ]
                   : [],
               );
         const res = await api("collect", {
           mode,
           name: $("projectName").value,
+          allow_undated: true,
           keyword: $("keyword").value,
           rows,
         });

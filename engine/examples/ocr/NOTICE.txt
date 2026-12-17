@@ -1,0 +1,7 @@
+Studio uses unmodified Tesseract.js 6.0.1 (https://github.com/naptha/tesseract.js)
+and tesseract.js-core 6.1.2 (https://github.com/naptha/tesseract.js-core)
+under Apache 2.0; see accompanying licenses and distribution notices.
+Simplified Chinese and English Tesseract trained data are redistributed
+from @tesseract.js-data/{chi_sim,eng} 1.0.0 (4.0.0_best_int).
+Upstream models: https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0).
+Data package wrapper: https://github.com/naptha/tessdata (MIT).

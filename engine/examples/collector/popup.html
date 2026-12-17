@@ -1,37 +1,77 @@
 <!doctype html><meta charset="utf-8" /><style>
   body {
-    width: 360px;
-    padding: 15px;
-    font: 14px/1.6 system-ui;
+    width: 400px;
+    padding: 10px 14px;
+    font: 14px/1.5 system-ui;
     color: #184839;
+  }
+  h2 {
+    margin: 4px 0;
   }
   button {
     border: 0;
     border-radius: 8px;
-    padding: 10px;
-    background: #164536;
+    padding: 9px;
+    background: #154839;
     color: white;
+    cursor: pointer;
+    margin: 3px 2px;
   }
+  button:disabled {
+    opacity: 0.5;
+  }
+  small,
   p {
-    color: #62716e;
+    display: block;
+    color: #61716a;
+    margin: 8px 0;
   }
   li {
-    margin: 6px 0;
+    padding: 9px 0;
+    border-bottom: 1px solid #ddd;
+    overflow-wrap: anywhere;
   }
   ol {
-    max-height: 280px;
+    max-height: 240px;
     overflow: auto;
+    margin: 4px 0;
+    padding-left: 32px;
+  }
+  textarea {
+    width: 95%;
+    height: 55px;
+  }
+  canvas {
+    max-width: 180px;
+    display: block;
+  }
+  #reset,
+  li button {
+    background: #e1ede8;
+    color: #184839;
+  }
+  #status {
+    color: #875d19;
   }
 </style>
-<h2>Studio · 采集当前页</h2>
-<p>
-  仅读取本页已展示的笔记标题、视频文案、作品链接和可识别的日期。评论模式仅限有权处理的已展示评论，可能包含个人信息，仅留本机。不要导出私人内容。遇到验证或登录提示请停止。
-</p>
-<button id="collect">读取搜索页</button>
-<button id="thread">读取详情页评论</button>
-<ol id="items"></ol>
+<h2>Studio · 试采 1.3</h2>
+<small
+  >新搜索会替换本次列表。先保存上一批。只读已展示内容，遇到登录或验证请停止。</small
+>
+<button id="collect">读取搜索页</button><button id="detail">补采当前笔记</button
+><button id="thread">读取详情页评论</button>
 <p id="status"></p>
-<button id="save" hidden>下载采集文件</button>
+<small id="stats"></small>
+<ol id="items"></ol>
+<button id="save" hidden>下载本批作品</button
+><button id="exportComments" hidden>下载本篇评论</button
+><button id="reset">清空暂存</button>
+<small
+  >封面识别会在本机临时截取当前标签页可见区域，仅裁剪所选封面送入离线
+  OCR。请确认文字后再采用。图片不保存。作品和评论暂存至浏览器关闭，使用后可主动清空。</small
+>
 <script src="read.js"></script>
 <script src="comments.js"></script>
+<script src="ocr/tesseract.min.js"></script>
+<script src="ocr.js"></script>
 <script src="popup.js"></script>

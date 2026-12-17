@@ -12,6 +12,7 @@ from consumer_intelligence import warehouse as wh, intake, fieldwork
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence.quick_delivery import raw_snapshot
+from build_kit import extension
 from build_quick_delivery import build_deck, render_quick
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,9 +75,10 @@ def samples(db):
 
 def records(db, sid):
     rows = db.execute(
-        """SELECT p.name,i.external_id,o.published,r.headline,r.content,o.original,s.checksum
+        """SELECT p.name,i.external_id,o.published,r.headline,r.content,o.original,s.checksum,nd.metadata
         FROM observation o JOIN revision r ON r.id=o.revision_id JOIN item i ON i.id=r.item_id
         JOIN platform p ON p.id=i.platform_id JOIN sample s ON s.id=o.sample_id
+        LEFT JOIN note_detail nd ON nd.revision_id=r.id AND nd.sample_id=s.id
         WHERE s.id=? ORDER BY r.id""",
         (sid,),
     )
@@ -89,12 +91,13 @@ def records(db, sid):
             headline=t,
             content=b,
             original="" if v is None else str(v),
+            **json.loads(metadata or "{}"),
         )
-        for p, i, d, t, b, v, h in rows
+        for p, i, d, t, b, v, h, metadata in rows
     ]
     if not data:
         raise ValueError("找不到批次")
-    return pd.DataFrame(data)
+    return pd.DataFrame(data).fillna("")
 
 
 def csv(frame):
@@ -331,13 +334,8 @@ class Handler(BaseHTTPRequestHandler):
                 "text/html; charset=utf-8",
             )
         if path == "/collector.zip":
-            buf = io.BytesIO()
-            with zipfile.ZipFile(buf, "w") as z:
-                for file in (ROOT / "examples/collector").iterdir():
-                    if file.suffix in (".js", ".html", ".json"):
-                        z.write(file, file.name)
             return self.send(
-                buf.getvalue(), "application/zip", name="Studio-Collector.zip"
+                extension(), "application/zip", name="Studio-Collector.zip"
             )
         if path == "/quote":
             return self.send(quote(folder, params["key"][0], "refresh" in params))

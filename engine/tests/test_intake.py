@@ -115,3 +115,29 @@ def test_history(db):
         "抖音": 315,
         "小红书": 106,
     }
+
+
+def test_cover_note_provenance(db):
+    card = dict(
+        entry(),
+        headline="",
+        body="蹲活动 #黄金",
+        cover_text="求品牌折扣",
+        cover_method="ocr_confirmed",
+        tags=["#黄金"],
+        date_raw="10-20",
+        date_kind="partial",
+        pub_time="",
+        content="蹲活动 #黄金\n求品牌折扣",
+    )
+    req = dict(mode="browser", name="空标题", rows=[card], allow_undated=True)
+    first = intake.collect(db, req, None)["id"]
+    row = home.records(db, first).iloc[0]
+    assert not row.pub_time and not row.headline and row.date_raw == "10-20"
+    assert row.tags == "#黄金" and row.cover_text == "求品牌折扣"
+    assert row.content == card["content"]
+    assert intake.collect(db, req, None)["id"] == first
+    card.update(tags=["#新品"])
+    second = intake.collect(db, req, None)["id"]
+    assert second != first and home.records(db, first).iloc[0].tags == "#黄金"
+    assert home.records(db, second).iloc[0].tags == "#新品"

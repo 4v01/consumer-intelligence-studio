@@ -1,78 +1,195 @@
-// Executed only on the active tab, after an explicit user gesture.
-function readCards() {
-  const host = location.hostname;
-  const xhs = ["www.xiaohongshu.com", "xiaohongshu.com"].includes(host);
-  if (!xhs && !["www.douyin.com", "douyin.com"].includes(host))
-    return { error: "请先打开小红书或抖音作品搜索页。" };
+// Self-contained because Chrome injects this function into the active tab.
+function readCards(mode = "search", selectedId = "") {
+  const xhs = ["www.xiaohongshu.com", "xiaohongshu.com"].includes(
+    location.hostname,
+  );
+  if (!xhs && !["www.douyin.com", "douyin.com"].includes(location.hostname))
+    return { error: "请打开小红书或抖音。" };
   if (
     /验证码中间页|安全验证/.test(document.title) ||
     /请完成验证|登录后查看搜索结果|请进行安全验证/.test(document.body.innerText)
   )
     return { error: "页面要求验证，已停止。" };
-  const platform = xhs ? "小红书" : "抖音";
-  const captured_at = new Date().toISOString();
-  const rows = new Map();
-  const diag = {
-    matched_links: 0,
-    unique_ids: 0,
-    empty_text: 0,
-    missing_date: 0,
-    truncated: false,
-  };
-  const seen = new Set();
   const pattern = xhs
     ? /^\/(?:explore|search_result|discovery\/item)\/([a-f0-9]{24})\/?$/
     : /^\/(?:video|note)\/(\d{15,22})\/?$/;
+  const captured_at = new Date().toISOString();
+  const platform = xhs ? "小红书" : "抖音";
+  function visible(el) {
+    return (
+      el &&
+      el.getClientRects().length &&
+      getComputedStyle(el).visibility === "visible"
+    );
+  }
+  function find(root, selector) {
+    return [...root.querySelectorAll(selector)].find(visible);
+  }
+  function text(root, selector) {
+    return find(root, selector)?.innerText?.trim() || "";
+  }
+  function dateFields(root, selector) {
+    const node = find(root, selector);
+    const raw = (node?.innerText?.trim() || "").slice(0, 90);
+    const edited = /编辑|修改/.test(raw);
+    const full = (node?.getAttribute("datetime") || raw).match(
+      /(20\d\d)[年.\/-](\d{1,2})[月.\/-](\d{1,2})/,
+    );
+    const value = full
+      ? [full[1], full[2].padStart(2, "0"), full[3].padStart(2, "0")].join("-")
+      : "";
+    const valid =
+      value &&
+      Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString().startsWith(value);
+    return {
+      date_raw: raw,
+      pub_time: valid && !edited ? value : "",
+      date_kind: edited
+        ? "edited"
+        : valid
+          ? "day"
+          : raw
+            ? "partial"
+            : "unknown",
+    };
+  }
+  const rows = new Map();
+  let links = 0;
+  function finish() {
+    const data = [...rows.values()];
+    return {
+      schema: "studio.capture.2",
+      platform,
+      captured_at,
+      rows: data,
+      diag: {
+        matched_links: links,
+        unique_ids: data.length,
+        empty_text: data.filter((r) => !r.content).length,
+        missing_date: data.filter((r) => !r.pub_time).length,
+        truncated: data.length === 100,
+      },
+    };
+  }
+  if (mode === "detail") {
+    const id = location.pathname.match(pattern)?.[1];
+    if (!xhs || !id)
+      return { error: "请点击小红书笔记，等地址栏出现作品编号后重试。" };
+    const root =
+      find(
+        document,
+        "#noteContainer, .note-container, .note-scroller, article.note-detail",
+      ) || document;
+    const info = find(root, ".note-content") || root;
+    const title =
+      text(info, "#detail-title") ||
+      (info !== document ? text(info, ".title") : "");
+    const body =
+      text(info, "#detail-desc") ||
+      (info !== document ? text(info, ".desc") : "");
+    if (
+      !title &&
+      !body &&
+      !find(root, ".note-content, .interact-container, #detail-desc")
+    )
+      return { error: "未找到详情内容，请确认笔记已打开。" };
+    const topics = [...info.querySelectorAll("#detail-desc a, .desc a, a.tag")]
+      .filter(visible)
+      .map((a) => a.innerText.trim())
+      .filter((s) => s.startsWith("#"));
+    const tags = [
+      ...new Set([...topics, ...(body.match(/#[^#\s，。！？、]+/gu) || [])]),
+    ];
+    const date = dateFields(
+      info === document
+        ? find(document, "#detail-desc")?.parentElement || root
+        : info,
+      ".bottom-container .date, .date, time, .publish-time",
+    );
+    rows.set(id, {
+      id,
+      url: "https://www.xiaohongshu.com/explore/" + id,
+      headline: title,
+      body,
+      tags,
+      content: [title, body].filter(Boolean).join("\n"),
+      ...date,
+      detail_at: captured_at,
+    });
+    return finish();
+  }
   for (const a of document.querySelectorAll("a[href]")) {
-    if (a.hostname !== host || a.protocol !== "https:") continue;
-    const match = a.pathname.match(pattern);
-    if (!match) continue;
+    if (a.hostname !== location.hostname || a.protocol !== "https:") continue;
+    const id = a.pathname.match(pattern)?.[1];
+    if (!id || (selectedId && id !== selectedId)) continue;
     const card =
       a.closest(
         xhs
           ? "section.note-item, .note-item, article"
-          : 'li, [data-e2e="search-card-video"], [data-e2e="search-card-live"], article',
+          : 'li, [data-e2e="search-card-video"], article',
       ) || a;
-    if (
-      !card.getClientRects().length ||
-      getComputedStyle(card).visibility !== "visible"
-    )
-      continue;
-    diag.matched_links++;
-    seen.add(match[1]);
-    const text =
-      card
-        .querySelector(
-          xhs
-            ? ".title, .note-title, h2"
-            : '[data-e2e="video-desc"], [data-e2e="search-card-desc"], h2, h3',
-        )
-        ?.innerText?.trim() || a.innerText.trim();
-    if (!text || text.length > 3000) continue;
-    const d = (
-      card.querySelector('time,.date,[data-e2e="video-publish-time"]')
-        ?.innerText || ""
-    ).match(/(20\d\d)[年.\/-](\d{1,2})[月.\/-](\d{1,2})/);
-    rows.set(match[1], {
-      url: a.origin + a.pathname,
-      content: text,
-      pub_time: d
-        ? [d[1], d[2].padStart(2, "0"), d[3].padStart(2, "0")].join("-")
-        : "",
-    });
-    if (rows.size === 100) {
-      diag.truncated = true;
-      break;
+    if (!visible(card)) continue;
+    if (mode === "cover") {
+      const image =
+        find(card, "a.cover img, .cover img, img.cover, img[data-xhs-img]") ||
+        find(card, "a.cover") ||
+        find(card, "img");
+      if (!image) continue;
+      const r = image.getBoundingClientRect();
+      if (
+        r.width < 80 ||
+        r.height < 80 ||
+        r.left < 0 ||
+        r.top < 0 ||
+        r.right > innerWidth ||
+        r.bottom > innerHeight
+      )
+        continue;
+      const top = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2,
+      );
+      if (!top || !card.contains(top)) continue;
+      return {
+        x: r.x,
+        y: r.y,
+        w: r.width,
+        h: r.height,
+        vw: innerWidth,
+        vh: innerHeight,
+      };
     }
+    links++;
+    const label = xhs
+      ? text(card, ".title, .note-title, h2")
+      : text(
+          card,
+          '[data-e2e="video-desc"], [data-e2e="search-card-desc"], h2, h3',
+        ) || a.innerText.trim();
+    const headline = label.length <= 3000 ? label : "";
+    const date = dateFields(
+      card,
+      'time,.date,.time,.publish-time,[data-e2e="video-publish-time"]',
+    );
+    const old = rows.get(id);
+    if (!old)
+      rows.set(id, {
+        id,
+        url: a.origin + a.pathname,
+        headline,
+        content: headline,
+        ...date,
+      });
+    else {
+      if (!old.content && headline) old.content = old.headline = headline;
+      if (!old.pub_time && date.pub_time) Object.assign(old, date);
+    }
+    if (rows.size >= 100) break;
   }
-  diag.unique_ids = seen.size;
-  diag.empty_text = seen.size - rows.size;
-  diag.missing_date = [...rows.values()].filter((r) => !r.pub_time).length;
-  return {
-    schema: "studio.capture.1",
-    platform,
-    captured_at,
-    diag,
-    rows: [...rows.values()],
-  };
+  if (mode === "cover")
+    return {
+      error: "请让这张封面完整显示在屏幕内，重新读取搜索页，或手动录入。",
+    };
+  return finish();
 }

@@ -35,8 +35,10 @@ with sync_playwright() as pw:
         tab.goto(url)
         tab.add_script_tag(path=str(root / "collector/read.js"))
         raw = tab.evaluate("readCards()")
-        assert raw["diag"]["empty_text"] == 1 and raw["diag"]["missing_date"] == 1
+        assert raw["diag"]["empty_text"] == 1 and raw["diag"]["missing_date"] == 2
         assert "ignored" not in str(raw)
+        assert len(raw["rows"]) == 3 and raw["rows"][2]["content"] == ""
+        assert raw["rows"][2]["id"] == ids[2]
         tab.set_content((root / "web/trial.html").read_text(encoding="utf-8"))
         tab.locator("#upload").set_input_files(
             dict(
@@ -57,9 +59,9 @@ with sync_playwright() as pw:
         for key, pair in dict(
             content=(1, 1),
             relevance=(1, 2),
-            recall=(2, 4),
+            recall=(3, 4),
             text_missing=(1, 3),
-            date_missing=(1, 2),
+            date_missing=(2, 3),
             id=(0, 0),
         ).items():
             assert report["counts"][key] == dict(

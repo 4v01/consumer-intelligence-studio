@@ -3,7 +3,7 @@
 from base64 import b64encode
 from pathlib import Path
 from io import BytesIO
-from zipfile import ZipFile, ZIP_DEFLATED
+from build_kit import extension
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/acceptance"
@@ -15,11 +15,7 @@ def encoded(blob):
 
 
 def build():
-    buf = BytesIO()
-    with ZipFile(buf, "w", compression=ZIP_DEFLATED) as z:
-        for p in sorted((ROOT / "examples/collector").iterdir()):
-            if p.is_file():
-                z.write(p, p.name)
+    buf = BytesIO(extension())
     gallery = [
         (
             "collect",

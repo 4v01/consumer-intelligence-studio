@@ -42,7 +42,10 @@ def stamp(value):
 
 
 def record_test(db, report):
-    if report.get("schema") != "studio.quality.1" or report.get("platform") not in (
+    if report.get("schema") not in (
+        "studio.quality.1",
+        "studio.quality.2",
+    ) or report.get("platform") not in (
         "小红书",
         "抖音",
     ):
@@ -75,7 +78,7 @@ def record_test(db, report):
         values = [r[name] for r in report["checks"]]
         if any(
             v not in ("", "yes", "no", "unknown")
-            and not (name == "pub_time" and v == "missing")
+            and not (v == "missing" and (name == "pub_time" or (name == "content" and report["schema"] == "studio.quality.2")))
             for v in values
         ):
             raise ValueError("无效核对标记")
@@ -85,8 +88,16 @@ def record_test(db, report):
     check("recall")
     if counts["recall"][0] > n:
         raise ValueError("找回量超过样本量")
-    check("text_missing")
-    if counts["text_missing"][1] - counts["text_missing"][0] != n:
+    if report["schema"] == "studio.quality.2":
+        check(
+            "text_missing", sum(r["content"] == "missing" for r in report["checks"]), n
+        )
+    else:
+        check("text_missing")
+    if (
+        report["schema"] == "studio.quality.1"
+        and counts["text_missing"][1] - counts["text_missing"][0] != n
+    ):
         raise ValueError("缺文案计数冲突")
     record = (
         report["platform"],
@@ -222,7 +233,7 @@ def timeline(db, req):
 
 
 TABLES = set(
-    "platform project item revision sample observation capture external_review human_review analysis comment comment_snapshot field_test".split()
+    "platform project item revision sample observation capture external_review human_review analysis comment comment_snapshot note_detail field_test".split()
 )
 FUNCTIONS = set(
     "count sum avg min max total round abs nullif coalesce length lower upper substr date strftime json_extract row_number lag lead".split()

@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+import json
 import re
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
@@ -13,6 +14,9 @@ DY = "抖音"
 
 
 def schema(db):
+    db.execute("""CREATE TABLE IF NOT EXISTS note_detail(
+      sample_id INTEGER REFERENCES sample, revision_id INTEGER REFERENCES revision,
+      metadata TEXT NOT NULL, PRIMARY KEY(sample_id,revision_id))""")
     db.execute("""CREATE TABLE IF NOT EXISTS capture(
         id INTEGER PRIMARY KEY, sample_id INTEGER NOT NULL REFERENCES sample,
         mode TEXT NOT NULL, keyword TEXT NOT NULL, received INTEGER NOT NULL,
@@ -63,22 +67,67 @@ def collect(db, req, archive):
     else:
         raise ValueError("未知来源")
     normalized = {}
+    details = {}
     today = datetime.now(timezone(timedelta(hours=8))).date()
     for n, r in enumerate(entries, 1):
         try:
             platform, key, url = identity(r["url"])
-            when = (
-                pd.Timestamp(r["pub_time"])
-                if mode == "archive"
-                else date.fromisoformat(r["pub_time"])
+            incomplete = (
+                mode == "browser"
+                and not r["pub_time"]
+                and req.get("allow_undated") is True
             )
-            if (
+            when = (
+                None
+                if incomplete
+                else (
+                    pd.Timestamp(r["pub_time"])
+                    if mode == "archive"
+                    else date.fromisoformat(r["pub_time"])
+                )
+            )
+            if not incomplete and (
                 pd.isna(when)
                 or (when.date() if isinstance(when, pd.Timestamp) else when) > today
             ):
                 raise ValueError
             text = r["content"].strip()
-            if mode == "browser" and not 1 <= len(text) <= 3000:
+            title = r.get("headline", "").strip()
+            if mode == "browser" and (
+                "date_raw" in r or "cover_text" in r or "body" in r
+            ):
+                meta = {
+                    k: r.get(k, "").strip()
+                    for k in (
+                        "body",
+                        "cover_text",
+                        "cover_method",
+                        "date_raw",
+                        "date_kind",
+                        "detail_at",
+                    )
+                }
+                tags = r.get("tags", [])
+                if not isinstance(tags, list) or not all(
+                    isinstance(t, str) for t in tags
+                ):
+                    raise ValueError
+                meta["tags"] = " ".join(tags)
+                if r.get("date_corrected"):
+                    meta["date_kind"] = "manual"
+                value = json.dumps(meta, ensure_ascii=False)
+                if details.setdefault((platform, key), value) != value:
+                    raise ValueError
+                text = "\n".join(
+                    dict.fromkeys(
+                        v
+                        for v in [meta["body"], meta["cover_text"]]
+                        if v and v != title
+                    )
+                )
+                if not title and not text:
+                    text = r["content"].strip()
+            if mode == "browser" and not 1 <= len(text) + len(title) <= 20000:
                 raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise ValueError(f"第 {n} 条链接、发布日期或文案无效") from exc
@@ -86,9 +135,9 @@ def collect(db, req, archive):
             source=platform,
             external_id=key,
             url=url,
-            pub_time=when.isoformat(),
+            pub_time=when.isoformat() if when else "",
             content=text,
-            headline=r.get("headline", "") if mode == "archive" else "",
+            headline=title,
             sentiment_c=r.get("sentiment_c", "") if mode == "archive" else "",
         )
         if normalized.setdefault((platform, key), row) != row:
@@ -97,7 +146,14 @@ def collect(db, req, archive):
         path = Path(tmp) / "cards.csv"
         pd.DataFrame(normalized.values()).to_csv(path, index=False)
         name = "iPhone 16 · 双平台历史回放" if mode == "archive" else req["name"]
-        sid = wh.ingest(db, name, path, capture=(mode, keyword, len(entries)))
+        sid = wh.ingest(
+            db,
+            name,
+            path,
+            capture=(mode, keyword, len(entries)),
+            details=details,
+            allow_undated=mode == "browser" and req.get("allow_undated") is True,
+        )
     return dict(
         id=sid, count=len(normalized), duplicates=len(entries) - len(normalized)
     )

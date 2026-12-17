@@ -83,7 +83,7 @@ def key(db, table, **values):
     return db.execute(f"SELECT id FROM {table} WHERE {where}", params).fetchone()[0]
 
 
-def ingest(db, project, path, *, capture=None):
+def ingest(db, project, path, *, capture=None, details=None, allow_undated=False):
     frame = (pd.read_csv if path.suffix.lower() == ".csv" else pd.read_excel)(
         path, dtype=str, keep_default_na=False
     )
@@ -103,14 +103,14 @@ def ingest(db, project, path, *, capture=None):
                 "sentiment_c",
             )
         )
-        if not (source and external and date and (title or body)):
+        if not (source and external and (date or allow_undated) and (title or body)):
             raise ValueError(f"Missing identity, date or text at row {n}")
         if sentiment not in ("", "-1", "0", "1"):
             raise ValueError(f"Invalid sentiment at row {n}")
         row = (
             source,
             external,
-            pd.Timestamp(date).isoformat(),
+            pd.Timestamp(date).isoformat() if date else "",
             title,
             body,
             url,
@@ -121,7 +121,12 @@ def ingest(db, project, path, *, capture=None):
     records = sorted(rows.values())
     with db:
         project_id = key(db, "project", name=project.strip())
-        sample = key(db, "sample", project_id=project_id, checksum=digest(records))
+        sample = key(
+            db,
+            "sample",
+            project_id=project_id,
+            checksum=digest([records, sorted(details.items())] if details else records),
+        )
         for source, external, date, title, body, url, sentiment in records:
             platform = key(db, "platform", name=source)
             item = key(db, "item", platform_id=platform, external_id=external)
@@ -138,6 +143,11 @@ def ingest(db, project, path, *, capture=None):
                 "INSERT INTO observation VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING",
                 (sample, rev, date, url, sentiment or None),
             )
+            if details and (source, external) in details:
+                db.execute(
+                    "INSERT INTO note_detail VALUES(?,?,?) ON CONFLICT DO NOTHING",
+                    (sample, rev, details[source, external]),
+                )
         if capture is not None:
             db.execute(
                 "INSERT INTO capture(sample_id,mode,keyword,received,accepted) VALUES(?,?,?,?,?)",
