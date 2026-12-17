@@ -210,9 +210,7 @@ def analyze(rows, comments, terms, *, count=None):
     )
 
 
-def report(db, request, download):
-    words = terms_for(request["terms"])
-    sid = int(request["sid"])
+def project_rows(db, sid, download):
     info = db.execute("SELECT project_id FROM sample WHERE id=?", (sid,)).fetchone()
     if not info:
         raise ValueError("请选择已有批次")
@@ -234,6 +232,28 @@ def report(db, request, download):
             r["stamp"] = stamp
             latest[pid] = r
 
+    return project, latest
+
+
+def split_rows(latest):
+    posts = []
+    external = {}
+    for r in latest.values():
+        if r.get("record_kind") == "评论":
+            external[r["source"] + "/" + r["root_id"], r["comment_id"]] = (
+                r.get("parent_id", ""),
+                r["content"] or r["headline"],
+                r.get("campaign", ""),
+            )
+        else:
+            posts.append(r)
+    return posts, external
+
+
+def report(db, request, download):
+    words = terms_for(request["terms"])
+    project, latest = project_rows(db, int(request["sid"]), download)
+    posts, external = split_rows(latest)
     scope = """WITH scope AS (
       SELECT DISTINCT r.item_id FROM sample s JOIN observation o ON o.sample_id=s.id
       JOIN revision r ON r.id=o.revision_id WHERE s.project_id=?
@@ -244,7 +264,7 @@ def report(db, request, download):
     params = (project, project)
     count = None
     clause = ""
-    if min(map(len, words)) >= 3 and sync_index(db):
+    if not external and min(map(len, words)) >= 3 and sync_index(db):
         count = db.execute(scope + "SELECT count(*)" + join, params).fetchone()[0]
         clause = " AND c.id IN (SELECT rowid FROM comment_search WHERE comment_search MATCH ?)"
         params += (" OR ".join('"' + w + '"' for w in words),)
@@ -255,7 +275,11 @@ def report(db, request, download):
       """ + clause + " ORDER BY c.id",
         params,
     )
-    result = analyze(list(latest.values()), comments, request["terms"], count=count)
+    if external:
+        merged = {(pid, cid): text for pid, cid, text in comments}
+        merged.update({key: v[1] for key, v in external.items()})
+        comments = [(pid, cid, text) for (pid, cid), text in merged.items()]
+    result = analyze(posts, comments, request["terms"], count=count)
     result["indexed"] = count is not None
     return result
 

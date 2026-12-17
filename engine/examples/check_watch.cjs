@@ -56,12 +56,17 @@ const chrome = {
       else if (func.name === "readThread")
         result = {
           url: base + url.pathname,
-          rows: [{ comment_id: "123", content: "看看 Soin Love" }],
+          rows: [{ comment_id: "123", content: "看看 Soin Love #星光季" }],
         };
       else if (args[0] === "discover")
         result = {
           diag: { matched_links: 2 },
-          rows: (keyword === "七夕" ? ["a"] : ["a", "b"]).map((x) => ({
+          rows: (keyword === "星光季"
+            ? ["c"]
+            : keyword === "七夕"
+              ? ["a"]
+              : ["a", "b"]
+          ).map((x) => ({
             id: x.repeat(24),
             url: base + "/explore/" + x.repeat(24),
             visit: base + "/explore/" + x.repeat(24) + "?temporary=secret",
@@ -133,6 +138,18 @@ const send = (action, settings = plan) =>
   await send("now", { ...plan, newOnly: true });
   await events.alarm({ name: "studio-once" });
   assert.equal(calls.filter((s) => s.startsWith("/explore")).length, 2);
+  await send("now", {
+    ...plan,
+    seeds: ["@" + "1".repeat(24), "七夕"],
+    hops: 2,
+  });
+  await events.alarm({ name: "studio-once" });
+  const bfs = Object.values(db).find((j) => j?.rows?.length === 3);
+  assert.equal(bfs.status, "完成");
+  assert.equal(bfs.rows[2].search_level, 1);
+  assert.equal(bfs.rows[2].search_seed, "星光季");
+  assert.equal(bfs.rows[2].search_parent, "a".repeat(24));
+  assert(!JSON.stringify(bfs).includes("1".repeat(24)));
   await send("stop");
   assert(!alarms["studio-watch"]);
   await send("schedule");

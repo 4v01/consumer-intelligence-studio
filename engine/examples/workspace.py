@@ -14,6 +14,8 @@ from consumer_intelligence import (
     fieldwork,
     screening,
     research,
+    feeds,
+    discovery,
 )
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
@@ -34,6 +36,7 @@ def open_db(folder):
         results TEXT NOT NULL,pending INTEGER NOT NULL)""")
     intake.schema(db)
     fieldwork.schema(db)
+    feeds.schema(db)
     return db
 
 
@@ -70,6 +73,11 @@ def samples(db):
 
     for item in items:
         sid, run = item["id"], item["run"] or 0
+        item["archive"] = bool(
+            db.execute(
+                "SELECT 1 FROM input_archive WHERE sample_id=?", (sid,)
+            ).fetchone()
+        )
         if (
             run
             or item["missing"] < item["count"]
@@ -113,7 +121,7 @@ def records(db, sid):
     ]
     if not data:
         raise ValueError("找不到批次")
-    return pd.DataFrame(data).fillna("")
+    return pd.DataFrame(data, dtype=object).fillna("")
 
 
 def csv(frame):
@@ -128,7 +136,22 @@ def package(data):
             "01_Data.csv",
             csv(
                 data.drop(
-                    columns=["external_id", "original", "author_key", "asset_key"],
+                    columns=[
+                        "external_id",
+                        "original",
+                        "author_key",
+                        "asset_key",
+                        "input_digest",
+                        "root_id",
+                        "search_parent",
+                        "search_seed",
+                        "search_level",
+                        "url",
+                        "comment_id",
+                        "parent_id",
+                        "campaign",
+                        "engagement",
+                    ],
                     errors="ignore",
                 )
             ),
@@ -151,7 +174,7 @@ def validate(data, result):
         raise ValueError("行号重复、缺失或批次不匹配")
     indexed = result.set_index("row_id")
     forced = set()
-    screening.annotate(data)
+    discovery.annotate(screening.annotate(data))
     for row in data.itertuples():
         r = indexed.loc[row.row_id]
         if (
@@ -178,6 +201,7 @@ def validate(data, result):
         if (
             not r.sentiment_c
             or r.duplicate_of
+            or row.semantic_hold
             or row.source_hold
             or screening.PROMOTIONAL.search(r.content_type)
         ):
@@ -189,7 +213,7 @@ def validate(data, result):
 def download(db, sid, kind, run, version=0):
     data = records(db, sid)
     if kind == "package":
-        return package(screening.annotate(data))
+        return package(discovery.annotate(screening.annotate(data)))
     if run:
         saved = db.execute(
             "SELECT results FROM external_review WHERE id=? AND sample_id=?", (run, sid)
@@ -203,7 +227,7 @@ def download(db, sid, kind, run, version=0):
         )
     else:
         data["sentiment_c"] = data.original
-    screening.annotate(data)
+    discovery.annotate(screening.annotate(data))
     if kind == "frame":
         return data
     if version:
@@ -222,8 +246,8 @@ def download(db, sid, kind, run, version=0):
         return csv(data)
     if not version:
         data = data[~data.auto_isolate].copy()
-        if data.empty or data.source_hold.any():
-            raise ValueError("来源仍有未决记录或没有可交付记录，请先人工复核")
+        if data.empty or data.source_hold.any() or data.semantic_hold.any():
+            raise ValueError("来源或语义仍有未决记录，或没有可交付记录，请先人工复核")
     if (data.sentiment_c == "").any() or (run and (data.review == "1").any()):
         raise ValueError("仍有未决记录。请下载复核表，人工核实后作为新批次导入。")
     with TemporaryDirectory() as tmp:
@@ -243,15 +267,11 @@ def upload(db, request):
     if request.get("demo"):
         return wh.ingest(db, "SOINLOVE · 模拟研究", DOCS / "soinlove_demo.csv")
     raw = io.BytesIO(base64.b64decode(request["file"], validate=True))
-    if request.get("xlsx"):
-        with zipfile.ZipFile(raw) as z:
-            if sum(i.file_size for i in z.infolist()) > 64000000:
-                raise ValueError("表格解压后过大")
-        raw.seek(0)
-    frame = (pd.read_excel if request.get("xlsx") else pd.read_csv)(
-        raw, dtype=str, keep_default_na=False
-    )
+    parsed = feeds.parse(raw.getvalue(), request)
+    if isinstance(parsed, dict):
+        return parsed
     if "sid" in request:
+        frame = pd.DataFrame(parsed).fillna("")
         sid = request["sid"]
         pending = validate(records(db, sid), frame)
         with db:
@@ -261,19 +281,8 @@ def upload(db, request):
             )
         return sid
     if "mapping" not in request:
-        return dict(
-            columns=list(frame.columns),
-            rows=frame.head(3).values.tolist(),
-            count=len(frame),
-        )
-    selected = [v for v in request["mapping"].values() if v]
-    if len(set(selected)) != len(selected):
-        raise ValueError("同一列不能映射到多个字段")
-    mapped = pd.DataFrame({k: frame[v] for k, v in request["mapping"].items() if v})
-    with TemporaryDirectory() as temp:
-        path = Path(temp) / "sample.csv"
-        path.write_bytes(csv(mapped))
-        return wh.ingest(db, request["name"], path)
+        return feeds.preview(parsed)
+    return feeds.ingest_rows(db, request["name"], parsed, request["mapping"])
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -318,6 +327,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(
                         fieldwork.query(folder / "research.db", req["sql"])
                     )
+                if path == "/pivot":
+                    return self.send(feeds.pivot(db, req))
+                if path == "/discover":
+                    return self.send(discovery.report(db, req, download))
                 if path == "/research":
                     return self.send(research.report(db, req, download))
                 if path == "/history":
@@ -379,6 +392,22 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/quote":
             return self.send(quote(folder, params["key"][0], "refresh" in params))
         with closing(open_db(folder)) as db:
+            if path == "/original":
+                sid = int(params["id"][0])
+                record = db.execute(
+                    "SELECT mapping,payload FROM input_archive WHERE sample_id=?",
+                    (sid,),
+                ).fetchone()
+                if not record:
+                    raise ValueError("该批次没有外部源文件归档")
+                return self.send(
+                    json.dumps(
+                        dict(mapping=json.loads(record[0]), rows=json.loads(record[1])),
+                        ensure_ascii=False,
+                    ).encode(),
+                    "application/json",
+                    name=f"source-{sid}.json",
+                )
             if path == "/stats":
                 return self.send(intake.stats(db))
             if path == "/samples":

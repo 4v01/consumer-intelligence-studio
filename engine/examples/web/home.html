@@ -185,6 +185,14 @@
     dialog::backdrop {
       background: #092c2766;
     }
+    #network .scroll {max-height:520px}
+    #network table {min-width:760px;table-layout:fixed}
+    #network td, #network th {white-space:normal;overflow-wrap:anywhere;line-height:1.5;vertical-align:top;font-size:13px}
+    #graphOutput :is(td,th):nth-child(1){width:6%}
+    #graphOutput :is(td,th):nth-child(2){width:9%}
+    #graphOutput :is(td,th):nth-child(4){width:32%}
+    #signalOutput :is(td,th):first-child{width:32%}
+    #network .pill {display:inline-block}
     .scroll {
       overflow: auto;
       max-height: 280px;
@@ -384,9 +392,28 @@
             高级 · 场景搜索、营销分析、评论时序与 SQL 快查
           </summary>
           <div class="group" style="margin: 18px 0">
-            <button onclick="tool('insight')">评论搜索与营销分析</button><button onclick="tool('audit')">采集核对</button
+            <button onclick="tool('network')">关联探索与经营风险</button><button onclick="tool('insight')">评论搜索与营销分析</button><button onclick="tool('audit')">采集核对</button
             ><button onclick="tool('thread')">评论风向</button
             ><button onclick="tool('sql')">SQL 快查</button>
+          </div>
+          <div id="network" hidden>
+            <article><h2>从已有样本找下一批线索</h2>
+            <p>按项目合并批次，优先展示样本中连接作品多、互动高的账号和活动。按层遍历已采集的关系，不会访问平台。点击下方起点可重新遍历。</p>
+            <div class="group">
+              <select id="graphProject" aria-label="研究项目"></select>
+              <select id="graphKind" aria-label="起点类型"><option value="auto">自动推荐</option><option>活动</option><option>检索</option><option>账号</option><option>作品</option></select>
+              <input id="graphSeed" placeholder="活动名或正文 / 评论关键词">
+              <label>层数 <input type="number" id="graphDepth" min="1" max="6" value="4" style="width:64px"></label>
+              <button class="dark" onclick="exploreGraph()">广度优先搜索</button>
+            </div>
+            <div id="graphOutput"></div></article>
+            <article><h2>语气、需求与经营影响</h2>
+            <p>按项目检查主帖与评论。反话和价格错位均需复核。抢购仅表示行为线索，不自动增加品牌好评或确认公司损失。</p>
+            <div id="signalOutput"></div></article>
+            <article><h2>金价情景试算</h2>
+            <p>比较同一批货调价前后的补货压力。所有单价按人民币每克折纯金计算。正值表示额外压力，负值表示售价增量超过未对冲成本增量。</p>
+            <div class="group"><label>补货成本变化（元/克）<input type="number" step="any" id="goldDelta" placeholder="例如 50"></label><label>实收单价变化（元/克）<input type="number" step="any" id="saleDelta" placeholder="例如 10"></label><label>未对冲比例 %<input type="number" step="any" id="exposed" min="0" max="100" placeholder="例如 60"></label><label>销量（克）<input type="number" id="grams" min="0" step="any" placeholder="例如 100"></label><button onclick="stressTest()">试算</button></div>
+            <p id="riskResult"></p><small>假定已对冲部分完全抵消成本变化，不计工费、折扣结构、库存成本、对冲基差或新增销量利润。这里只估算同等销量下的价差，不能推算净利润或品牌价值。</small></article>
           </div>
           <div id="insight" hidden>
 <p>合并同项目所有批次。作品按平台和编号去重。可输入品牌别名，用逗号分隔，大小写及空格不敏感。</p>
@@ -632,7 +659,7 @@
       modal(
         "新建研究批次",
         `<p>同名项目保留历史批次。每次导入一份完整样本。</p><label>研究项目<input id="name" placeholder="例如 SOINLOVE · 设计偏好" value="${esc(items.find((i) => i.id === id)?.name)}"></label>
-<label class="drop" id="drop">拖入或选择 CSV / XLSX · UTF-8，首个工作表<input type="file" accept=".csv,.xlsx" onchange="preview(this.files[0])"></label><div id="preview"></div>`,
+<label class="drop" id="drop">拖入或选择 CSV / XLSX / JSON / JSONL / SQLite · 17 MB 内<input type="file" accept=".csv,.xlsx,.json,.jsonl,.ndjson,.sqlite,.sqlite3,.db" onchange="preview(this.files[0])"></label><div id="preview"></div>`,
       );
       $("drop").ondragover = (e) => e.preventDefault();
       $("drop").ondrop = (e) => {
@@ -648,6 +675,12 @@
       content: "正文|评论内容|内容",
       url: "链接",
       sentiment_c: "情感值|情感",
+      author_id:"作者编号|作者ID|博主ID|user_id",
+      campaign:"活动|活动名|campaign_name",
+      engagement:"互动量|总互动|interactions",
+      comment_id:"评论ID|评论编号",
+      parent_id:"父评论ID|回复对象ID",
+      captured_at:"采集时间|抓取时间",
     };
     async function encode(f) {
       if (!f || f.size > 17000000) throw Error("请选择 17 MB 内的文件");
@@ -665,17 +698,26 @@
     async function preview(f) {
       $("preview").textContent = "正在读取…";
       $("error").textContent = "";
-      const input = await encode(f);
+      const input = {...await encode(f),format:f.name.split(".").pop().toLowerCase()};
+      return showMapping(input);
+    }
+    async function showMapping(input){
       upload = input;
       const d = await api("upload", input);
       if (input !== upload || !$("preview")) return;
+      if(d.tables){
+        $("preview").innerHTML='<label>只读快照中的数据表<select id="dbtable"></select></label><button id="showTable">读取字段</button>';
+        $("dbtable").replaceChildren(...d.tables.map(name=>new Option(name,name)));
+        $("showTable").onclick=()=>showMapping({...input,table:$("dbtable").value});
+        return;
+      }
       $("preview").innerHTML =
-        `<b>共 ${d.count} 条 · 前三行预览</b><div class="scroll"><table>${[d.columns, ...d.rows].map((row) => "<tr>" + row.map((c) => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("")}</table></div><p>匹配平台、原帖 ID、日期，以及标题或正文。情感可空，或填 -1 / 0 / 1。</p><div class="grid">${Object.entries(
+        `<b>共 ${d.count} 条 · 前三行预览</b><div class="scroll"><table>${[d.columns, ...d.rows].map((row) => "<tr>" + row.map((c) => "<td>" + esc(c) + "</td>").join("") + "</tr>").join("")}</table></div><p>平台、原帖 ID、标题或正文必填。评论行用原帖 ID 关联，评论 ID 留空表示主帖。情感可空或填 -1 / 0 / 1。全部原始字段保存在本机，可下载 JSON；未映射字段不会自动进入 GPT 包。</p><div class="grid">${Object.entries(
           aliases,
         )
           .map(
             ([k, v]) =>
-              `<label>${v.split("|")[0]}<select id="${k}"><option value="">不导入</option>${d.columns.map((c) => `<option ${[k, ...v.split("|")].includes(c) ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`,
+              `<label>${v.split("|")[0]}<select id="${k}"><option value="">仅本地保留</option>${d.columns.map((c) => `<option ${[k, ...v.split("|")].includes(c) ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`,
           )
           .join(
             "",
@@ -699,7 +741,7 @@
         q = `?id=${id}&run=${run}`;
       modal(
         i.name,
-        `<p>批次 #${id} · ${i.count} 条 · 此批次的原始记录始终保留</p>
+        `<p>批次 #${id} · ${i.count} 条 · 此批次的原始记录始终保留 ${i.archive?'<a href="/original?id='+id+'">原字段与映射 JSON ↓</a> <button onclick="openPivot('+id+')">自定义字段统计</button>':""}</p>
 <article><b>01　导出 GPT 分析包</b><p>解压后核对 01 数据，去除敏感内容。仅将允许上传的数据、02 提示词和 03 模板交给 GPT。分析其他品牌时请先替换 SOINLOVE。</p><a href="/package?id=${id}">下载 ZIP ↓</a></article>
 <article><b>02　回传与校验</b><p>选择按模板生成的 CSV。保留行号，review 填 0 或 1。系统核对证据和标签，成功后创建新版本。</p><input aria-label="回传 CSV" type="file" accept=".csv" onchange="review(${id},this)"></article>
 <article><b>03　复核与交付</b><p><select aria-label="结果版本" onchange="detail(${id},+this.value)"><option value="0">原始标签</option>${(
@@ -726,6 +768,21 @@
       $("notice").textContent = blocked
         ? "进入人工复核后可查看判断记录及导出复核版本。"
         : "按所选版本的三分类生成 Quick Delivery，报告按输入标签计数。";
+    }
+    async function openPivot(id){
+      const {fields}=await api("pivot",{sid:id});
+      modal("自定义字段统计 · 批次 #"+id,`<p>按原始输入行计算，包含评论和重复记录。未映射字段也可使用。指标忽略空值和非数字。</p>
+      <div class="group"><label>分组列<select id="dimension"></select></label><label>数值列<select id="metric"><option value="">仅计数</option></select></label>
+      <button class="dark" id="pivotGo">统计</button><button onclick="detail(${id})">返回批次</button></div>
+      <div id="pivotOutput"></div>`);
+      for(const key of fields){$("dimension").add(new Option(key,key));$("metric").add(new Option(key,key))}
+      $("pivotGo").onclick=async()=>{
+        const metric=$("metric").value;
+        const result=await api("pivot",{sid:id,dimension:$("dimension").value,metric});
+        const cols=["分组","输入行数","有效数值","合计","均值"];
+        const n=metric?5:2;
+        $("pivotOutput").innerHTML=`<p>${result.count} 行 / ${result.groups} 组 · 展示前 200 组</p>`+table(cols.slice(0,n),result.data.map(r=>r.slice(0,n)));
+      };
     }
     async function review(id, input) {
       input.disabled = true;
@@ -950,7 +1007,8 @@
       const log = desk.history.filter((v) => v.row_id === r.row_id);
       $("case").innerHTML =
         `<article><div class="row"><span class="tag">${esc(r.source)}　·　${esc(r.pub_time.slice(0, 10)||r.date_raw||"日期未知")}</span><span class="pill">${words[r.verdict]}</span></div>
- <p><b>${esc(r.source_signal)}</b>　${esc(r.source_evidence || "")}　${r.auto_isolate ? "" : esc(r.account_signal||"无账号信息")}</p>
+ <p>${esc(r.record_kind||"主帖")}　<b>${esc(r.source_signal)}</b>　${esc(r.source_evidence || "")}　${r.auto_isolate ? "" : esc(r.account_signal||"无账号信息")}</p>
+ ${r.signal_note?`<p><b>语义与经营线索</b>　${esc(r.signal_note)}<br>命中　${esc(r.signal_evidence)}</p>`:""}
  <div class="quote" id="quote">${esc([r.headline, r.content].filter(Boolean).join("\n"))}</div>
  <small>原始 · ${words[r.original]}　${r.label ? "GPT · " + esc(r.label) + "　" + esc(r.reason) : ""}</small>
  ${r.label ? `<p>模型证据　${esc([r.positive_quote, r.negative_quote].filter(Boolean).join(" / ") || "无")}</p>` : ""}
@@ -995,8 +1053,13 @@
       }
     }
     function tool(t) {
-      for (const name of ["sql", "audit", "thread","insight"])
+      for (const name of ["sql", "audit", "thread","insight","network"])
         $(name).hidden = t !== name;
+      if(t==="network"){
+        $("graphProject").replaceChildren(...[...new Map(items.map(i=>[i.name,i.id]))].map(([name,id])=>new Option(name,id)));
+        $("graphProject").onchange=()=>{$("graphKind").value="auto";$("graphSeed").value="";exploreGraph()};
+        exploreGraph();
+      }
       if(t==="insight"){
         $("projectPick").replaceChildren(...[...new Map(items.map(i=>[i.name,i.id]))].map(([name,id])=>new Option(name,id)));
         $("insights").textContent=items.length?"":"请先归档作品";
@@ -1035,6 +1098,34 @@ WHERE c.published<>'' GROUP BY c.item_id, day ORDER BY day DESC`,
 FROM observation o JOIN revision r ON o.revision_id=r.id JOIN item i ON i.id=r.item_id
 JOIN platform p ON i.platform_id=p.id ORDER BY o.sample_id DESC`,
     ];
+    function stressTest(){
+      const fields=["goldDelta","saleDelta","exposed","grams"].map($);
+      if(fields.some(e=>e.value===""||!e.checkValidity())){$("riskResult").textContent="请完整填写数值，未对冲比例应在 0 至 100 之间";return}
+      const [cost,price,share,weight]=fields.map(e=>Number(e.value));
+      const delta=cost*share/100-price;
+      $("riskResult").textContent="每克补货压力 "+delta.toFixed(2)+" 元 · 同量合计 "+(delta*weight).toFixed(2)+" 元";
+    }
+    async function exploreGraph(){
+      const result=$("graphOutput"),sid=$("graphProject").value;
+      if(!sid){result.textContent="请先导入数据";return}
+      const kind=$("graphKind").value, seed=$("graphSeed").value;
+      result.textContent="检查关联记录…";$("signalOutput").textContent="";
+      try{
+        const d=await api("discover",{sid,kind,seed,depth:$("graphDepth").value});
+        if(sid!==$("graphProject").value)return;
+        result.innerHTML=`<p>已访问 ${d.links.length} / ${d.total} 个节点 · ${d.capped?"本次达到 250 个节点上限":"按最短路径去重"}</p>
+        <div class="group" id="seedChoices"></div>
+        <p><small>推荐分按关联内容逐条累加，每条取 1 加互动量与已采评论数的较大值。编号只在本项目内可比。活动名可复制到扩展继续检索。</small></p>
+        ${d.links.length?table(["层","类型","节点","内容摘录","关系","来自"],d.links.map(l=>l.slice(0,6))):"<p>没有可用起点，请选择「检索」并输入内容关键词。</p>"}`;
+        for(const [type,id,label,n,weight] of d.leaders){
+          const b=document.createElement("button");
+          b.textContent=type+" · "+label+"　"+n+" 条 / "+weight+" 分";
+          b.onclick=()=>{$("graphKind").value=type;$("graphSeed").value=id;exploreGraph()};
+          $("seedChoices").append(b);
+        }
+        $("signalOutput").innerHTML=`<p>检查 ${d.inspected} 条，提示 ${d.flagged} 条，最多展示 200 条。此处筛查整个项目，不受上方遍历层数限制。</p>`+table(["记录与原文","措辞和语气","态度与需求","风险与确定性","规则证据"],d.signals.map(r=>[r.group+" · "+r.key+"　"+r.text,r.surface+" · "+r.tone,r.stance+" · "+r.demand,r.risk+" · "+r.status,r.evidence.join(" / ")]));
+      }catch(e){result.textContent=e.message}
+    }
     async function exploreProject(){
       const target=$("insights");
       target.textContent="正在按作品和评论编号去重…";

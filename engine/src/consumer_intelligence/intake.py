@@ -118,6 +118,9 @@ def collect(db, req, archive, *, atomic_group=False):
                         meta[field] = key_value
                 if r.get("search_seed"):
                     meta["search_seed"] = r["search_seed"].strip()[:80]
+                if "search_level" in r:
+                    meta["search_level"] = int(r["search_level"])
+                    meta["search_parent"] = str(r.get("search_parent", ""))[:24]
                 if r.get("observed_at"):
                     meta["observed_at"] = r["observed_at"][:35]
                 tags = r.get("tags", [])
@@ -219,7 +222,12 @@ def apply(db, sid, run, data, cutoff=None):
             verdict = decision["verdict"]
         elif r.get("auto_isolate"):
             verdict = "exclude"
-        elif r.get("source_hold") or r.get("review") == "1" or not r["sentiment_c"]:
+        elif (
+            r.get("source_hold")
+            or r.get("semantic_hold")
+            or r.get("review") == "1"
+            or not r["sentiment_c"]
+        ):
             verdict = "pending"
         else:
             verdict = r["sentiment_c"]

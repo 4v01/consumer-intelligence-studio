@@ -2,6 +2,8 @@ const el = (id) => document.getElementById(id);
 const local = chrome.storage.local;
 function readPlan() {
   const plan = {
+    hops: Number(el("hops").value),
+    expand: el("expand").checked,
     newOnly: el("newOnly").checked,
     linkAuthors: el("linkAuthors").checked,
   };
@@ -16,6 +18,7 @@ function readPlan() {
     ];
   for (const k of ["perSeed", "hours", "depth", "scrolls"])
     plan[k] = Number(el(k).value);
+  plan.seeds = [...new Set(plan.seeds.map(seedValue))];
   return validatePlan(plan);
 }
 function button(label, action) {
@@ -43,6 +46,8 @@ async function render(init = false) {
     for (const k of ["perSeed", "hours", "depth", "scrolls"])
       el(k).value = plan[k];
     el("linkAuthors").checked = plan.linkAuthors;
+    el("hops").value = plan.hops || 0;
+    el("expand").checked = !!plan.expand;
     el("newOnly").checked = !!plan.newOnly;
   }
   const completed = Object.entries(data)
@@ -103,6 +108,9 @@ async function render(init = false) {
       .map((c) => {
         const results = job.rows.filter((r) => r.search_seed === c.seed);
         return (
+          "第 " +
+          (c.level ?? 0) +
+          " 层 · " +
           c.seed +
           " · " +
           c.found +

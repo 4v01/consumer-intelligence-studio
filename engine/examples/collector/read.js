@@ -11,7 +11,7 @@ function readCards(mode = "search", selectedId = "", linkAuthors = false) {
   )
     return { error: "页面要求验证，已停止。" };
   const pattern = xhs
-    ? /^\/(?:explore|search_result|discovery\/item)\/([a-f0-9]{24})\/?$/
+    ? /^\/(?:explore|search_result|discovery\/item|user\/profile\/[a-f0-9]{24})\/([a-f0-9]{24})\/?$/
     : /^\/(?:video|note)\/(\d{15,22})\/?$/;
   const captured_at = new Date().toISOString();
   const platform = xhs ? "小红书" : "抖音";
@@ -227,7 +227,9 @@ function readCards(mode = "search", selectedId = "", linkAuthors = false) {
     if (!old)
       rows.set(id, {
         id,
-        url: a.origin + a.pathname,
+        url: xhs
+          ? "https://www.xiaohongshu.com/explore/" + id
+          : a.origin + a.pathname,
         ...(mode === "discover"
           ? { visit: a.href, ...(xhs && linkAuthors ? provenance(card) : {}) }
           : {}),

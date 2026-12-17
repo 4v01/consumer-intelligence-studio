@@ -99,16 +99,17 @@
       padding: 12px 0;
     }
   </style>
-  <small>STUDIO　/　小红书　 ·　1.6</small>
+  <small>STUDIO　/　小红书　 ·　1.7</small>
   <h1>场景搜索与定时任务</h1>
   <article>
-    <h2>01　从场景帖发现品牌讨论</h2>
+    <h2>01　从博主、活动或场景出发</h2>
     <p>
-      搜索场景词，逐篇核对主帖和已加载评论。每行一词，品牌别名之间按“或”匹配。保留未命中的帖子作为对照。
+      每行填一个活动词、#话题
+      或小红书博主主页链接，主页只保留公开账号编号作为本机任务配置。每行一词，品牌别名之间按“或”匹配。保留未命中的帖子作为对照。
     </p>
     <fieldset>
       <div>
-        搜索场景 · 最多 8 个<textarea id="seeds" rows="4" aria-label="场景词">
+        搜索起点 · 最多 8 个<textarea id="seeds" rows="4" aria-label="场景词">
 七夕送礼
 纪念日礼物
 送女朋友黄金项链</textarea>
@@ -118,6 +119,20 @@
 SOINLOVE</textarea>
       </div>
     </fieldset>
+    <p>
+      <label
+        >话题扩展层数 <input id="hops" type="number" value="0" min="0" max="2"
+      /></label>
+      <label
+        ><input id="expand" type="checkbox" />尝试展开可见回复（每篇最多 3
+        次）</label
+      >
+    </p>
+    <small
+      >0
+      表示仅搜索起点。启用后会把主帖与评论中的公开话题发送给小红书继续搜索，每层最多
+      4 个新词，单轮总预算仍为 60 篇。不会自动关注、回复或点赞。</small
+    >
     <label
       >每词最多
       <input id="perSeed" type="number" min="1" max="15" value="3" /> 篇</label
@@ -144,8 +159,7 @@ SOINLOVE</textarea>
     >
     <br /><small
       >授权后用独立标签页串行访问小红书。每轮最多 60 篇，每篇最多 100
-      条已加载评论。无自动登录、封面 OCR
-      或折叠回复展开。账号受限、验证或页面异常时自动停用。</small
+      条已加载评论。此入口不自动登录，也不做封面 OCR。账号受限、验证或页面异常时自动停用。</small
     >
   </article>
   <article>

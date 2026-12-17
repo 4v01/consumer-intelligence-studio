@@ -2,7 +2,7 @@
 function readThread() {
   const xhs = /^(www\.)?xiaohongshu\.com$/.test(location.hostname);
   const pattern = xhs
-    ? /^\/(explore|search_result|discovery\/item)\/[a-f0-9]{24}\/?$/
+    ? /^\/(explore|search_result|discovery\/item|user\/profile\/[a-f0-9]{24})\/[a-f0-9]{24}\/?$/
     : /^\/(video|note)\/\d{15,22}\/?$/;
   if (
     !pattern.test(location.pathname) ||
@@ -68,7 +68,7 @@ function readThread() {
         "",
       content,
       published,
-      date_raw: raw.trim().slice(0,90),
+      date_raw: raw.trim().slice(0, 90),
       sentiment: "",
     });
     if (rows.size >= 100) break;
@@ -79,7 +79,10 @@ function readThread() {
     };
   return {
     schema: "studio.comments.1",
-    url: location.origin + location.pathname,
+    url: xhs
+      ? "https://www.xiaohongshu.com/explore/" +
+        location.pathname.split("/").filter(Boolean).pop()
+      : location.origin + location.pathname,
     captured_at: new Date().toISOString(),
     skipped,
     rows: [...rows.values()],

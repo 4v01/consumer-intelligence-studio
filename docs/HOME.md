@@ -1,4 +1,6 @@
-# Winnie 的本地工作台 · 1.6 试用版
+# Winnie 的本地工作台 · 1.7 试用版
+
+[新版导入、关联探索和金价试算指南](DISCOVERY.md) · [五行模拟样本](partner-demo.jsonl)
 
 [采集与人工复核说明](COLLECT.md) · [离线验收页](../delivery/Studio_Acceptance.html)
 
