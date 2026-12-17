@@ -5,6 +5,7 @@ from collections import defaultdict
 import re, unicodedata
 from .intake import identity
 from .coverage import ALIASES
+from .comment_study import study
 
 
 def bind(db, project, cid, time, row, origin):
@@ -32,6 +33,8 @@ def convert(job, obj):
         return obj
     url = job["post_url"]
     source, root, _ = identity(url)
+    if obj.get("code") == 3:
+        raise ValueError("crawler-no-account")
     if source != "小红书" or obj.get("code") != 0:
         raise ValueError("response")
     data = obj["data"]
@@ -203,7 +206,7 @@ def compare(db, req):
     times = list(groups)
     if not times:
         return dict(history=[], changes=[])
-    a = req.get("a") or times[max(0, len(times) - 2)]
+    a = req.get("a") or times[0]
     b = req.get("b") or times[-1]
     if a not in groups or b not in groups or a > b:
         raise ValueError("请选择有效的起止快照")
@@ -258,7 +261,11 @@ def compare(db, req):
     def top(rows, ranks):
         return cohort(rows, [k for k, n in ranks.items() if n and n <= 5])
 
+    from .fieldwork import stamp
+
+    event = stamp(req["event"]) if req.get("event") else ""
     return dict(
+        study=study(groups, a, b, ranks, event, req.get("omit", "")),
         history=history,
         changes=changes,
         a=a,

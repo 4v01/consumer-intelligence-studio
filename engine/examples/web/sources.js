@@ -199,6 +199,7 @@ async function pulseOpen() {
   $("pulsePost").onchange = () => {
     pulseSeq++;
     $("threadUrl").value = $("pulsePost").value;
+    clearStudy();
     $("pulseResult").replaceChildren();
     if ($("pulsePost").value) pulseShow();
   };
@@ -211,6 +212,7 @@ async function pulseAudit() {
     project: $("pulseProject").value,
   });
   if (seq !== pulseSeq) return;
+  clearStudy();
   $("pulseResult").innerHTML =
     `<h2>项目体检 · ${d.count} 个批次内容编号</h2><p>评论快照 · 优先列出最久未观察的 100 篇。间隔按采集时间计算，不自动清除历史。</p>` +
     table(
@@ -266,17 +268,11 @@ async function pulseShow(options = {}) {
       arr
         .map(([n, x]) => (x == null ? "—" : x + "% (n=" + n + ")"))
         .join(" → ");
-    const bars = d.history
-      .slice(-24)
-      .map(
-        (r) =>
-          `<div title="${esc(r[0])}"><span>${r[7] ?? "—"}</span><i style="height:${Math.abs(r[7] || 0) / 2}px;bottom:${r[7] < 0 ? 50 + r[7] / 2 : 50}%;background:${r[7] < 0 ? "#e47665" : "#218879"}"></i></div>`,
-      )
-      .join("");
+    clearStudy();
     el.innerHTML =
       `<div class="quarterStrip"><div><small>采集时点</small><strong>${history.length} 次</strong></div><div><small>可见评论</small><strong>${first[1]} → ${last[1]}</strong></div><div><small>已标注</small><strong>${first[4]} → ${last[4]}</strong></div><div><small>净情感变化</small><strong>${diff}</strong></div></div>
- <div class="pulseBars" aria-label="可见样本净情感，最近最多 24 次">${bars}</div>
- <p>最近最多 24 次采集 · 按先后等距排列，绿色为正、珊瑚色为负。<br>共同可见且两次均标注的评论　<b>${summary(d.paired)}</b>　｜　点赞前五名次（含并列）　<b>${summary(d.leaders)}</b></p>
+ <div class="group pulseRange"><label>起点<select id="pulseA"></select></label><label>终点<select id="pulseB"></select></label><button id="pulseRun" class="dark">比较快照</button></div>
+ <div id="pulseStudy"></div><p>共同可见且两次均标注的评论　<b>${summary(d.paired)}</b>　｜　点赞前五名次（含并列）　<b>${summary(d.leaders)}</b></p>
  <p>净情感 =（正面 − 负面）÷ 已标注 × 100。样本、标注和排序变化都会影响结果。仅比较采集时可见的评论，未见不代表删除。旧库缺赞数时留空。</p>` +
       table(
         [
@@ -292,7 +288,7 @@ async function pulseShow(options = {}) {
         ],
         history,
       ) +
-      '<div class="group"><label>起点<select id="pulseA"></select></label><label>终点<select id="pulseB"></select></label><button id="pulseRun">比较快照</button></div><p>按可见评论点赞数降序，同赞并列。可对终点逐条复核，结果仅用于此视图。标签 1 / 0 / −1 对应正、中、负。</p>' +
+      "<p>按可见评论点赞数降序，同赞并列。可对终点逐条复核，结果仅用于此视图。标签 1 / 0 / −1 对应正、中、负。</p>" +
       table(
         [
           "编号",
@@ -320,8 +316,14 @@ async function pulseShow(options = {}) {
       );
       $(id).value = v;
     }
-    $("pulseRun").onclick = () =>
-      pulseShow({ a: $("pulseA").value, b: $("pulseB").value });
+    const filters = { event: options.event || "", omit: options.omit || "" };
+    $("pulseRun").onclick = () => {
+      if ($("pulseA").value > $("pulseB").value) {
+        message("起点不能晚于终点");
+        return;
+      }
+      pulseShow({ a: $("pulseA").value, b: $("pulseB").value, ...filters });
+    };
     const tr = el.querySelectorAll("table")[1].querySelectorAll("tbody tr");
     d.changes.forEach(([cid, status], i) => {
       if (status === "本次未见" || last[8] === "旧库") return;
@@ -336,10 +338,334 @@ async function pulseShow(options = {}) {
       ])
         s.add(new Option(n, v));
       s.onchange = () =>
-        pulseShow({ a: d.a, b: d.b, time: d.b, cid, label: s.value });
+        pulseShow({
+          a: d.a,
+          b: d.b,
+          time: d.b,
+          cid,
+          label: s.value,
+          ...filters,
+        });
       tr[i].insertCell().append(s);
     });
+    renderStudy(d, filters, options.tab || 0);
   } catch (e) {
     el.textContent = e.message;
   }
+}
+
+let pulsePlot;
+function clearStudy() {
+  pulsePlot?.dispose();
+  pulsePlot = null;
+}
+window.addEventListener("resize", () => pulsePlot?.resize());
+function renderStudy(d, filters, tab) {
+  const r = d.study;
+  const project = $("pulseProject").value || "未分项目";
+  const post = $("threadUrl").value.split(/[?#]/)[0];
+  const source =
+    project +
+    " · " +
+    post +
+    " · " +
+    d.a.slice(0, 10) +
+    " 至 " +
+    d.b.slice(0, 10);
+  const labels = [
+    "排名迁移",
+    "点赞增速",
+    "风评与营销",
+    "首见队列",
+    "事件与突变",
+  ];
+  const short = (t) => t.slice(5, 16).replace("T", " ");
+  const times = r.series.map((x) => x[0]);
+  const axis = times.map(short);
+  const scene = $("pulseStudy");
+  scene.innerHTML = `<div class="studyNav">${labels.map((x, i) => `<button data-study="${i}">${x}</button>`).join("")}</div>
+ <div id="studyParams"><label>事件时间 · 北京<input id="studyEvent" type="datetime-local"></label><label>排除评论 ID · 空格或逗号分隔<input id="studyOmit" placeholder="例如 c1, c7"></label><button id="studyGo">应用条件</button></div>
+ <div id="studySummary"></div><div id="studyPlot" role="img"></div>
+ <p id="studyNote"></p><div class="group"><button id="studyPNG">下载图表 PNG</button><button id="studyCSV">导出底表 CSV</button><button id="studyDeck" class="dark">导出评论研究 PPT</button><small>全部可用图页 · 备注含评论片段与 ID</small></div>
+ <details><summary>核对计算底表</summary><div id="studyData"></div></details>`;
+  $("studyEvent").value = filters.event;
+  $("studyOmit").value = filters.omit;
+  $("studyGo").onclick = () =>
+    pulseShow({
+      a: d.a,
+      b: d.b,
+      event: $("studyEvent").value,
+      omit: $("studyOmit").value,
+      tab,
+    });
+  const buttons = [...scene.querySelectorAll("[data-study]")];
+  buttons.forEach((btn, i) => (btn.onclick = () => draw(i)));
+  $("studyDeck").onclick = async () => {
+    const current = tab;
+    const pages = [];
+    try {
+      for (let i = 0; i < labels.length; i++) {
+        const page = draw(i, true);
+        if (page) pages.push(page);
+      }
+    } finally {
+      draw(current);
+    }
+    await exportChartPages(pages, "Studio-Comments.pptx");
+  };
+  function draw(i, forDeck = false) {
+    tab = i;
+    clearStudy();
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    $("studyParams").hidden = ![2, 4].includes(i);
+    let series = [],
+      title = labels[i],
+      categories = axis,
+      note = "",
+      head,
+      rows,
+      summary = "",
+      more = "",
+      horizontal = false;
+    const value = {
+      type: "value",
+      splitLine: { lineStyle: { color: "#eef0f8" } },
+    };
+    const line = (name, data) => ({
+      name,
+      type: "line",
+      data,
+      showSymbol: true,
+      symbolSize: 8,
+      lineStyle: { width: 3 },
+      connectNulls: false,
+    });
+    if (i === 0) {
+      head = ["编号", "评论", ...times];
+      rows = r.tracks.map(([k, t, v]) => [k, t, ...v]);
+      series = r.tracks.map(([k, t, v], index) =>
+        line(
+          (forDeck ? index + 1 + " · " + k.slice(-6) : k) +
+            " · " +
+            t.slice(0, 10),
+          v,
+        ),
+      );
+      Object.assign(value, {
+        inverse: true,
+        min: 1,
+        minInterval: 1,
+        axisLabel: { formatter: "#{value}" },
+      });
+      note =
+        "首尾各取前 5 条可见高赞评论，并集去重。每轮对全部已知赞数做密集排名，缺失断线。横轴按采集顺序等距排列。";
+    } else if (i === 1) {
+      head = [
+        "评论 ID",
+        "正文",
+        "起点赞数",
+        "终点赞数",
+        "增赞",
+        "赞 / 小时",
+        "升位",
+      ];
+      rows = r.rates;
+      const top = rows.slice(0, 12).reverse();
+      horizontal = true;
+      categories = top.map((x) => x[0] + " · " + x[1].slice(0, 10));
+      series = [
+        {
+          type: "bar",
+          name: "净增赞 / 小时",
+          barMaxWidth: 22,
+          data: top.map((x) => ({
+            value: x[5],
+            itemStyle: {
+              color: x[5] < 0 ? "#d46359" : "#6856d9",
+              borderRadius: 4,
+            },
+          })),
+        },
+      ];
+      note = `实际间隔 ${r.hours.toFixed(2)} 小时。按两端均有赞数的评论计算平均净增速，展示最高 12 条。负值可能来自取消点赞或计数修正。`;
+    } else if (i === 3) {
+      head = [
+        "首次观察",
+        "首见条数",
+        "终点仍可见",
+        "可见率 %",
+        "终点已标",
+        "终点净情感 %",
+      ];
+      rows = r.cohorts;
+      categories = rows.map((x) => short(x[0]));
+      series = [
+        {
+          name: "终点仍可见 %",
+          type: "bar",
+          barMaxWidth: 35,
+          data: rows.map((x) => x[3]),
+        },
+      ];
+      value.max = 100;
+      note =
+        "按本项目历史中第一次看到评论的时间分组，只列区间内首见的队列。终点是否仍可见受采样深度和排序影响，最近一组天然观察期较短。";
+    } else {
+      head = [
+        "采集时点",
+        "可见",
+        "已标",
+        "净情感 %",
+        "排除数",
+        "筛后已标",
+        "筛后净情感 %",
+        "高赞已标",
+        "高赞净情感 %",
+      ];
+      rows = r.series;
+      const col = (n) => rows.map((x) => x[n]);
+      series = [line("全量净情感 %", col(3)), line("排除疑似营销后 %", col(6))];
+      series[1].lineStyle.type = "dashed";
+      Object.assign(value, { min: -100, max: 100 });
+      if (i === 2) {
+        series.push(line("高赞净情感 %", col(8)));
+        note =
+          "筛选条件为手动指定的评论 ID、导购用语、同轮至少 3 条规范化后相同且不少于 12 字的文案。仅作敏感性分析，保留原始数据。";
+        more =
+          "<h3>排除明细</h3>" +
+          table(["采集时间", "ID", "原因", "片段"], r.flags);
+      } else {
+        const explain = (label, t) =>
+          `<div><b>${label} · ${t.usable} 个有效时点</b><p>${t.split ? `候选分界 ${short(t.split[0])}，均值 ${t.split[1]}% → ${t.split[2]}%，解释样本波动 ${t.split[3]}%。` : "有效时点不足或序列无变化。"}<br>${t.fit ? `事件即时差 ${t.fit[0]} 个百分点，斜率 ${t.fit[1]} → ${t.fit[2]} 个百分点/天。` : r.event ? "事件两侧数据不足。" : "选择事件时间可估计前后趋势。"}</p></div>`;
+        summary = explain("全量", r.raw) + explain("筛后", r.clean);
+        const markers = [];
+        if (r.raw.split)
+          markers.push({
+            xAxis: times.indexOf(r.raw.split[0]),
+            name: "候选分界",
+          });
+        if (r.event && r.event >= d.a && r.event <= d.b)
+          markers.push({
+            xAxis: times.findIndex((t) => t >= r.event),
+            name: "事件后首次观察",
+            lineStyle: { color: "#dc6343" },
+          });
+        if (markers.length === 2 && markers[0].xAxis === markers[1].xAxis) {
+          markers.pop();
+          markers[0].name = "候选分界 / 事件后首次观察";
+        }
+        series[0].markLine = {
+          symbol: "none",
+          data: markers,
+          label: { formatter: "{b}", position: "insideStartTop" },
+        };
+        note =
+          "每次至少 5 条已标评论，两侧各至少 4 个有效时点。候选分界按两段均值拟合，事件回归按真实时间，折线按观察顺序等距。结果仅供排查，不证明因果或显著性。";
+      }
+    }
+    $("studySummary").innerHTML = summary;
+    $("studyNote").textContent = note;
+    $("studyData").innerHTML = table(head, rows) + more;
+    $("studyCSV").onclick = () => saveTable(title + ".csv", [head, ...rows]);
+    const node = $("studyPlot");
+    node.replaceChildren();
+    node.setAttribute("aria-label", title);
+    const empty =
+      !rows.length ||
+      (i === 4 &&
+        !r.raw.split &&
+        !r.raw.fit &&
+        !r.clean.split &&
+        !r.clean.fit) ||
+      (i === 2 && rows.every((x) => !x[2]));
+    $("studyPNG").disabled = empty;
+    if (empty) {
+      node.textContent = "当前区间缺少可比数据，请检查时点与点赞字段。";
+      return;
+    }
+    const cat = {
+      type: "category",
+      data: categories,
+      axisLabel: {
+        width: horizontal ? 130 : 110,
+        overflow: "truncate",
+        color: "#545875",
+      },
+    };
+    pulsePlot = echarts.init(
+      node,
+      null,
+      forDeck ? { width: 1120, height: 448 } : {},
+    );
+    pulsePlot.setOption({
+      animation: false,
+      backgroundColor: "#fff",
+      color: [
+        "#624bd6",
+        "#079785",
+        "#e17a43",
+        "#487cd4",
+        "#b75080",
+        "#ae8525",
+        "#364965",
+        "#59994b",
+        "#9b6bcc",
+        "#5cbace",
+      ],
+      title: {
+        text: title + "   ·   " + short(d.a) + " — " + short(d.b),
+        left: 8,
+        top: 6,
+        textStyle: { fontSize: 14, color: "#292449" },
+      },
+      legend: {
+        type: forDeck ? "plain" : "scroll",
+        top: 40,
+        textStyle: { fontSize: 11 },
+      },
+      grid: {
+        top: forDeck && i === 0 ? 116 : 86,
+        left: 18,
+        right: 32,
+        bottom: 18,
+        containLabel: true,
+      },
+      tooltip: { trigger: "axis", renderMode: "richText", confine: true },
+      xAxis: horizontal ? value : cat,
+      yAxis: horizontal ? cat : value,
+      series,
+    });
+    if (forDeck) {
+      const summaryText = $("studySummary").textContent;
+      const caption =
+        i === 4 && r.raw.fit
+          ? "全量即时差 " +
+            r.raw.fit[0] +
+            " 个百分点" +
+            (r.clean.fit ? "，筛后 " + r.clean.fit[0] + " 个百分点" : "") +
+            "。按真实时间拟合，不能单独证明因果。"
+          : note;
+      const notes = [
+        note,
+        summaryText,
+        "事件时间 " + (r.event || "未指定"),
+        "手动排除 " + filters.omit,
+        ...[head, ...rows].map((row) => row.map((v) => v ?? "—").join(" | ")),
+      ].join("\n");
+      return {
+        title,
+        caption,
+        source,
+        notes,
+        img: pulsePlot.getDataURL({ pixelRatio: 2 }),
+      };
+    }
+    $("studyPNG").onclick = () => {
+      const a = document.createElement("a");
+      a.href = pulsePlot.getDataURL({ pixelRatio: 2 });
+      a.download = title + ".png";
+      a.click();
+    };
+  }
+  draw(tab);
 }

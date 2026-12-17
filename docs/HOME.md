@@ -1,5 +1,6 @@
-# Winnie 的本地工作台 · 1.12 试用版
+# Winnie 的本地工作台 · 1.13 试用版
 
+[评论研究、模拟数据与独立报告](COMMENT_STUDY.md)
 [复采对比与工具搜索](PULSE.md)
 [季度追踪、任务质量与草稿恢复](TRACKER.md) · 按 ⌘ K 或 Ctrl K 快速跳转。
 [来源中心、平台覆盖与工作台导航](COVERAGE.md)

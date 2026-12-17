@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import json, threading, shutil
+import json, threading, shutil, zipfile
 from playwright.sync_api import sync_playwright
 from workspace import serve, ROOT, open_db, monitor
 
@@ -41,6 +41,49 @@ with TemporaryDirectory() as tmp, serve(
             )
         )
         assert "新增 1" in monitor.scan(db, Path(tmp))
+    path = Path(tmp) / "inbox" / "A · 活动模拟__评论.json"
+    samples = []
+    phrases = [
+        "活动前买贵了",
+        "工费超预算",
+        "链子太细",
+        "柜台没有现货",
+        "线上能补差吗",
+        "有同款手链吗",
+        "叠戴很合适",
+        "很适合送朋友",
+        "领券后便宜不少",
+        "补差成功",
+        "配礼盒很漂亮",
+        "门店服务不错",
+    ]
+    for i in range(12):
+        rows = [
+            dict(
+                comment_id=f"p{j}",
+                content=("联系我领券" if j >= 12 else phrases[j]),
+                sentiment=(1 if j >= 6 else -1 if j < 4 else 0),
+                likes=(15 - j) * 2 + i * (1 + (j * 5) % 8),
+                published="",
+            )
+            for j in range((8 + i % 2) if i < 6 else (14 + i % 3))
+            if not (i >= 8 and j in (1, 8)) and not (i == 11 and j == 13)
+        ]
+        path.write_text(
+            json.dumps(
+                dict(
+                    schema="studio.comments.1",
+                    url="https://www.xiaohongshu.com/explore/" + "b" * 24,
+                    captured_at=f"2026-08-{10+i}T09:30:00+08:00",
+                    rows=rows,
+                )
+            )
+        )
+        assert "新增 1" in monitor.scan(db, Path(tmp))
+        samples.append(path.read_bytes())
+    with zipfile.ZipFile(out / "pulse-demo.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for i, raw in enumerate(samples):
+            z.writestr(f"七夕评论模拟__{i+1:02}.json", raw)
     db.close()
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     p = browser.new_page(viewport={"width": 1440, "height": 1080})
@@ -68,6 +111,31 @@ with TemporaryDirectory() as tmp, serve(
     p.get_by_role("button", name="项目体检", exact=True).click()
     p.locator("#pulseResult h2").wait_for()
     assert "七夕" in p.locator("#pulseProject").inner_text()
+    p.select_option("#pulseProject", "A · 活动模拟")
+    p.locator("#studyPlot canvas").wait_for()
+    for i in [1, 2, 3, 4]:
+        p.click(f'[data-study="{i}"]')
+        p.locator("#studyPlot canvas").wait_for()
+    p.fill("#studyEvent", "2026-08-16T00:00")
+    p.click("#studyGo")
+    p.wait_for_function(
+        "document.querySelector('#studySummary')?.innerText.includes('事件即时差')"
+    )
+    p.locator("#pulseResult").evaluate("e=>e.scrollIntoView()")
+    p.screenshot(path=out / "event-study.png")
+    for key in ("PNG", "CSV"):
+        with p.expect_download() as file:
+            p.click("#study" + key)
+        assert file.value.path().stat().st_size > 200
+    with p.expect_download() as deck:
+        p.click("#studyDeck")
+    deck.value.save_as(out / "comments.pptx")
+    from pptx import Presentation
+
+    slides = Presentation(out / "comments.pptx").slides
+    assert (
+        len(slides) == 5 and "事件即时差" in slides[4].notes_slide.notes_text_frame.text
+    )
     jump("增瀑")
     p.wait_for_function(
         "document.querySelector('#chartTitle')?.textContent==='增量利润瀑布'"

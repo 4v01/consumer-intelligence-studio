@@ -820,3 +820,53 @@ body footer {
 #pulseResult td {
   white-space: nowrap;
 }
+#pulseStudy {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.studyNav,
+#studyParams,
+#studySummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.studyNav {
+  padding: 6px;
+  background: #f2f0fd;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+.studyNav button {
+  background: transparent;
+  color: #585273;
+  border: 0;
+  font-weight: 600;
+  flex: auto;
+}
+.studyNav button[aria-pressed="true"] {
+  background: white;
+  color: #5c43c1;
+  box-shadow: 0 2px 6px #35275b1c;
+}
+#studySummary > div {
+  flex: 1;
+  min-width: 220px;
+  background: #f6f8fe;
+  padding: 12px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+#studySummary p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+#studyPlot {
+  height: 350px;
+  width: 100%;
+  margin-top: 12px;
+}
+#pulseStudy details {
+  margin: 16px 0;
+}

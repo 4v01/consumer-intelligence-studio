@@ -4,7 +4,7 @@ from contextlib import closing
 import hashlib, json, os, threading
 from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, build_opener, HTTPRedirectHandler
+from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 from urllib.parse import urlsplit
 from . import feeds, pulse, fieldwork, warehouse
 
@@ -19,6 +19,29 @@ class NoRedirect(HTTPRedirectHandler):
 def fetch(job):
     url = job["url"]
     u = urlsplit(url)
+    if job.get("adapter") == "xhs-comments" and u.scheme == "http":
+        import re
+        from urllib.parse import parse_qs
+
+        q = parse_qs(u.query, keep_blank_values=True, strict_parsing=True)
+        source, root, _ = fieldwork.identity(job["post_url"])
+        if not (
+            re.fullmatch(r"127[.]0[.]0[.]1:[0-9]{1,5}", u.netloc)
+            and u.port
+            and u.path == "/xhs/comments"
+            and not u.fragment
+            and not job.get("token_env")
+            and source == "小红书"
+            and q.get("id") == [root[5:]]
+            and set(q) <= {"id", "limit"}
+            and len(q.get("limit", ["20"])) == 1
+            and 1 <= int(q.get("limit", ["20"])[0]) <= 100
+        ):
+            raise ValueError("local source")
+        with build_opener(ProxyHandler({}), NoRedirect).open(
+            url, timeout=20
+        ) as response:
+            return response.read(MAX + 1)
     if u.scheme != "https" or not u.hostname or u.username or u.password:
         raise ValueError("HTTPS required")
     headers = {"Accept": "application/json"}
@@ -32,6 +55,10 @@ def fetch(job):
 
 def failure_hint(exc):
     """Never include response bodies, addresses, tokens or row content in the UI."""
+    if str(exc) == "crawler-no-account":
+        return "Crawler 未配置可用账号（业务码 3），未取得评论"
+    if str(exc) == "local source":
+        return "核对本机 Crawler 地址、作品编号与条数"
     if isinstance(exc, HTTPError):
         return f"HTTP {exc.code} · 检查接口授权、限额及服务状态"
     if isinstance(exc, (URLError, TimeoutError)):

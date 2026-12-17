@@ -1529,63 +1529,9 @@ function renderTray() {
     $("tray").append(chip);
   });
 }
-async function writePpt() {
-  const deck = new PptxGenJS();
-  deck.layout = "LAYOUT_WIDE";
-  deck.author = "Consumer Intelligence Studio";
-  carton.forEach((c, i) => {
-    const slide = deck.addSlide();
-    slide.addNotes(c.notes);
-    function text(value, x, y, w, h, size, color, bold = false) {
-      slide.addText(String(value), {
-        x,
-        y,
-        w,
-        h,
-        fontFace: "PingFang SC",
-        fontSize: size,
-        bold,
-        color,
-        margin: 0,
-        fit: "shrink",
-        breakLine: false,
-      });
-    }
-    text(
-      "STUDIO     /     INSIGHTS                                         " +
-        String(i + 1).padStart(2, "0"),
-      0.65,
-      0.2,
-      12,
-      0.28,
-      11,
-      "197761",
-      true,
-    );
-    text(c.title, 0.65, 0.53, 12, 0.52, 25, "163B35", true);
-    text(c.source, 0.65, 1.07, 12, 0.34, 11, "49605F");
-    slide.addImage({
-      data: c.img,
-      x: 0.66,
-      y: 1.48,
-      w: 12,
-      h: 4.8,
-      altText: c.title,
-    });
-    slide.addShape(deck.ShapeType.roundRect, {
-      x: 0.6,
-      y: 6.35,
-      w: 12.1,
-      h: 0.91,
-      fill: { color: "E9F6F0" },
-      line: { transparency: 100 },
-      radius: 0.12,
-    });
-    text(c.caption, 0.86, 6.39, 11.55, 0.82, 14, "174A3F", true);
-  });
-  await deck.writeFile({ fileName: "Studio-Insights.pptx" });
+function writePpt() {
+  return exportChartPages(carton, "Studio-Insights.pptx");
 }
-
 function watchDesk() {
   const current = data.events?.find((e) => e.id === data.eid);
   const rulesKey = "watch-rule-" + data.eid + "-" + current?.created;
