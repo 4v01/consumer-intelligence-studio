@@ -17,6 +17,7 @@ from consumer_intelligence import (
     feeds,
     discovery,
     campaign,
+    coverage,
     brand,
     monitor,
 )
@@ -404,6 +405,9 @@ class Handler(BaseHTTPRequestHandler):
             "/pptxgen.min.js",
             "/studio.js",
             "/studio.css",
+            "/shell.css",
+            "/shell.js",
+            "/sources.js",
         }:
             base = ROOT / ("third_party" if ".min." in path else "examples/web")
             return self.send(
@@ -473,6 +477,8 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if path == "/stats":
                 return self.send(intake.stats(db))
+            if path == "/coverage":
+                return self.send(coverage.summary(db, params.get("project", [""])[0]))
             if path == "/samples":
                 return self.send(samples(db))
             kind = path.lstrip("/")

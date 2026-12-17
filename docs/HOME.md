@@ -1,4 +1,6 @@
-# Winnie 的本地工作台 · 1.9 试用版
+# Winnie 的本地工作台 · 1.10 试用版
+
+[来源中心、平台覆盖与工作台导航](COVERAGE.md)
 
 [图表、问卷、预警和媒体识别](ATELIER.md) · [模拟问卷模板](brand-demo.csv)
 

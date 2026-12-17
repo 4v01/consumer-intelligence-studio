@@ -352,18 +352,39 @@
     }
   </style>
   <link rel="stylesheet" href="/studio.css">
-  <header>
-    <div class="logo"><i>◈</i>Studio</div>
+  <link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
+  <header hidden>
     <nav>
       <button class="active" onclick="view(0)">工作台</button
       ><button onclick="view(1)">研究项目</button
       ><button onclick="view(2)">数据仓库</button>
-      <button onclick="location.href='/lab'">活动研究 · MKT</button>
+      <button onclick="view(3)">来源中心</button>
     </nav>
-    <small class="user">Winnie　 /　 Local</small>
+
   </header>
   <main>
-    <div class="row intro">
+    <div class="row intro"><svg class="vista" viewBox="0 0 720 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="haze"><stop stop-color="#efeeff" stop-opacity="0"/><stop offset="1" stop-color="#b2befc"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#ffd590"/><stop offset="1" stop-color="#ff8f84"/></linearGradient>
+<linearGradient id="hills" x2="1" y2="1"><stop stop-color="#9988f3"/><stop offset="1" stop-color="#4d42bd"/></linearGradient>
+<linearGradient id="wash"><stop stop-color="#efeeff"/><stop offset=".37" stop-color="#efeeff" stop-opacity="0"/></linearGradient>
+<path id="glint" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10" fill="#fff"/>
+</defs>
+<path fill="url(#haze)" d="M0 0h720v250H0z"/>
+<circle cx="535" cy="130" r="110" fill="#ffeedb" opacity=".26"/><circle cx="535" cy="130" r="87" fill="#fff3df" opacity=".45"/><circle cx="535" cy="130" r="68" fill="url(#dusk)"/>
+<path fill="#fff" opacity=".75" d="M501 97q25-12 40-4 26-32 50-7 25-1 38 11ZM200 128q10-10 26-8 26-31 54 1 26-6 40 7Z"/>
+<path fill="#b4a7ff" d="M0 242Q170 206 282 141C379 79 398 188 532 148S662 89 720 106V250H0Z"/>
+<path fill="#876de9" d="M0 250Q206 124 366 178C485 207 548 93 720 171v79Z"/>
+<path fill="#5341c1" d="M90 250c148-59 211-73 341-53S625 129 720 137v113Z"/>
+<path fill="url(#hills)" d="M260 250q223-93 329-75t131-3v78Z"/>
+<path fill="#332e8c" d="M420 250q168-64 300-45v45Z"/>
+<path d="M99 168Q290 236 330 99T210 99Q177 164 410 52" fill="none" stroke="white" stroke-dasharray="4 5" stroke-width="2" opacity=".86"/>
+<g class="kite"><path fill="#fff" d="m377 49 94-29-60 58-3-21Z"/><path fill="#6752d2" d="m399 56 72-36-60 58Z"/><path fill="#fff" d="m405 60 66-40-33 59Z"/></g>
+<use href="#glint" x="170" y="86"/><use href="#glint" x="514" y="43"/><use href="#glint" x="654" y="128"/><use href="#glint" x="369" y="132"/>
+<path fill="url(#wash)" d="M0 0h720v250H0z"/>
+</svg>
+
       <div>
         <div class="tag" id="date"></div>
         <h1 id="title"></h1>
@@ -374,6 +395,7 @@
         ><button class="dark" onclick="start()">＋ 新建研究 / 导入</button>
       </div>
     </div>
+    <section id="sources" hidden></section>
     <section id="market">
       <div class="row">
         <h2>市场概览</h2>
@@ -386,8 +408,9 @@
       </div>
     </section>
     <div id="launch" class="launch">
-      <a href="/lab#charts"><span class="eyebrow">01　/　CHART ATELIER</span><strong>图表与 Deck　↗</strong><span>活动洞察 · 情景推演 · 一键出稿</span><svg viewBox="0 0 160 82" aria-hidden="true"><path d="M2 76Q48 -22 85 48T158 14" stroke="#55bb9c" fill="none" stroke-width="16"/><path d="M5 62Q40 97 88 28T157 65" stroke="#ffc488" stroke-width="7" fill="none"/></svg></a>
-      <a href="/lab#game"><span class="eyebrow">02　/　PLAYGROUND</span><strong>星愿预测局　↗</strong><span>五轮概率挑战 · 练练判断力</span><svg viewBox="0 0 160 82" aria-hidden="true"><ellipse cx="82" cy="41" rx="70" ry="20" stroke="#7e65bc" stroke-width="2" fill="none" transform="rotate(-20 82 41)"/><path d="M80 0Q84 35 118 40Q84 45 80 82Q74 45 42 40Q76 35 80 0" fill="#7852c8"/><circle cx="134" cy="11" r="8" fill="#fb945e"/></svg></a></div>
+      <a href="#sources" onclick="view(3);return false"><span class="eyebrow">DATA　 /　01</span><strong>来源中心　↗</strong><span>平台覆盖与缺失检查</span><svg viewBox="0 0 130 96" aria-hidden="true"><g fill="none" stroke="#6e5bd7" stroke-width="4"><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(32 66 50)"/><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(-32 66 50)"/></g><circle cx="66" cy="50" r="11" fill="#8975ff"/><circle cx="103" cy="22" r="7" fill="#ff9360"/></svg></a>
+      <a href="/lab#charts"><span class="eyebrow">REPORT　 /　02</span><strong>图表与 Deck　↗</strong><span>分析图表与汇报导出</span><svg viewBox="0 0 160 82" aria-hidden="true"><path d="M2 76Q48 -22 85 48T158 14" stroke="#55bb9c" fill="none" stroke-width="16"/><path d="M5 62Q40 97 88 28T157 65" stroke="#ffc488" stroke-width="7" fill="none"/></svg></a>
+      <a href="/lab#game"><span class="eyebrow">PLAY　 /　03</span><strong>星愿预测局　↗</strong><span>五轮概率练习</span><svg viewBox="0 0 160 82" aria-hidden="true"><ellipse cx="82" cy="41" rx="70" ry="20" stroke="#7e65bc" stroke-width="2" fill="none" transform="rotate(-20 82 41)"/><path d="M80 0Q84 35 118 40Q84 45 80 82Q74 45 42 40Q76 35 80 0" fill="#7852c8"/><circle cx="134" cy="11" r="8" fill="#fb945e"/></svg></a></div>
     <div id="pulse"></div>
     <section id="storage" hidden>
       <div id="assets"></div>
@@ -516,7 +539,7 @@
         </div>
       </article>
     </section>
-    <div class="row">
+    <div class="row" id="listTitle">
       <h2 id="heading">最近研究</h2>
       <input
         type="search"
@@ -528,7 +551,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.5 试用版</small
+      <small>Consumer Intelligence Studio · 1.10</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>
@@ -541,7 +564,8 @@
     <div id="error" role="alert"></div>
   </dialog>
   <div id="toast" hidden role="status"></div>
-  <script>
+  <script src="/sources.js"></script><script>
+    shell(false);
     const $ = (id) => document.getElementById(id),
       esc = (s) =>
         String(s ?? "").replace(
@@ -579,6 +603,11 @@
     }
     function view(n) {
       page = n;
+      document.body.dataset.view=n;
+      $("sources").hidden=n!==3;
+      $("listTitle").hidden=$("list").hidden=n===3;
+      if(n===3 && loadedOnce) loadCoverage();
+      history.replaceState(null,"",["/","/#projects","/#warehouse","/#sources"][n]);
       if (n === 2) inventory();
       $("search").value = "";
       $("market").hidden = n !== 0;
@@ -587,15 +616,16 @@
       document
         .querySelectorAll("nav button")
         .forEach((b, i) => b.classList.toggle("active", n === i));
-      $("title").textContent = ["你好，Winnie", "研究项目", "数据仓库"][n];
-      $("heading").textContent = ["最近研究", "项目与批次", "样本清单"][n];
+      $("title").textContent = ["你好，Winnie", "研究项目", "数据仓库","来源中心"][n];
+      $("heading").textContent = ["最近研究", "项目与批次", "样本清单",""][n];
       render();
     }
     function render() {
       const latest = items[0];
       const pulse = $("pulse");
       pulse.hidden = page !== 0 || !latest;
-      if (latest) {
+      pulse.replaceChildren();
+      if (!pulse.hidden) {
         const labeled = latest.eligible ?? (latest.count - latest.missing);
         const desc = latest.manual
           ? "人工复核 #" + latest.manual + " · 待复核 " + latest.pending + " 条"
@@ -633,8 +663,8 @@
             .map(
               (
                 i,
-              ) => `<article class="row"><div><div class="tag">BATCH ${i.id}　·　${i.created.slice(0, 10)}</div><h2>${esc(i.name)}</h2><small>${i.count} 条记录　·　${i.run ? "回传 #" + i.run : "原始样本"}</small></div>
-<div class="group"><span class="pill">${i.manual || i.run ? i.pending + " 条待复核" : i.missing + " 条待标注"}</span><button onclick="openReview(${i.id},${i.run || 0})">人工复核</button><button onclick="start(${i.id})">追加批次</button><button class="dark" onclick="detail(${i.id})">打开 →</button></div></article>`,
+              ) => `<article class="row"><div><div class="tag">BATCH ${i.id}　·　${i.created.slice(0, 10)}</div><h2>${esc(i.name)}</h2><small>${i.count} 条记录　·　${i.manual ? "人工复核 #" + i.manual : i.run ? "回传 #" + i.run : "原始样本"}</small></div>
+<div class="group"><span class="pill">${i.pending!=null ? i.pending + " 条待复核" : i.missing + " 条待标注"}</span><button onclick="openReview(${i.id},${i.run || 0})">人工复核</button><button onclick="start(${i.id})">追加批次</button><button class="dark" onclick="detail(${i.id})">打开 →</button></div></article>`,
             )
             .join("") || "<p>未找到匹配项目</p>") +
           (!page && shown.length > 4
@@ -644,7 +674,9 @@
     }
     async function load() {
       items = await api("samples");
+      loadedOnce=true;
       render();
+      if(page===3) loadCoverage();
     }
     function closeModal() {
       $("modal").close();
@@ -842,7 +874,9 @@
       day: "numeric",
       weekday: "long",
     });
-    view(0);
+    let loadedOnce=false;
+    const landing=location.hash;
+    view(({ "#sources":3, "#warehouse":2, "#projects":1 })[landing]??0);
     load();
     prices();
     setInterval(() => prices(), 900000);

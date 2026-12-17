@@ -241,6 +241,8 @@
     }
   </style>
   <link rel="stylesheet" href="/studio.css" />
+  <link rel="stylesheet" href="/shell.css" />
+  <script src="/shell.js"></script>
   <header class="spread">
     <a href="/"><b>◈ Studio</b>　 /　返回工作台</a
     ><select id="sid" aria-label="研究项目"></select>
@@ -353,6 +355,11 @@
           工作台服务运行时生效，关闭网页仍可扫描。停止定时不会中断本轮。数据目录如下。
         </p>
         <code id="folder"></code>
+        <div id="failures"></div>
+        <details>
+          <summary>此前 9 轮记录 · 每轮最多列出 50 个失败项</summary>
+          <div id="recentJobs"></div>
+        </details>
         <p>
           用「项目名__日期.jsonl」命名文件。也支持 CSV、JSON 和 XLSX。至少提供
           source、external_id 和 content，可加入 pub_time、author_id
@@ -427,6 +434,36 @@
     }
     function go(n) {
       tab = n;
+      history.replaceState(
+        null,
+        "",
+        "/lab" +
+          [
+            "",
+            "#review",
+            "#forecast",
+            "#calc",
+            "#jobs",
+            "#charts",
+            "#game",
+            "#signals",
+            "#media",
+          ][n],
+      );
+      document.querySelector("main h1").textContent = [
+        "活动研究",
+        "来源复核",
+        "预期记录",
+        "投放试算",
+        "后台采集",
+        "图表与 Deck",
+        "星愿预测局",
+        "预警与来源",
+        "媒体 OCR",
+      ][n];
+      document.querySelector("#events").parentElement.hidden = [
+        3, 4, 6, 8,
+      ].includes(n);
       [
         "summary",
         "review",
@@ -603,7 +640,7 @@
         esc(e.brand) +
         '</p><div class="metrics">' +
         metrics +
-        '</div><div class="grid"><article><h2>每日提及　<small>浅绿 全量　深绿 严格口径　黄色 事件日</small></h2><div class="chart">' +
+        '</div><div class="grid"><article><h2>每日提及　<small>浅紫 全量　深紫 严格口径　黄色 事件日</small></h2><div class="chart">' +
         chart +
         "</div><small>横轴为相对天数。0 表示未观测到提及，可能缺采或窗口未结束。</small></article><article><h2>严格口径 · 讨论构成</h2>" +
         table(
@@ -872,6 +909,20 @@
         (j.running ? "扫描中 · " : "") +
         j.last;
       $("folder").textContent = j.inbox;
+      const errors = j.recent[0]?.errors || [];
+      $("failures").innerHTML = errors.length
+        ? table(["未入库的来源", "检查建议"], errors)
+        : "";
+      $("recentJobs").innerHTML =
+        j.recent.slice(1)
+          .map(
+            (r) =>
+              "<p>" +
+              esc(r.summary) +
+              "</p>" +
+              (r.errors.length ? table(["来源", "原因"], r.errors) : ""),
+          )
+          .join("") || "<p>暂无运行记录</p>";
       $("run").disabled = j.running;
       if (j.running && tab === 4) setTimeout(() => monitor(), 1200);
     }
@@ -887,10 +938,21 @@
     document
       .querySelectorAll("nav button")
       .forEach((b, i) => (b.onclick = () => go(i)));
+    shell(true);
     document.querySelector("nav").inert = false;
     go(
       tab ||
-        (location.hash === "#charts" ? 5 : location.hash === "#game" ? 6 : 0),
+        ({
+          "#charts": 5,
+          "#game": 6,
+          "#media": 8,
+          "#jobs": 4,
+          "#signals": 7,
+          "#review": 1,
+          "#forecast": 2,
+          "#calc": 3,
+        }[location.hash] ??
+          0),
     );
     load();
   </script>
