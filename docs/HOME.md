@@ -1,4 +1,4 @@
-# Winnie 的本地工作台 · 1.13 试用版
+# Winnie 的本地工作台 · 1.14 试用版
 
 [评论研究、模拟数据与独立报告](COMMENT_STUDY.md)
 [复采对比与工具搜索](PULSE.md)
@@ -15,15 +15,22 @@
 
 ## 在 Mac 上启动
 
-先安装 Python 3.12。打开终端，进入项目的 engine 文件夹。第一次使用时执行以下命令。
+下载解压项目，双击 **Start-Studio.command**。首次启动会准备依赖，推荐 Python 3.12。保留启动窗口，关闭时按 Control+C。工作台使用本机 8766 端口。
+
+[官网登录与自动入库图解](LOGIN.md)
+
+<details><summary>高级 · 手动安装与启动</summary>
+
+在项目的 engine 文件夹中执行以下命令。未安装 Chrome 的电脑还需要 Playwright 的 Chromium 浏览器。
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[report]'
+.venv/bin/python -m pip install -e '.[report,browser]'
+.venv/bin/python -m playwright install chromium
 .venv/bin/python examples/workspace.py --open
 ```
 
-以后可双击仓库根目录的 Start-Studio.command。若解压文件没有执行权限，可在 engine 目录运行上面最后一行。服务在本机 8766 端口运行，使用期间保留终端，按 Control+C 停止。原案例服务仍使用 8765。
+</details>
 
 ## 从一份文件到一页报告
 

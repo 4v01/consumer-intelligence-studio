@@ -870,3 +870,95 @@ body footer {
 #pulseStudy details {
   margin: 16px 0;
 }
+#guideBox {
+  background: linear-gradient(140deg, #f2efff, #f9fbff 58%, #effbf7);
+  border: 1px solid #e0def4;
+  margin: 18px 0;
+}
+#guideBox h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+  margin: 9px 0;
+}
+#guideBox small {
+  display: block;
+  line-height: 1.65;
+  color: #656684;
+  margin: 10px 0 16px;
+}
+#guideBox .tag {
+  color: #6343c8;
+}
+#guideForm {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+#guideForm label {
+  margin: 0;
+}
+#guideForm :is(input:not([type="checkbox"]), select) {
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+}
+#guideSearch,
+#guidePost,
+#guideForm > label:last-child {
+  grid-column: 1/-1;
+}
+#guideSearch .group {
+  margin-top: 12px;
+  gap: 16px;
+}
+#guideForm input[type="checkbox"] {
+  display: inline-block;
+  vertical-align: middle;
+  width: auto;
+  accent-color: #694ee5;
+}
+#guideStatus:not(:empty) {
+  margin-top: 12px;
+  padding: 12px;
+  background: #fff;
+  border-radius: 12px;
+  color: #514098;
+}
+#guideStatus.issue {
+  color: #964128;
+}
+#guideLinks:not(:empty) {
+  margin-top: 10px;
+}
+#manualCapture summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  #guideForm {
+    grid-template-columns: 1fr;
+  }
+}
+#guideForm label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+#guideSearch label:has(input[type="checkbox"]) {
+  background: white;
+  border: 1px solid #dddaf3;
+  padding: 7px 14px;
+  border-radius: 12px;
+}
+#guideForm input[type="checkbox"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}

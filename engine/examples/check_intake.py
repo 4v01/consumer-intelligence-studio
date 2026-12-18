@@ -55,11 +55,13 @@ def exercise(folder, server, out):
             tab.screenshot(path=str(out / (name + ".png")), animations="disabled")
 
         click("采集")
+        tab.click("#manualCapture summary")
         click("回放 421 条历史记录")
         tab.get_by_text("421 → 421").wait_for()
         assert "106" in tab.inner_text("#assets") and "315" in tab.inner_text("#assets")
         snap("warehouse")
         click("采集")
+        tab.click("#manualCapture summary")
         tab.fill("#projectName", "SOINLOVE · 双平台模拟验收")
         tab.locator("#form [type=file]").set_input_files(source)
         tab.locator("#pick1").wait_for()

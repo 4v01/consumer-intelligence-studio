@@ -99,7 +99,7 @@ function connectSource(r, project) {
   modal(
     r.name + " · 数据接入",
     `
- <p id="sourceNote"></p><div class="group">${single ? '<a href="/collector.zip">下载单页扩展 ↓</a>' : native ? '<button id="nativeCollect" class="dark">打开扩展采集入口</button>' : ""}<button id="sourceUpload">导入已有文件</button><a href="/lab#jobs">后台接入 ↗</a><button id="sourceTemplate">下载字段模板</button></div><h3>字段口径</h3><p>平台、原帖 ID 和正文或标题必填。评论沿用原帖 ID，填写评论 ID 和父评论 ID。建议补齐发布时间，区分关键词、账号和指定页面。模板中的示例编号与文字请替换。</p>`,
+ <p id="sourceNote"></p><div class="group">${single ? '<a href="/collector.zip">下载单页扩展 ↓</a>' : native ? '<button id="nativeCollect" class="dark">打开登录采集与扩展</button>' : ""}<button id="sourceUpload">导入已有文件</button><a href="/lab#jobs">后台接入 ↗</a><button id="sourceTemplate">下载字段模板</button></div><h3>字段口径</h3><p>平台、原帖 ID 和正文或标题必填。评论沿用原帖 ID，填写评论 ID 和父评论 ID。建议补齐发布时间，区分关键词、账号和指定页面。模板中的示例编号与文字请替换。</p>`,
   );
   $("sourceNote").textContent = single
     ? "打开" +
@@ -121,6 +121,10 @@ function connectSource(r, project) {
     $("nativeCollect").onclick = () => {
       collectPanel();
       $("projectName").value = project;
+      if (project) $("guideName").value = project;
+      document
+        .querySelectorAll("#guideSearch [type=checkbox]")
+        .forEach((c) => (c.checked = c.value === r.name));
     };
   $("sourceUpload").onclick = () => {
     start();
@@ -169,9 +173,9 @@ function connectSource(r, project) {
       ],
     ]);
 }
-async function pulseOpen() {
-  const prior = $("pulseProject").value,
-    post = $("pulsePost").value;
+async function pulseOpen(target) {
+  const prior = target?.project || $("pulseProject").value,
+    post = target?.post || $("pulsePost").value;
   const rows = await api("pulse", { list: true });
   const projects = [
     ...new Set(["", ...items.map((r) => r.name), ...rows.map((r) => r[0])]),
@@ -668,4 +672,86 @@ function renderStudy(d, filters, tab) {
     };
   }
   draw(tab);
+}
+
+function setupGuide() {
+  const box = $("guideBox");
+  let timer,
+    seq = 0,
+    active = false;
+  $("guideMode").onchange = () => {
+    const post = $("guideMode").value === "post";
+    $("guideSearch").hidden = post;
+    $("guidePost").hidden = !post;
+  };
+  async function call(action = "status") {
+    clearTimeout(timer);
+    const n = ++seq;
+    $("guideStart").disabled = true;
+    try {
+      const body = { action };
+      if (action === "start") {
+        Object.assign(body, {
+          project: $("guideName").value,
+          keyword: $("guideTerm").value,
+          post: $("guideMode").value === "post" ? $("guideUrl").value : "",
+          remember: $("guideKeep").checked,
+          sites: [...box.querySelectorAll("#guideSearch input:checked")].map(
+            (c) => c.value,
+          ),
+        });
+        if ($("guideMode").value === "post" && !body.post.trim())
+          throw Error("请粘贴完整作品链接。");
+      }
+      const d = await api("guided", body);
+      if (n !== seq || !box.isConnected) return;
+      $("guideStatus").textContent = d.message
+        ? d.project + " · " + d.message
+        : "";
+      $("guideStatus").classList.toggle("issue", d.phase === "paused");
+      $("guideForm").disabled = d.running;
+      $("guideStart").hidden = d.running;
+      $("guideStop").hidden = !d.running;
+      $("guideNext").hidden = d.phase !== "waiting";
+      $("guideLinks").replaceChildren();
+      for (const row of d.results) {
+        const b = document.createElement("button");
+        b.textContent =
+          row.site +
+          (row.sample
+            ? " · " +
+              row.works +
+              " 篇作品" +
+              (row.empty ? " · " + row.empty + " 篇待补" : "")
+            : " · " + row.comments + " 条新评论快照") +
+          " ↗";
+        b.onclick = async () => {
+          closeModal();
+          await load();
+          if (row.sample) detail(row.sample);
+          else {
+            view(2);
+            $("advanced").open = true;
+            tool("thread", {
+              project: d.project,
+              post: row.post?.replace("/note/", "/video/"),
+            });
+            $("advanced").scrollIntoView();
+          }
+        };
+        $("guideLinks").append(b);
+      }
+      if (d.running && $("modal").open) timer = setTimeout(() => call(), 950);
+      if (!d.running && active) await load();
+      active = d.running;
+    } catch (e) {
+      if (box.isConnected) $("guideStatus").textContent = e.message;
+    } finally {
+      if (n === seq && box.isConnected) $("guideStart").disabled = false;
+    }
+  }
+  $("guideStart").onclick = () => call("start");
+  $("guideStop").onclick = () => call("stop");
+  $("guideNext").onclick = () => call("resume");
+  call();
 }

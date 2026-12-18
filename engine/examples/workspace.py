@@ -27,6 +27,7 @@ from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence.quick_delivery import raw_snapshot
 from build_kit import extension
+from guided import Guided
 from build_quick_delivery import build_deck, render_quick
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -332,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < (64000000 if path == "/draft" else 24000000):
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
+            if path == "/guided":
+                return self.send(self.server.guided.control(req))
             with closing(open_db(folder)) as db:
                 if path == "/brand":
                     raw = (
@@ -538,6 +541,8 @@ class Handler(BaseHTTPRequestHandler):
 
 class StudioServer(ThreadingHTTPServer):
     def server_close(self):
+        if hasattr(self, "guided"):
+            self.guided.close()
         if hasattr(self, "monitor"):
             self.monitor.stop.set()
             self.monitor.wake.set()
@@ -550,6 +555,7 @@ def serve(folder, port):
     open_db(folder).close()
     server = StudioServer(("127.0.0.1", port), Handler)
     server.folder = folder
+    server.guided = Guided(folder, open_db)
     server.monitor = monitor.Monitor(folder, open_db)
     return server
 

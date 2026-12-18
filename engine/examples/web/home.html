@@ -554,7 +554,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.13</small
+      <small>Consumer Intelligence Studio · 1.14</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>
@@ -887,7 +887,23 @@
       modal(
         "采集 · 小红书与抖音",
         `
-<p>从公开搜索页选择作品，先核对再入库。不会自动登录或上传账号信息。</p>
+<article id="guideBox">
+<div class="tag">官网登录 · 自动归档</div>
+<h2>登录后，交给 Studio</h2>
+<p>按顺序打开专用窗口。请在官网扫码或登录，完成后窗口自动关闭。无需复制 Cookie 或安装扩展。</p>
+<fieldset id="guideForm">
+<label>研究项目<input id="guideName" value="SOINLOVE" maxlength="120"></label>
+<label>采集内容<select id="guideMode"><option value="search">关键词搜索 · 当前加载的作品</option><option value="post">单篇复采 · 可见评论</option></select></label>
+<div id="guideSearch"><label>搜索词<input id="guideTerm" value="SOINLOVE" maxlength="80"></label>
+<div class="group"><label><input type="checkbox" checked value="小红书"> 小红书</label><label><input type="checkbox" checked value="抖音"> 抖音</label></div></div>
+<label id="guidePost" hidden>小红书或抖音作品完整链接<input id="guideUrl" placeholder="https://www.xiaohongshu.com/explore/…"></label>
+<label><input type="checkbox" id="guideKeep"> 在这台私人电脑上记住登录状态</label>
+</fieldset>
+<small>默认关闭窗口即结束会话。勾选后由专用浏览器在本机保留登录状态，过期时需重新登录。遇安全验证会停止。</small>
+<div class="group"><button id="guideStart" class="dark">打开官网并采集</button><button id="guideNext" hidden>我已登录，继续</button><button id="guideStop" hidden>停止任务</button></div>
+<div id="guideStatus" role="status"></div><div id="guideLinks" class="group"></div>
+</article>
+<details id="manualCapture"><summary>更多方式 · 扩展、批量任务与历史文件</summary>
 <article><div class="tag">01　选择来源</div><div class="group"><input id="keyword" value="SOINLOVE" aria-label="关键词"><button onclick="searchSite(0)">小红书 ↗</button><button onclick="searchSite(1)">抖音 ↗</button></div>
 <p>解压后在 Chrome 扩展管理页面用「加载已解压的扩展程序」安装。小红书搜索结果页可启动「批量采集与历史回补」。单篇也可手动读取和识别封面。出现登录或验证要求时请停止。</p><a href="/collector.zip">下载采集扩展 ↓</a> <a href="/trial" target="_blank" rel="noopener">离线核对表 ↗</a></article>
 <article><div class="tag">02　核对作品</div><input style="width:100%" id="projectName" aria-label="项目名称" placeholder="研究项目名称">
@@ -895,8 +911,9 @@
 <p>历史归档会处理所选文件中的所有记录，忽略下方手动勾选。无文案的编号单独留存。缺发布时间的评论不参与时间窗口统计。</p>
 <button onclick="archiveFiles(this)">批量归档全部文件</button><p id="historyResult"></p>
 <div id="cards"></div></article>
-<div class="row"><small>没有可用搜索结果？使用 2024 年 iPhone 样本测试。</small><button onclick="capture('archive',this)">回放 421 条历史记录</button></div>`,
+<div class="row"><small>没有可用搜索结果？使用 2024 年 iPhone 样本测试。</small><button onclick="capture('archive',this)">回放 421 条历史记录</button></div></details>`,
       );
+      setupGuide();
     }
     function searchSite(i) {
       const term = encodeURIComponent($("keyword").value.trim());
@@ -1098,10 +1115,10 @@
         btn.disabled = false;
       }
     }
-    function tool(t) {
+    function tool(t, target) {
       for (const name of ["sql", "audit", "thread","insight","network"])
         $(name).hidden = t !== name;
-      if(t==="thread") pulseOpen();
+      if(t==="thread") pulseOpen(target);
       if(t==="network"){
         $("graphProject").replaceChildren(...[...new Map(items.map(i=>[i.name,i.id]))].map(([name,id])=>new Option(name,id)));
         $("graphProject").onchange=()=>{$("graphKind").value="auto";$("graphSeed").value="";exploreGraph()};

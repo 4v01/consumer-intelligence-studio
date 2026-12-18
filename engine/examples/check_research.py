@@ -56,6 +56,7 @@ with TemporaryDirectory() as tmp, serve(
     page.route("**/quote?*", lambda route: route.fulfill(json={"offline": True}))
     page.goto(f"http://127.0.0.1:{server.server_port}/")
     page.get_by_text("采集", exact=True).first.click()
+    page.click("#manualCapture summary")
     page.fill("#projectName", "七夕送礼 · 模拟研究")
     page.locator("#historyFiles").set_input_files(
         dict(

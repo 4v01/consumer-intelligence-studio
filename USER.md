@@ -1,5 +1,6 @@
 # Winnie 的操作与自主升级手册
 
+[Mac 双击启动与官网登录采集](docs/LOGIN.md) · 下文的离线案例可独立体验。
 ## 第一次打开，先复现一个数字
 
 1. 解压整个 ZIP。在 `delivery/` 中双击 **TU_Dashboard_Studio.html**。

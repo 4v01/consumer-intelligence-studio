@@ -4,7 +4,7 @@
 
 **从一条评论，到一页有依据的报告。**
 
-本地消费者研究工作台　·　Studio 1.13　 /　Chrome 试采扩展 1.9
+本地消费者研究工作台　·　Studio 1.14　 /　Chrome 试采扩展 1.9
 
 [启动指南](docs/HOME.md)　 ·　[下载示例 PPTX](delivery/Studio-Insights.pptx?raw=true)　 ·　[图表手册](docs/ATELIER.md)　 ·　[下载试采包](delivery/Studio-Field-Test.zip?raw=true)
 
@@ -24,16 +24,11 @@
 
 ## 第一次使用
 
-下载并解压 [完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)。推荐 Python 3.12，在项目根目录打开终端。
+在 Mac 上下载并解压[完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)，双击 **Start-Studio.command**。首次启动需要 Python 3.10 或更高版本及网络连接，推荐 Python 3.12。工作台会自动准备依赖。
 
-```sh
-cd engine
-python3 -m venv .venv
-.venv/bin/python -m pip install -e '.[report]'
-.venv/bin/python examples/workspace.py --open
-```
+打开 **采集**，选择平台，在专用窗口登录。也可直接试用模拟数据。[查看图解和常见问题](docs/LOGIN.md)
 
-以后在 Mac 上双击 [Start-Studio.command](Start-Studio.command)。首次试用无需社媒账号或模型密钥。打开 **图表与 Deck → 载入模拟问卷**，选一张图、写下结论，加入 Deck 并导出。
+[![官网登录采集](delivery/Studio-Guided.png)](docs/LOGIN.md)
 
 ## 从问题出发
 
