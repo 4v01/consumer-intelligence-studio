@@ -438,7 +438,18 @@ class Handler(BaseHTTPRequestHandler):
                 (ROOT / "examples/web/home.html").read_bytes(),
                 "text/html; charset=utf-8",
             )
+        if path.startswith("/atelier/"):
+            asset = path.removeprefix("/atelier/")
+            if asset in {"cards.js", "draw.js"} or (
+                asset.endswith(".jpg") and asset[:-4].isascii() and asset[:-4].isdigit()
+            ):
+                file = ROOT / "examples/web/atelier" / asset
+                if file.is_file():
+                    mime = "image/jpeg" if asset.endswith(".jpg") else "text/javascript"
+                    return self.send(file.read_bytes(), mime)
+            return self.send({}, status=404)
         if path in {
+            "/three.module.min.js",
             "/echarts.min.js",
             "/jszip.min.js",
             "/pptxgen.min.js",

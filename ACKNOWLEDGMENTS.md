@@ -5,6 +5,7 @@
 | 用途 | 项目与许可 |
 |---|---|
 | 可视化 | [Apache ECharts](https://github.com/apache/echarts) · [Apache 2.0](engine/third_party/ECharts-LICENSE.txt) · [NOTICE](engine/third_party/ECharts-NOTICE.txt) |
+| 本地三维渲染与艺术素材 | [Three.js r170](https://github.com/mrdoob/three.js/tree/r170) · [MIT](engine/third_party/Three-LICENSE.txt) · [Claude Monet 公版绘画与图源](engine/examples/web/atelier/CREDITS.md) |
 | 相似文案比对 | [本仓库 Rust 模块](engine/native) · [PyO3](https://github.com/PyO3/pyo3) · MIT 或 Apache 2.0 |
 | 本地中文分词 | [jieba](https://github.com/fxsjy/jieba) · [MIT 许可](https://github.com/fxsjy/jieba/blob/master/LICENSE) |
 | Excel 工作簿 | [XlsxWriter](https://github.com/jmcnamara/XlsxWriter) · [BSD 许可](https://github.com/jmcnamara/XlsxWriter/blob/main/LICENSE.txt) |

@@ -43,6 +43,23 @@ function shell(lab) {
   rail.innerHTML = `<a href="/" class="wordmark"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><path fill="#6649df" d="M2 20 20 2l9 9L11 29Z"/><path fill="#ff866d" d="m11 29 9-9 9 9-9 9Z"/><path fill="#a396ff" d="m22 18 9-9 7 11-7 7Z"/></svg>Studio</a>
  <div class="railScroll"><div class="railLabel">工作空间</div><div id="primaryNav"></div><div class="railLabel">分析与交付</div><div id="labNav"></div></div>
  <div class="identity"><i>S</i><div>Studio<small>本地工作空间</small></div></div>`;
+  const star = document.createElement("button");
+  star.className = "petiteEtoile";
+  star.setAttribute("aria-label", "今日塔罗");
+  star.title = "Une petite étoile";
+  star.textContent = "✧";
+  star.onclick = async () => {
+    star.disabled = true;
+    try {
+      const { draw } = await import("/atelier/draw.js");
+      await draw();
+    } catch {
+      alert("星星暂时没亮起来，请检查本地工作台是否还在运行。");
+    } finally {
+      star.disabled = false;
+    }
+  };
+  rail.append(star);
   document.body.prepend(rail);
   installJump(rail, lab);
   const menu = document.createElement("button");
@@ -185,6 +202,7 @@ function installJump(rail, lab) {
     query.focus();
   };
   document.addEventListener("keydown", (e) => {
+    if (document.querySelector(".clair[open]")) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       panel.open ? panel.close() : trigger.click();

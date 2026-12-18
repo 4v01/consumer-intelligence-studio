@@ -1962,3 +1962,62 @@ dialog.assembly {
     grid-template-columns: 1fr;
   }
 }
+
+.rail .petiteEtoile {
+  position:absolute; right:18px; top:31px; width:36px; height:36px;
+  border:0; padding:0!important; background:transparent; color:#a897cd;
+  font:24px/1 Georgia,serif; transition:color .3s, transform .45s;
+}
+.rail .petiteEtoile:hover,.rail .petiteEtoile:focus-visible {
+  color:#af732a; transform:rotate(30deg) scale(1.18);
+}
+@media(max-width:960px){
+  .rail .petiteEtoile {top:9px;left:157px;right:auto}
+}
+body dialog.clair {
+  box-sizing:border-box;width:min(742px,95vw);max-width:95vw;max-height:94dvh;
+  background:radial-gradient(ellipse at 50% 45%,#424875 0%,#222847 54%,#131730 100%);
+  color:#fff2d5; text-align:center; border:1px solid #b9a68488;
+  border-radius:24px; padding:30px 14px 23px; margin:auto; overflow:auto;
+  box-shadow:0 30px 120px #08091a99,inset 0 0 0 6px #1a1c34,inset 0 0 0 7px #edcd912b;
+}
+.clair::backdrop {background:#131229a6;backdrop-filter:blur(10px)}
+.clair .auRevoir {
+  position:absolute;right:14px;top:12px;background:transparent;
+  color:#ffedcc;border:0;font:24px Georgia; padding:6px 10px!important;
+}
+.clair .jour {font:12px Georgia,serif;letter-spacing:.23em;color:#efd399}
+.clair .jour b {margin:0 10px;font-weight:400}
+.clair h2 {color:inherit;font:normal clamp(23px,4vw,31px)/1.25 Georgia,"Songti SC",serif;
+  margin:12px auto 0;letter-spacing:.05em}
+.clair .tableau {
+  position:relative; width:min(100%,610px);aspect-ratio:1.72;margin:5px auto;
+  isolation:isolate; background:radial-gradient(ellipse,#9491bc28,transparent 68%);
+}
+.tableau>canvas,.tableau .dust {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tableau .dust {z-index:-1}
+.tableau .pick {
+  position:absolute;top:12%;height:76%;width:29%;border:0;
+  background:transparent;padding:0!important;box-shadow:none;
+  border-radius:10px!important;transform-origin:center;
+}
+.tableau .pick:focus-visible {outline:2px solid #fff4b5;outline-offset:4px}
+.tableau .pick:hover {background:#fff1cb12}
+.tableau .paper {
+  position:absolute;left:50%;top:50%;height:73%;width:auto;max-width:none;
+  transform-origin:center;box-shadow:0 8px 20px #080a2199;border-radius:5%;
+}
+.clair .verse {
+  font:17px/1.85 "Songti SC","STSong",serif;max-width:26em;
+  margin:0 auto 12px; text-wrap:balance;min-height:2em;color:#fff4de;
+}
+.clair .sign {font:13px/1.6 Georgia,"Songti SC",serif;letter-spacing:.08em;color:#c4bdd9}
+@media(max-width:550px){
+  .clair .tableau.read {width:100%;aspect-ratio:1.02}
+  .clair .tableau.read>canvas {width:168.62%;left:-34.31%}
+  .clair .tableau.read {overflow:hidden}
+  .clair .verse {font-size:16px;padding:0 8px}
+  .clair .jour {font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.rail .petiteEtoile{transition:none}}
+.clair .sign span { white-space:nowrap }
