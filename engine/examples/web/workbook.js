@@ -4,7 +4,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
   d.id = "workbook";
   d.setAttribute("aria-label", "Excel 报告");
   d.innerHTML = `
- <div class="wbbar"><strong>Excel 报告</strong><select aria-label="输出方式" id="wbMode"><option value="report">联动工作簿</option><option value="flat">选列给 GPT · XLSX</option><option value="csv">选列给 GPT · CSV</option></select><span></span><button id="wbClose">关闭</button></div>
+ <div class="wbbar"><strong>Excel 报告</strong><select aria-label="输出方式" id="wbMode"><option value="report">联动工作簿</option><option value="flat">选列给 GPT · XLSX</option><option value="csv">选列给 GPT · CSV</option></select><span></span><button id="wbSizing">市场测算</button><button id="wbClose">关闭</button></div>
  <div class="wbbody">
  <aside><b>01　数据来源</b><select id="wbSource" aria-label="来源"></select><small id="wbScope"></small>
  <div class="wbline"><b>导出字段</b><button id="wbSafe">常用</button><button id="wbNone">清空</button></div>
@@ -453,6 +453,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
             " 行。无隐藏底表，不会上传到 GPT。",
     );
     save.disabled = busy;
+    q("Sizing").disabled = busy;
   }
   function refresh(page = 0) {
     const id = ++seq;
@@ -465,6 +466,8 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     text(q("Label"), "逐行预览");
     q("Prev").disabled = q("Next").disabled = true;
     q("Design").hidden = !report();
+    q("Sizing").disabled = true;
+    q("Sizing").hidden = !report();
     text(save, report() ? "导出工作簿" : "下载所选列");
     const k = rules.children.length;
     q("Exceptions").hidden = !report() || !k;
@@ -609,6 +612,26 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
       busy = false;
       if (id === seq) save.disabled = false;
       else if (d.open) refresh();
+    }
+  };
+  q("Sizing").onclick = async () => {
+    const id = seq,
+      chosen = pages.find((_, i) => source.value === "page" + i);
+    try {
+      const args = payload();
+      const data =
+        chosen?.tool === "sizing"
+          ? null
+          : await call({ ...args, mode: "segments" });
+      if (id !== seq) return;
+      openMarketing({
+        tool: "sizing",
+        page: chosen?.tool === "sizing" ? chosen : null,
+        theme: q("Theme").value,
+        pages: data ? [{ title: data.label, table: data }] : [],
+      });
+    } catch (e) {
+      message(e.message);
     }
   };
   q("Close").onclick = () => d.close();

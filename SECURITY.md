@@ -10,6 +10,6 @@
 
 - 只提交自己有权分发的代码或合成样本。把数据库、登录资料、原始导出、复核结果和客户报告放在仓库外。
 - 在提交前运行 `python engine/examples/check_public.py`。它检查 Git 暂存区的高风险路径及部分文本凭据特征。CI 再次检查，但推送后数据已可能公开。检查不覆盖全部凭据格式、历史、图片、嵌入文件和语义上的个人信息。
-- XLSX 默认禁止提交。仅允许已审阅的合成样例 `delivery/Studio-Excel-Demo.xlsx` 和 `delivery/Studio-Excel-Review.xlsx`，检查路径和 SHA-256，替换文件会被拦截。
+- XLSX 默认禁止提交。仅允许已审阅的合成样例 `delivery/Studio-Excel-Demo.xlsx`、`delivery/Studio-Excel-Review.xlsx` 和 `delivery/Studio-Sizing.xlsx`，检查路径和 SHA-256，替换文件会被拦截。
 - 逐项核对导出报告的演讲者备注、内嵌 Excel、链接和文件属性。图面未显示的数据仍可能存在于文件中。
 - 历史版本可能含已撤下的案例数据。公开演示请从当前 main 的 ZIP 开始，不要传播旧版附件。发现意外公开时，先收紧访问、撤销暴露的会话或密钥，再检查分支、标签、发布包和缓存。删除当前文件无法清除 Git 历史或他人已有副本。

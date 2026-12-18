@@ -1,4 +1,6 @@
-# 本地工作台 · 1.19 试用版
+# 本地工作台 · 1.20 试用版
+
+[MKT 工具 · 词云、分群测算与 Benchmark](MARKETING.md)
 
 [Excel 报告、逐列复核与 GPT 选列导出](EXCEL.md)
 

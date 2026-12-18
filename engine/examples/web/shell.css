@@ -1618,3 +1618,236 @@ dialog.assembly {
 #workbook #wbScroll td:has(button) {
   min-width: 84px;
 }
+#marketTools {
+  width: min(1300px, 95vw);
+  padding: 0;
+  border: none;
+  border-radius: 17px;
+  box-shadow: 0 20px 90px #18203040;
+  color: #222a46;
+  max-height: 94vh;
+  font: 14px/1.5 system-ui;
+  background: white;
+}
+#marketTools::backdrop {
+  background: #181b3866;
+  backdrop-filter: blur(4px);
+}
+#marketTools :is(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  padding: 8px;
+  border: 1px solid #dce0ea;
+  border-radius: 8px;
+  min-width: 0;
+  width: auto;
+  background: #fff;
+  box-sizing: border-box;
+}
+#marketTools button {
+  cursor: pointer;
+  padding-inline: 13px;
+}
+#marketTools button:hover {
+  border-color: #7264d2;
+}
+#marketTools button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#marketTools button.mtPrimary,
+#asmCharts {
+  background: #5444ba;
+  color: white;
+}
+#marketTools .mtTop,
+#marketTools .mtLine,
+#marketTools label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#marketTools .mtTop {
+  padding: 15px 22px;
+  border-bottom: 1px solid #e5e9f1;
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+}
+#marketTools .mtTop strong {
+  font-size: 19px;
+  margin-right: 12px;
+}
+#marketTools .mtTop span,
+#marketTools h2,
+#wcInfo {
+  flex: 1;
+}
+#marketTools h2 {
+  font-size: 18px;
+  margin: 0;
+}
+#mtBody {
+  padding: 18px 24px;
+}
+#marketTools .mtLine {
+  margin: 0 0 14px;
+}
+#marketTools .mtLine label:has(input:not([type="checkbox"], [type="color"])) {
+  display: grid;
+  flex: 1;
+  font-size: 13px;
+  gap: 4px;
+}
+#marketTools .mtCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(244px, 1fr));
+  gap: 16px;
+  max-height: 60vh;
+  overflow: auto;
+}
+#marketTools .mtCards button {
+  display: grid;
+  text-align: left;
+  align-content: start;
+  padding: 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f3ff, white);
+}
+#marketTools .mtCards button:first-child {
+  background: linear-gradient(135deg, #e0f5ee, white);
+}
+#marketTools .mtCards b {
+  font-size: 18px;
+  color: #38436b;
+  margin-bottom: 9px;
+}
+#marketTools small,
+#mtFoot,
+#marketTools p {
+  font-size: 13px;
+  color: #56617d;
+}
+#mtFoot {
+  padding: 14px 24px;
+  background: #f4f6fb;
+  position: sticky;
+  bottom: 0;
+}
+#mtMap select {
+  max-width: 230px;
+}
+#marketTools .mtOverflow {
+  overflow: auto;
+  max-height: 43vh;
+}
+#szGrid {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+#szGrid :is(td, th) {
+  padding: 3px;
+  text-align: right;
+  white-space: nowrap;
+}
+#szGrid th {
+  background: #edf0fc;
+  text-align: center;
+}
+#szGrid tr:first-child th {
+  background: #424686;
+  color: white;
+  padding: 9px;
+}
+#szGrid tr:first-child th:nth-child(3) {
+  background: #ab7444;
+}
+#szGrid td input {
+  font-size: 13px;
+  width: 100%;
+  min-width: 70px;
+  text-align: right;
+  background: #f4f6ff;
+}
+#szGrid td:first-child input {
+  min-width: 102px;
+  text-align: left;
+}
+#szGrid td:nth-child(n + 6):nth-child(-n + 9) input {
+  background: #fff6e6;
+}
+#szGrid tfoot td {
+  font-weight: 700;
+  background: #f3f5fb;
+  padding-block: 10px;
+}
+#szBars {
+  margin-top: 18px;
+  max-height: 240px;
+  overflow: auto;
+}
+#szBars > div {
+  display: grid;
+  grid-template-columns: 140px 1fr 205px;
+  align-items: center;
+  gap: 15px;
+  margin: 12px;
+}
+#szBars i {
+  display: block;
+  height: 9px;
+  border-radius: 0 6px 6px 0;
+  background: #575dc0;
+  margin: 3px 0;
+}
+#szBars i + i {
+  background: #c48c56;
+}
+#marketTools #wcText {
+  width: 100%;
+  margin: 0 0 10px;
+}
+#marketTools .wcWork {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 208px;
+  gap: 18px;
+}
+#marketTools .wcSide {
+  display: grid;
+  gap: 7px;
+  background: #f5f6fc;
+  padding: 15px;
+  border-radius: 12px;
+}
+#marketTools .wcSide input[type="range"] {
+  flex: 1;
+}
+#marketTools input[type="color"] {
+  padding: 1px;
+  width: 40px;
+}
+#wcCanvas {
+  width: 100%;
+  border: 1px solid #dfe2f0;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: none;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+#marketTools [hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  #marketTools .wcWork {
+    display: block;
+  }
+  #marketTools .mtLine label {
+    min-width: 150px;
+  }
+}

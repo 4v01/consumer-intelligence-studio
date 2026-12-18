@@ -442,7 +442,7 @@ function openAssembly(pages, save, library = {}) {
   box.className = "assembly";
   box.setAttribute("aria-label", "组装报告");
   box.innerHTML = `<header><strong>组装报告</strong><small></small><select id="asmTheme" aria-label="品牌母版"><option value="studio">Studio · 默认</option><option value="rose">玫瑰金 · SOINLOVE</option><option value="jade">墨绿金 · SOINLOVE</option></select><input id="asmBrand" maxlength="32" aria-label="母版品牌名称" placeholder="SOINLOVE"><button id="asmClose">关闭</button></header>
- <div class="asmTools"><select aria-label="报告模板" id="asmStyle"></select><button id="asmApply">套用并排序</button><small id="asmPlan"></small></div>
+ <div class="asmTools"><select aria-label="报告模板" id="asmStyle"></select><button id="asmApply">套用并排序</button><small id="asmPlan"></small><button id="asmCharts">＋ 插入图表</button><button id="asmToolEdit">编辑工具页</button></div>
  <div class="researchBar"><div><input id="asmQuestion" aria-label="研究问题" maxlength="150" placeholder="研究问题 · 例如 本季声量增长由哪些平台驱动？"><button id="asmBuild">自动编排</button><select id="asmFormat" aria-label="新增页面母版"></select><button id="asmInsert">插入页</button></div><details id="asmAdvice"><summary></summary><div></div></details></div>
  <details id="asmStory"><summary></summary><div></div></details>
  <section><nav aria-label="报告页"></nav><div class="asmPage">
@@ -614,6 +614,35 @@ function openAssembly(pages, save, library = {}) {
       status.textContent = e.message;
     }
   };
+  function launchTool(page = null, tool = "") {
+    if (!validFields()) return;
+    openMarketing({
+      library,
+      pages: list,
+      theme: theme.value,
+      page,
+      tool,
+      commit: (result) => {
+        edit(() => {
+          if (page) {
+            list[at] = applyBrand({
+              ...page,
+              ...result,
+              caption:
+                page.caption === page.autoCaption
+                  ? result.caption
+                  : page.caption,
+            });
+          } else {
+            if (list.length) at++;
+            list.splice(at, 0, applyBrand(delivery.identify(result)));
+          }
+        });
+      },
+    });
+  }
+  q("#asmCharts").onclick = () => launchTool();
+  q("#asmToolEdit").onclick = () => launchTool(list[at], list[at].tool);
   q("#asmInsert").onclick = () =>
     edit(() => {
       const kind = format.value;
@@ -732,6 +761,8 @@ function openAssembly(pages, save, library = {}) {
     advise();
     fields(list[at]);
     q("#asmInsert").disabled = list.length >= 32;
+    q("#asmCharts").disabled = list.length >= 32;
+    q("#asmToolEdit").hidden = !list[at]?.tool;
     nav.replaceChildren();
     q("header small").textContent = list.length + " / 32 页";
     list.forEach((p, i) => {

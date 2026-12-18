@@ -1,5 +1,7 @@
 # 从定点复采到项目报告
 
+[MKT 工具 · 词云、分群测算与 Benchmark](MARKETING.md)
+
 [Excel 报告、逐列复核与 GPT 选列导出](EXCEL.md)
 
 [六页增长诊断示例 · 模拟数据](../delivery/Studio-Growth.pptx?raw=true) · [工作台启动指南](HOME.md)

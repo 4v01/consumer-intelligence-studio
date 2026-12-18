@@ -6,17 +6,17 @@ from datetime import datetime
 from xlsxwriter import Workbook
 from xlsxwriter.utility import xl_col_to_name as col
 from .excel_review import Review, templates
+from . import marketing
 from .report_data import Audit, STATUS, flat_csv, source
 
-XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-PALETTES = {
-    "rose": ("#7C3151", "#BF8054", "#F9EDF2"),
-    "jade": ("#11554E", "#BC873F", "#E7F4EF"),
-    "studio": ("#393E81", "#546CE5", "#EEF0FF"),
-}
+from .marketing import XLSX, PALETTES
 
 
 def render(db, req, download):
+    if req["mode"] == "sizing":
+        return marketing.sizing(req["model"])
+    if req["mode"] == "terms":
+        return marketing.terms(db, req, download)
     if req["mode"] in ("templates", "remove"):
         return templates(db, req)
     table = source(db, req, download)
@@ -33,9 +33,11 @@ def render(db, req, download):
         return workbook(data, {}, flat=True), XLSX, "Studio-Selected.xlsx"
     if mode == "store":
         return templates(db, req, data)
-    if mode in ("preview", "report", "edit", "trace"):
+    if mode in ("preview", "report", "edit", "trace", "segments"):
         audit = Audit(data, req.get("rules", []))
         review = Review(db, req, data, audit)
+        if mode == "segments":
+            return marketing.segments(req, data, review)
         if mode == "preview":
             return review.preview(req, data)
         if mode == "edit":

@@ -14,7 +14,7 @@ if [ ! -x .venv/bin/python ]; then
     fi
     python3 -m venv .venv || fail
 fi
-if ! .venv/bin/python -c 'import consumer_intelligence, playwright.sync_api, pptx, sklearn, openpyxl, xlsxwriter' >/dev/null 2>&1; then
+if ! .venv/bin/python -c 'import consumer_intelligence, playwright.sync_api, pptx, sklearn, openpyxl, xlsxwriter, jieba' >/dev/null 2>&1; then
     echo "正在准备本地工作台和登录窗口，首次安装需要联网…"
     .venv/bin/python -m pip install --quiet -e '.[report,browser]' || fail
 fi

@@ -1,5 +1,7 @@
 # Excel 报告与逐列复核
 
+[MKT 工具 · 词云、分群测算与 Benchmark](MARKETING.md)
+
 [下载七张表的模拟工作簿](../delivery/Studio-Excel-Demo.xlsx?raw=true) · [查看规则冲突](../delivery/Studio-Excel-Audit.png) · [返回报告组装](ASSEMBLY.md)
 
 ## 先看一次人工修正
