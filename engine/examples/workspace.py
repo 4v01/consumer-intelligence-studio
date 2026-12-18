@@ -439,6 +439,8 @@ class Handler(BaseHTTPRequestHandler):
             "/shell.css",
             "/workbook.js",
             "/marketing.js",
+            "/market-plan.js",
+            "/silhouette.js",
             "/cloud-editor.js",
             "/delivery.js",
             "/briefing.js",

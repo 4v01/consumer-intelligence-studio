@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime
 from xlsxwriter import Workbook
 from .report_data import source
+from . import market_plan
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 PALETTES = {
@@ -302,6 +303,17 @@ def sizing(model):
                 format=fmt("#FFDBCD", "#942939", True),
             ),
         )
+        if model.get("plan") is not None:
+            market_plan.extend(
+                model["plan"], totals[3], sheet, numeric, head, note, overview, accent
+            )
+        if model.get("reference"):
+            ref = model["reference"]
+            overview.merge_range(
+                "A11:E11",
+                " · ".join(label(ref[k]) for k in ("name", "period", "scope")),
+                note,
+            )
         chart = book.add_chart({"type": "column"})
         for col, name, color in [(4, "预测", accent), (8, "Benchmark", ink)]:
             chart.add_series(

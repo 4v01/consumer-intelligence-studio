@@ -41,6 +41,15 @@ function openMarketing({
       result.autoCaption = result.caption;
       result.notes = [
         result.source,
+        ...(result.model?.plan
+          ? [
+              "保守、基准、乐观 · 可服务率 % / 份额 %　" +
+                result.model.plan.cases.map((x) => x.join(" / ")).join("　"),
+              "渠道数 × 天数 × 日均单 × 客单价　" +
+                result.model.plan.channel.join(" × "),
+              "敏感性相对步长 " + result.model.plan.step + "%",
+            ]
+          : []),
         ...[result.table.columns, ...result.table.rows].map((r) =>
           r.join(" | "),
         ),
@@ -51,6 +60,7 @@ function openMarketing({
   }
   function gallery() {
     body.oninput = null;
+    body.onchange = null;
     body.replaceChildren();
     status("选择分类，再选择工具或图表。插入后可在组装器中保存到项目。");
     const list = el("div");
@@ -162,6 +172,7 @@ function openMarketing({
     group.value = "MKT 工具";
     group.disabled = true;
     body.oninput = null;
+    body.onchange = null;
     body.replaceChildren();
     status("");
     const back = el("button", "返回分类");
@@ -262,6 +273,7 @@ function sizingEditor({
       for (let j = 0; j < 3; j++) tr.insertCell();
       const b = el("button", "×");
       b.onclick = () => {
+        delete model.reference;
         model.rows.splice(i, 1);
         mount();
       };
@@ -270,6 +282,17 @@ function sizingEditor({
     update();
   }
   let output;
+  const advanced = marketPlan({
+    model,
+    body,
+    q,
+    el,
+    api,
+    status,
+    fmt,
+    mount,
+    update,
+  });
   function update() {
     const num = (input) => (input.value === "" ? null : Number(input.value));
     model.base = num(q("szBase"));
@@ -332,11 +355,12 @@ function sizingEditor({
       "",
     ])
       foot.insertCell().textContent = x;
+    const advancedError = advanced.refresh(valid ? c : NaN);
     const warning = !valid
       ? "请检查空值、重复名称、基数和比例范围"
       : Math.abs(a - 100) > 1e-5 || Math.abs(b - 100) > 1e-5
         ? "两组占比须分别为 100%"
-        : "";
+        : advancedError;
     q("szDone").disabled = q("szExcel").disabled = !!warning;
     if (!valid) {
       for (const tr of [...tbody.rows, foot])
@@ -347,6 +371,7 @@ function sizingEditor({
     }
     status(
       warning ||
+        advanced.summary() ||
         "年金额 = 人数 × 分配比例 × 购买率 × 年频次 × 客单价　·　差额 " +
           fmt(c - d) +
           " 元",
@@ -370,6 +395,7 @@ function sizingEditor({
     if (!q("mtMap").contains(e.target)) update();
   };
   q("szAdd").onclick = () => {
+    delete model.reference;
     if (model.rows.length >= 40) return status("最多 40 个细分");
     model.rows.push(["", 0, 0, 1, 0, 0, 0, 1, 0]);
     mount();
@@ -392,6 +418,7 @@ function sizingEditor({
     q("szScope").value = src;
     q("szBase").value = "";
     q("szBenchmark").value = "";
+    delete model.reference;
     mount();
   });
   q("szExcel").onclick = async () => {
@@ -402,6 +429,8 @@ function sizingEditor({
     }
   };
   q("szDone").onclick = () => {
+    if (model.plan && model.view !== "segments")
+      return insert(advanced.slide());
     const cv = el("canvas");
     cv.width = 1500;
     cv.height = 600;

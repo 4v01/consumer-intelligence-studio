@@ -82,5 +82,87 @@ with TemporaryDirectory() as tmp, serve(
     assert p.locator("#szGrid tbody tr").count() == 2
     assert p.is_disabled("#szExcel")
     assert not p.is_visible("#szDone")
+    p.click("#mtClose")
+    p.click("#wbClose")
+    p.click("#asmToolEdit")
+    p.click("#mpLibrary")
+    p.fill("#mpName", "模拟渠道 · 01")
+    p.fill("#mpPeriod", "2026")
+    p.fill("#mpScope", "全国 · 模拟样本")
+    p.click("#mpSave")
+    p.wait_for_selector("#mpList option", state="attached")
+    p.locator("#szGrid tbody input").nth(8).fill("100")
+    p.once("dialog", lambda x: x.accept())
+    p.click("#mpApply")
+    assert p.locator("#szGrid tbody input").nth(8).input_value() == "1200"
+    p.click("#mpLibrary")
+    p.select_option("#mpView", "matrix")
+    assert p.inner_text("#mpMatrix .mpFocus") == "1,829,250"
+    p.set_viewport_size({"width": 1440, "height": 1150})
+    p.locator("#marketTools").screenshot(path=out / "plan.png")
+    with p.expect_download() as dl:
+        p.click("#szExcel")
+    dl.value.save_as(out / "plan.xlsx")
+    p.click("#szDone")
+    choose("词云")
+    p.select_option("#wcSource", "list")
+    words = "金饰 悦己 送礼 叠戴 蝴蝶结 轻盈 纪念日 小克重 心形 项链 新品 折扣 手链 戒指 生日 日常 刻字 开箱 旅行 质感 搭配 浪漫 灵动 金价 设计 款式 平安 心愿 星光 幸运 礼盒 夏日 珍珠 温柔".split()
+    p.fill(
+        "#wcText", "\n".join(f"{v} {int(100/(i+1)**0.7)}" for i, v in enumerate(words))
+    )
+    p.click("#wcGenerate")
+    p.select_option("#shKind", "gem")
+    p.select_option("#shKind", "")
+    p.select_option("#shKind", "heart")
+    import base64
+
+    # Transparent mock product, created in memory for this offline test.
+    data = p.evaluate(
+        """()=>{const c=document.createElement('canvas');c.width=1200;c.height=700;
+      const x=c.getContext('2d');x.fillStyle='#d4a869';
+      x.fill(new Path2D('M600 300 C350 30 30 -30 60 120 Q70 320 280 350 C100 500 290 850 600 470 C910 850 1100 500 920 350 Q1130 320 1140 120 C1170 -30 850 30 600 300 Z'))
+      return c.toDataURL().split(',')[1]}"""
+    )
+    p.set_input_files(
+        "#shFile",
+        dict(name="mock.png", mimeType="image/png", buffer=base64.b64decode(data)),
+    )
+    p.wait_for_function("document.querySelector('#shKind').value==='photo'")
+    assert p.is_enabled("#wcDone")
+    p.focus("#wcCanvas")
+    for _ in range(18):
+        p.keyboard.press("Shift+ArrowUp")
+    assert p.is_disabled("#wcDone")
+    p.click("#wcLayout")
+    assert p.is_enabled("#wcDone")
+    assert "无重叠" in p.inner_text("#wcInfo") and "超出" not in p.inner_text("#wcInfo")
+    p.fill("#wcTitle", "蝴蝶吊坠讨论词 · 模拟")
+    p.locator("#marketTools").screenshot(path=out / "shape.png")
+    p.click("#wcDone")
+    p.click("#asmSave")
+    p.reload()
+    p.locator("#tray span").nth(2).wait_for()
+    p.click("#assemble")
+    p.click("#asmToolEdit")
+    assert p.input_value("#shKind") == "photo"
+    p.click("#mtClose")
+    p.locator(".assembly nav button").nth(1).click()
+    p.click("#asmToolEdit")
+    assert p.input_value("#mpView") == "matrix"
+    assert p.inner_text("#mpMatrix .mpFocus") == "1,829,250"
+    p.click("#mtClose")
+    for view in ["funnel", "cases", "cross"]:
+        p.click("#asmCopy")
+        p.click("#asmToolEdit")
+        p.select_option("#mpView", view)
+        p.click("#szDone")
+    with p.expect_download() as dl:
+        p.click("#asmExport")
+    dl.value.save_as(out / "plan.pptx")
+    report = Presentation(out / "plan.pptx")
+    assert len(report.slides) == 6
+    assert (
+        sum(shape.has_chart for slide in report.slides for shape in slide.shapes) == 3
+    )
     assert not errors, errors
     browser.close()

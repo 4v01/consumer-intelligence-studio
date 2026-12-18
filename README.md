@@ -6,9 +6,11 @@
 
 [![Public checks](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-403257)
-![Studio 1.20](https://img.shields.io/badge/Studio-1.20-913E60)
+![Studio 1.21](https://img.shields.io/badge/Studio-1.21-913E60)
 
 [下载当前版本 ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[开始使用](docs/HOME.md)　·　[浏览八页模拟报告](delivery/Studio-Briefing.pdf)　·　[下载可编辑 PPTX](delivery/Studio-Briefing.pptx?raw=true)
+
+[七表联动测算](delivery/Studio-Plan.xlsx?raw=true)　·　[六页演示 PPT](delivery/Studio-Plan.pptx?raw=true)　·　[产品剪影词云](delivery/Studio-Shape.png)
 
 [MKT 工具与计算口径](docs/MARKETING.md)　·　[下载 Sizing 工作簿](delivery/Studio-Sizing.xlsx?raw=true)　·　[词云与规模测算 PPT](delivery/Studio-MKT.pptx?raw=true)
 

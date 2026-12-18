@@ -34,6 +34,17 @@ function openCloudEditor({
     drag,
     history = [],
     request = 0;
+  const shapeTool = cloudShape({
+    q,
+    el,
+    model: () => model,
+    save,
+    sync,
+    status,
+    box,
+    freePack: (words) => pack(words, true),
+    intersects: (a, b) => intersects(a, b),
+  });
   if (page) q("wcTitle").value = page.title;
   if (!project)
     for (const opt of src.options)
@@ -76,7 +87,8 @@ function openCloudEditor({
   const intersects = (a, b) =>
     Math.abs(a.x - b.x) < (a.width + b.width) / 2 - 0.01 &&
     Math.abs(a.y - b.y) < (a.height + b.height) / 2 - 0.01;
-  function pack(words) {
+  function pack(words, free = false) {
+    if (!free && model.shape) return shapeTool.layout(words, model.shape);
     const occupied = words.filter((w) => w.lock).map(bound);
     for (const w of words
       .filter((w) => !w.lock)
@@ -142,12 +154,15 @@ function openCloudEditor({
   function draw(clean = false) {
     ctx.fillStyle = model.bg;
     ctx.fillRect(0, 0, 1600, 640);
+    shapeTool.render(ctx, clean);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const boxes = [];
     let overlaps = 0;
+    let outside = 0;
     model.words.forEach((w, i) => {
       const b = bound(w);
+      if (!shapeTool.inside(b)) outside++;
       if (boxes.some((a) => intersects(a, b))) overlaps++;
       boxes.push(b);
       ctx.fillStyle = model.color;
@@ -189,7 +204,11 @@ function openCloudEditor({
       ctx.fillStyle = "#687493";
       ctx.fillText("从文本、底表或工程生成词云", 800, 320);
     }
+    q("wcDone").disabled = q("wcPNG").disabled =
+      !model.words.length || !!outside;
+    if (outside) status("有词超出轮廓，请移回剪影内，或解锁后重新排布。");
     q("wcInfo").textContent =
+      (outside ? outside + " 个词超出剪影 · " : "") +
       model.words.length +
       " 词　·　" +
       (overlaps ? overlaps + " 处可能重叠" : "无重叠") +
@@ -197,6 +216,7 @@ function openCloudEditor({
       model.source;
   }
   function sync() {
+    shapeTool.reset();
     const w = model.words[index];
     pick.replaceChildren();
     model.words.forEach((w, i) =>
@@ -415,6 +435,7 @@ function openCloudEditor({
     q(id).oninput = (e) => {
       save();
       const obj = ["color", "bg"].includes(key) ? model : model.words[index];
+      if (key === "size") delete obj.preferred;
       obj[key] =
         key === "size"
           ? +e.target.value

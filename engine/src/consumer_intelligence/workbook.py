@@ -13,6 +13,8 @@ from .marketing import XLSX, PALETTES
 
 
 def render(db, req, download):
+    if req["mode"].startswith("benchmark."):
+        return marketing.market_plan.library(db, req)
     if req["mode"] == "sizing":
         return marketing.sizing(req["model"])
     if req["mode"] == "terms":

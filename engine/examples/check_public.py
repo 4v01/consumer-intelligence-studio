@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = {
+    "delivery/Studio-Plan.xlsx": "4d6ec4bbba83f8c7211ed66a05d0c657128572bdd5232ddc56b22df2660cf2c5",
     "delivery/Studio-Sizing.xlsx": "ea06efde8e7dcfb34b93b33e626100dafb15e7e991004783a5bfd28949acfe7c",
     "delivery/Studio-Excel-Demo.xlsx": "4ba1787645082069e42579b11697864437c7274d7c2f5e09872fb14e3ccd6e7f",
     "delivery/Studio-Excel-Review.xlsx": "8afcd3d25faf54a365e1a468eb95418b9571e0f542781162dfe42de0e1622829",

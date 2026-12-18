@@ -169,6 +169,21 @@ const delivery = (() => {
       displayBlanksAs: "gap",
       valGridLine: { color: "E6E7EA", size: 0.65 },
     };
+    if (
+      p.tool === "sizing" &&
+      series.every((s) => s.values.every((v) => v >= 0))
+    ) {
+      options.valAxisMinVal = 0;
+      options.valAxisLabelFormatCode = "#,##0";
+      if (labels.length <= 5)
+        Object.assign(options, {
+          showValue: true,
+          dataLabelPosition: "outEnd",
+          dataLabelFormatCode: "#,##0",
+          dataLabelColor: t.ink || "334451",
+          dataLabelFormatBold: true,
+        });
+    }
     const data = (s) => ({
       name: s.name,
       labels: [...labels],
