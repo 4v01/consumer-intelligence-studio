@@ -1269,3 +1269,207 @@ dialog.assembly {
   background: var(--paper);
   color: var(--ink);
 }
+#workbook {
+  width: min(1240px, 96vw);
+  height: min(870px, 94vh);
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 28px 100px #10123844;
+  color: #212841;
+  font: 14px/1.55 system-ui;
+  background: #fff;
+}
+#workbook[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+#workbook::backdrop {
+  background: #17183366;
+  backdrop-filter: blur(5px);
+}
+#workbook :is(button, select, input) {
+  font: inherit;
+  color: inherit;
+  background: white;
+  min-width: 0;
+  border: 1px solid #dce0ea;
+  border-radius: 8px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  accent-color: var(--tone);
+}
+#workbook button {
+  cursor: pointer;
+}
+#workbook button:hover {
+  border-color: var(--tone);
+}
+#workbook :disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+#workbook .wbbar,
+#workbook .wbline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#workbook .wbbar {
+  padding: 16px 24px;
+  border-block: 1px solid #ececf4;
+}
+#workbook strong {
+  font-size: 21px;
+  margin-right: 15px;
+}
+#workbook .wbbar span,
+#workbook .wbline b {
+  flex: 1;
+}
+#workbook #wbSave {
+  background: var(--tone);
+  color: white;
+  padding: 9px 24px;
+  font-weight: 600;
+}
+#workbook .wbbody {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 0;
+}
+#workbook aside,
+#workbook .wbmain {
+  overflow: auto;
+  position: static;
+  width: auto;
+  height: auto;
+  display: block;
+  padding: 8px 22px 20px;
+}
+#workbook aside {
+  background: #f5f6fb;
+  padding-top: 25px;
+}
+#workbook b {
+  font-size: 16px;
+  color: var(--tone);
+}
+#workbook small,
+#wbCounts,
+#wbStatus {
+  color: #616783;
+  font-size: 13px;
+}
+#wbSource {
+  width: 100%;
+  margin: 14px 0;
+}
+#workbook .wbline {
+  margin: 14px 0 9px;
+}
+#workbook label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 14px;
+}
+#wbFields label {
+  padding: 7px 0;
+}
+#wbFields span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#workbook .wbgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 16px;
+  padding: 14px;
+  background: #f7f8fc;
+  border-radius: 12px;
+}
+#workbook .wbgrid :is(input:not([type="checkbox"]), select) {
+  flex: 1;
+  width: 50px;
+}
+#wbRules > div {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 0.7fr 1fr auto;
+  gap: 9px;
+  margin-top: 7px;
+}
+#wbScroll {
+  overflow: auto;
+  margin-top: 9px;
+  max-height: 325px;
+}
+#workbook table {
+  width: 100%;
+  border-spacing: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+#workbook :is(td, th) {
+  text-align: center;
+  border: 0;
+  border-bottom: 1px solid #eceef5;
+  padding: 8px;
+  max-width: 250px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#workbook th {
+  background: var(--tone);
+  position: sticky;
+  top: 0;
+  color: white;
+}
+#workbook .yes {
+  background: #def6ed;
+  color: #116850;
+  font-weight: bold;
+}
+#workbook .warn {
+  background: #ffe9dc;
+  color: #982e15;
+}
+#workbook .no {
+  background: #f6f7fb;
+  color: #717993;
+}
+@media (max-width: 1000px) {
+  #workbook .wbgrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  #workbook .wbbody {
+    display: block;
+    overflow: auto;
+  }
+  #wbFields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #workbook .wbline {
+    flex-wrap: wrap;
+  }
+}
+#workbook input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 0 4px 0 0;
+}
+#workbook .wbgrid label {
+  white-space: nowrap;
+}
+#wbScroll td:last-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 100px;
+}

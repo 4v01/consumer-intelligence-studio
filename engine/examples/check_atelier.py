@@ -40,7 +40,7 @@ with TemporaryDirectory() as tmp, serve(
     p.locator(".chart").wait_for()
     p.get_by_text("预警与来源", exact=True).click()
     assert "触发 2 天" in p.inner_text("#alarms")
-    p.get_by_text("图表与 Deck", exact=True).click()
+    p.get_by_text("图表与报告", exact=True).click()
     p.locator("#viz svg").wait_for()
     p.click("#demoSurvey")
     p.get_by_text("品牌机会象限", exact=True).first.wait_for()
@@ -98,7 +98,7 @@ with TemporaryDirectory() as tmp, serve(
     p.set_viewport_size({"width": 390, "height": 844})
     p.emulate_media(reduced_motion="reduce")
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-    p.get_by_text("图表与 Deck", exact=True).click()
+    p.get_by_text("图表与报告", exact=True).click()
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     assert not errors, errors
     browser.close()

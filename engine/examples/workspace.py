@@ -25,6 +25,7 @@ from consumer_intelligence import (
 )
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
+from consumer_intelligence import workbook
 from consumer_intelligence.quick_delivery import raw_snapshot
 from build_kit import extension
 from guided import Guided
@@ -336,6 +337,12 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/guided":
                 return self.send(self.server.guided.control(req))
             with closing(open_db(folder)) as db:
+                if path == "/workbook":
+                    result = workbook.render(db, req, download)
+                    if isinstance(result, tuple):
+                        blob, mime, filename = result
+                        return self.send(blob, mime, name=filename)
+                    return self.send(result)
                 if path == "/brand":
                     raw = (
                         (DOCS / "brand-demo.csv").read_bytes()
@@ -428,6 +435,7 @@ class Handler(BaseHTTPRequestHandler):
             "/studio.js",
             "/studio.css",
             "/shell.css",
+            "/workbook.js",
             "/delivery.js",
             "/briefing.js",
             "/shell.js",

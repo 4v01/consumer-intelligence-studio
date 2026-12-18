@@ -1,5 +1,6 @@
 """Conservative index guard. Never print matched strings from files."""
 
+import hashlib
 import re
 import subprocess
 from pathlib import Path
@@ -32,6 +33,18 @@ def check():
             continue
         metadata, name = entry.split(b"\t", 1)
         path = name.decode(errors="replace")
+        # Only the inspected synthetic fixture may be published, never a replacement.
+        if path == "delivery/Studio-Excel-Demo.xlsx" and metadata.startswith(
+            b"100644 "
+        ):
+            digest = hashlib.sha256(
+                git("cat-file", "blob", metadata.split()[1].decode())
+            )
+            if (
+                digest.hexdigest()
+                == "4ba1787645082069e42579b11697864437c7274d7c2f5e09872fb14e3ccd6e7f"
+            ):
+                continue
         if DENY.search(path):
             issues.append(("private path", path))
             continue

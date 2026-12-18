@@ -2,13 +2,15 @@
 
 ![Consumer Intelligence Studio](docs/studio.svg)
 
-**在本机完成社媒研究，从一条评论追溯到一页可编辑的 PowerPoint。**
+**在本机完成社媒研究，从一条评论追溯到可复核的 Excel 和可编辑的 PowerPoint。**
 
 [![Public checks](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-403257)
-![Studio 1.17](https://img.shields.io/badge/Studio-1.17-913E60)
+![Studio 1.18](https://img.shields.io/badge/Studio-1.18-913E60)
 
 [下载当前版本 ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[开始使用](docs/HOME.md)　·　[浏览八页模拟报告](delivery/Studio-Briefing.pdf)　·　[下载可编辑 PPTX](delivery/Studio-Briefing.pptx?raw=true)
+
+[Excel 组装与复核](docs/EXCEL.md)　·　[下载七表联动样例](delivery/Studio-Excel-Demo.xlsx?raw=true)　·　[查看规则冲突截图](delivery/Studio-Excel-Audit.png)
 
 ## 先试一个研究问题
 
@@ -23,7 +25,7 @@
 
 1. **启动**　下载 ZIP 后完整解压。Mac 安装 [Python 3.12](https://www.python.org/downloads/macos/) 后双击 `Start-Studio.command`，首次运行需要联网安装依赖。其他系统见[启动指南](docs/HOME.md)。
 2. **导入**　打开「后台采集」，把 `docs/tracker-demo.jsonl` 复制到页面显示的收件箱，点「立即扫描」和「刷新任务与项目」。无需平台账号或模型密钥。
-3. **组装**　选择导入的项目，在「图表与 Deck → 组装报告」输入上面的问题，选择配色，点「自动编排」。展开「跨页核对」检查依据，补齐行动建议后保存或导出。
+3. **组装**　选择导入的项目，在「图表与报告 → 组装报告」输入上面的问题，选择配色，点「自动编排」。展开「跨页核对」检查依据，补齐行动建议后保存或导出。
 
 ## 研究工具箱
 

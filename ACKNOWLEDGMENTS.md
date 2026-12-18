@@ -5,6 +5,7 @@
 | 用途 | 项目与许可 |
 |---|---|
 | 可视化 | [Apache ECharts](https://github.com/apache/echarts) · [Apache 2.0](engine/third_party/ECharts-LICENSE.txt) · [NOTICE](engine/third_party/ECharts-NOTICE.txt) |
+| Excel 工作簿 | [XlsxWriter](https://github.com/jmcnamara/XlsxWriter) · [BSD 许可](https://github.com/jmcnamara/XlsxWriter/blob/main/LICENSE.txt) |
 | PowerPoint 与压缩包 | [PptxGenJS](https://github.com/gitbrent/PptxGenJS) · [MIT](engine/third_party/PptxGenJS-LICENSE.txt) · [JSZip](https://github.com/Stuk/jszip) · [许可](engine/third_party/JSZip-LICENSE.md) |
 | 界面图标 | [Material Design Icons](https://github.com/Templarian/MaterialDesign) · [许可](engine/third_party/MaterialDesignIcons-LICENSE.txt) |
 | 图像文字识别 | [Tesseract.js](https://github.com/naptha/tesseract.js)、Tesseract.js Core 与中英文模型 · [版本和分发说明](engine/examples/ocr/NOTICE.txt) |

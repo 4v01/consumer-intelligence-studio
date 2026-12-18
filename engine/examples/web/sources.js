@@ -452,7 +452,7 @@ function renderStudy(d, filters, tab) {
           });
           message("已保存到项目 Deck");
         },
-        { charts: available, snapshot: (p) => p },
+        { project, charts: available, snapshot: (p) => p },
       );
     } catch (e) {
       alert(e.message);
@@ -713,6 +713,7 @@ function renderStudy(d, filters, tab) {
       return {
         title,
         chartName: title,
+        table: { columns: head, rows },
         native: delivery.nativeSpec({
           series,
           xAxis: horizontal ? value : cat,

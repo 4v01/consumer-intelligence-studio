@@ -1220,9 +1220,9 @@ function gallery() {
  <div id="viz" role="img"></div><p id="insight"></p>
  <details><summary>查看底表与计算结果</summary><div id="rawData"></div></details>
  <label>汇报结论 · 可编辑，添加到 Deck 时保留<input id="caption" maxlength="120"></label>
- <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="csv">底表 CSV</button></div>
+ <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="wbChart">底表 Excel</button><button id="csv">底表 CSV</button></div>
  </article>
- <article><div class="row spread"><h2>我的 Deck</h2><button id="assemble">组装报告</button><button id="ppt" class="violet">导出 PowerPoint</button></div>
+ <article><div class="row spread"><h2>报告组装</h2><button id="excelReport">Excel 报告</button><button id="assemble">组装报告</button><button id="ppt" class="violet">导出 PowerPoint</button></div>
  <small>按加入顺序生成，底表写入演讲者备注。点击 × 移除。按项目保存快照，复采不改变已加入的图。<b id="draftState" role="status"></b></small><div id="tray" class="row" aria-live="polite"></div></article>
  <article><h2>实验与留存 · 情景参数</h2><div id="assumptions" class="fields"></div><p>转化数不能超过人数。每人仅计一次。留存模型从首月开始计算。</p><button id="simulate">重新试算</button></article></div></div>`;
   surveyControls();
@@ -1329,6 +1329,8 @@ function gallery() {
       $("chartList").querySelector("button:not([hidden])")?.click();
   };
   filterPlots();
+  $("excelReport").onclick = () =>
+    openWorkbook({ project: draft?.project, pages: carton });
   $("assemble").onclick = async () => {
     await pendingSave;
     const current = draft;
@@ -1348,6 +1350,7 @@ function gallery() {
         }
       },
       {
+        project: current.project,
         charts,
         tracker: data.tracker,
         source: $("sid").selectedOptions[0]?.text + " · 季度去重主帖",
@@ -1465,6 +1468,10 @@ function drawPlot() {
   $("viz").setAttribute("aria-label", c.title + "。" + c.note);
   chart = echarts.init($("viz"), null, { renderer: "svg" });
   chart.setOption(options(c, true));
+  $("wbChart").onclick = () =>
+    openWorkbook({
+      pages: [{ title: c.title, table: { columns: c.head, rows: c.rows } }],
+    });
   $("pin").onclick = () => {
     if (carton.length >= 32) {
       $("error").textContent = "每份 Deck 最多 32 页";
@@ -1506,6 +1513,7 @@ function chartSnapshot(c) {
   return {
     title: c.title,
     chartName: c.title,
+    table: { columns: c.head, rows: c.rows },
     native: delivery.nativeSpec(c.opt),
     caption: c.note,
     source: context(c),

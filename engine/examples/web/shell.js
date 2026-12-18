@@ -28,7 +28,7 @@ const homeLinks = [
 ];
 const labLinks = [
   ["chart", "活动研究 · MKT", "/lab"],
-  ["panel", "图表与 Deck", "/lab#charts"],
+  ["panel", "图表与报告", "/lab#charts"],
   ["timer", "后台采集", "/lab#jobs"],
   ["lens", "媒体 OCR", "/lab#media"],
   ["bell", "预警与来源", "/lab#signals"],
@@ -451,7 +451,7 @@ function openAssembly(pages, save, library = {}) {
  <input aria-label="页标题" id="asmTitle" placeholder="填写页标题"><small id="asmSource"></small>
  <img alt="图表快照"><div id="asmFields"></div><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
  <div><button id="asmUp">上移</button> <button id="asmDown">下移</button> <button id="asmCopy">复制页</button> <button id="asmDelete">移除</button> <button id="asmUndo">撤销操作</button></div>
- </div></section><footer><small role="status">草稿仅在保存后更新，PPT 备注含原始研究信息</small><button id="asmExport">导出 PPT</button><button id="asmSave">保存到项目</button></footer>`;
+ </div></section><footer><small role="status">草稿仅在保存后更新，PPT 备注含原始研究信息</small><button id="asmExcel">Excel 与选列</button><button id="asmExport">导出 PPT</button><button id="asmSave">保存到项目</button></footer>`;
   document.body.append(box);
   const q = (s) => box.querySelector(s),
     nav = q("nav"),
@@ -881,6 +881,13 @@ function openAssembly(pages, save, library = {}) {
     }
   }
   q("#asmSave").onclick = () => run(true);
+  q("#asmExcel").onclick = () =>
+    openWorkbook({
+      project: library.project,
+      pages: list,
+      at,
+      theme: theme.value,
+    });
   q("#asmExport").onclick = () => run(false);
   box.oncancel = (e) => {
     if (busy || (dirty && !confirm("放弃本次编辑？"))) e.preventDefault();
