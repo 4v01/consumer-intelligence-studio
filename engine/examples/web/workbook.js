@@ -18,7 +18,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
  <label><input type="checkbox" id="wbHeat" checked> 交叉表热力色</label><label><input type="checkbox" id="wbCompact"> 紧凑行距</label></div>
  <div class="wbline"><b>03　独立判断列</b><button id="wbRange">按指标拆两档</button><button id="wbAdd">＋ 加一列</button></div>
  <small>可选，每列一个条件。只有单一命中才归类。异常优先，其余重叠或漏分的记录单列复核。</small>
- <div id="wbRules"></div></div>
+ <div id="wbRules"></div><div class="wbline"><select id="wbTemplates" aria-label="规则模板"></select><button id="wbApply">套用</button><button id="wbStore">保存模板</button><button id="wbRemove">删除模板</button></div><div id="wbTree" hidden></div></div>
  <div class="wbline"><b id="wbLabel">逐行预览</b><label id="wbExceptions"><input type="checkbox" id="wbIssues"> 只看待复核</label><button id="wbPrev">上一页</button><button id="wbNext">下一页</button></div>
  <div id="wbCounts"></div><div id="wbScroll"></div>
  </div></div>
@@ -57,7 +57,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
       };
     }
     if (table?.rows?.length) {
-      choices.push({ source: "chart", table });
+      choices.push({ source: "chart", table, project: project ?? p.project });
       option(source, "图页 " + (i + 1) + " · " + p.title, "page" + i);
     }
   });
@@ -151,13 +151,213 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     o.value = op;
     v.value = value;
     o.onchange = () => (v.disabled = o.value === "为空");
+    o.onchange();
     b.onclick = () => {
       row.remove();
+      branch = "";
       refresh();
     };
     rules.append(row);
   }
+  let branch = "",
+    library = [];
+  async function templates(args = { mode: "templates" }) {
+    try {
+      library = await call(args);
+      const s = q("Templates");
+      s.replaceChildren();
+      option(s, "本机规则模板 · " + library.length, "");
+      for (const item of library) option(s, item.name, item.id);
+      if (args.mode === "store") {
+        s.selectedIndex = 1;
+        message("模板已保存，仅含规则");
+      }
+    } catch (e) {
+      message(e.message);
+    }
+  }
+  const template = () => library[q("Templates").selectedIndex - 1];
+  q("Apply").onclick = () => {
+    const item = template();
+    if (!item || !meta) return message("请先选择模板和数据来源");
+    const missing = item.rules.filter((r) => !selected().includes(r.field));
+    if (missing.length)
+      return message(
+        "缺少已选字段，请先勾选或更换来源 · " +
+          missing.map((r) => r.field).join("、"),
+      );
+    if (
+      rules.children.length &&
+      !confirm("替换当前判断列？已保存的修正仍保留在原规则下。")
+    )
+      return;
+    rules.replaceChildren();
+    for (const r of item.rules) add(r.name, r.field, r.op, r.value);
+    branch = "";
+    q("Issues").checked = false;
+    refresh();
+  };
+  q("Remove").onclick = () => {
+    const item = template();
+    if (item && confirm("删除本机模板「" + item.name + "」？"))
+      templates({ mode: "remove", id: item.id });
+  };
+  q("Store").onclick = () => {
+    if (!meta || !rules.children.length) return message("请先添加判断列");
+    const name = prompt("模板名称 · 仅在本机保存类别、字段、条件和比较值");
+    if (name) templates({ ...payload(), mode: "store", name });
+  };
+  function tree(result, body) {
+    const root = q("Tree");
+    root.hidden = !body.rules.length;
+    if (root.hidden) return;
+    const leaves = el("div");
+    function node(name, label, count, condition) {
+      const b = el("button");
+      b.append(el("strong", label + " · " + count), el("small", condition));
+      b.setAttribute("aria-pressed", String(branch === name));
+      b.onclick = () => {
+        branch = name === branch ? "" : name;
+        q("Issues").checked = false;
+        refresh();
+      };
+      return b;
+    }
+    result.branches.forEach(({ name, count }, i) => {
+      const rule = body.rules[i];
+      leaves.append(
+        node(
+          name,
+          name,
+          count,
+          rule
+            ? rule.field +
+                " " +
+                rule.op +
+                " " +
+                (rule.op === "为空" ? "" : rule.value)
+            : ["无条件满足", "多个条件满足", "输入异常"][i - body.rules.length],
+        ),
+      );
+    });
+    root.replaceChildren(
+      node(
+        "",
+        "最终归类",
+        meta.count,
+        "待复核 " + result.pending + " · 已修正 " + result.corrected,
+      ),
+      leaves,
+    );
+  }
+  function inspect(result, body, index) {
+    const line = result.rows[index][0],
+      edit = result.edits[index];
+    const panel = el("dialog");
+    panel.id = "wbInspect";
+    panel.innerHTML = `
+    <div class="wbbar"><strong></strong><span></span><button>返回</button></div>
+    <div class="wbdetail"><div class="wbvalues"></div>
+    <div class="wbline"><b>人工修正</b><small>保留原判 · 修正仅匹配当前快照和规则</small></div>
+    <div class="wbedit"><select aria-label="修正类别"></select><input aria-label="修正理由" placeholder="填写修正或撤销理由" maxlength="240"><button id="wbCommit">保存修正</button></div>
+    <p role="status"></p><details hidden id="wbHistory"><summary>修正历史 · UTC</summary></details>
+    <div class="wbline"><b>公式追踪</b><small>当前已保存结果 · 点击单元格查看公式</small></div>
+    <div class="wbpath"></div></div>`;
+    d.append(panel);
+    panel.oninput = (e) => {
+      e.stopPropagation();
+      text(get("p"), "");
+    };
+    const get = (s) => panel.querySelector(s);
+    text(
+      get("strong"),
+      "明细行 " +
+        line +
+        "　·　" +
+        result.rows[index].at(-2) +
+        " → " +
+        result.rows[index].at(-1),
+    );
+    const values = get(".wbvalues");
+    body.columns.forEach((n, i) =>
+      values.append(
+        el("span", n + "　" + (result.rows[index][i + 1] ?? "缺值")),
+      ),
+    );
+    const choice = get("select"),
+      reason = get("input"),
+      status = get("p"),
+      commit = get("#wbCommit");
+    option(choice, edit.choice ? "撤销，恢复原判" : "选择人工类别", "");
+    body.rules.forEach((r) => option(choice, r.name));
+    choice.value = edit.choice || "";
+    if (edit.revision)
+      text(
+        status,
+        (edit.choice ? "上次修正 · " + edit.choice : "已撤销") +
+          "　" +
+          edit.reason,
+      );
+    const close = () => panel.close();
+    panel.onclose = () => panel.remove();
+    get("button").onclick = close;
+    panel.showModal();
+    commit.onclick = async () => {
+      if (!choice.value && !edit.choice) return text(status, "请选择人工类别");
+      if (!reason.value.trim()) return text(status, "请填写理由");
+      commit.disabled = true;
+      try {
+        await call({
+          ...body,
+          mode: "edit",
+          line,
+          scope: result.scope,
+          revision: edit.revision || 0,
+          choice: choice.value,
+          reason: reason.value,
+        });
+        close();
+        refresh(offset);
+      } catch (e) {
+        text(status, e.message);
+        commit.disabled = false;
+      }
+    };
+    const path = get(".wbpath");
+    text(path, "正在计算…");
+    call({ ...body, mode: "trace", line })
+      .then(({ steps, history }) => {
+        const log = get("#wbHistory");
+        log.hidden = !history.length;
+        for (const [date, original, choice, reason] of history)
+          log.append(
+            el(
+              "p",
+              date +
+                "　" +
+                original +
+                " → " +
+                (choice || "撤销") +
+                "　" +
+                reason,
+            ),
+          );
+        path.replaceChildren();
+        for (const [label, cell, value, formula] of steps) {
+          const item = el("details"),
+            summary = el("summary");
+          summary.append(el("span", cell), el("b", label), el("span", value));
+          item.append(summary, el("code", formula));
+          path.append(item);
+        }
+      })
+      .catch((e) => text(path, e.message));
+  }
+
   function draw(result, body) {
+    offset = result.offset;
+    tree(result, body);
+
     const k = body.rules.length,
       start = body.columns.length + 1;
     text(
@@ -174,15 +374,16 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     text(
       q("Counts"),
       k
-        ? "1 命中  ·  0 不满足  ·  −1 异常　  " +
+        ? "1 命中  ·  0 不满足  ·  −1 异常　 原判合计 · " +
             Object.entries(result.counts)
               .map(([s, n]) => s + " " + n)
               .join("　")
         : "",
     );
     const table = el("table");
-    if (k) result.columns.push("复核依据");
-    for (const row of result.rows) {
+    if (k) result.columns.push("复核依据", "操作");
+    const rows = result.rows.map((r) => r.slice());
+    for (const row of rows) {
       if (!k) break;
       const why = body.rules.flatMap(({ name, field, op, value }, index) => {
         const x = row[body.columns.indexOf(field) + 1];
@@ -204,20 +405,35 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
       });
       row.push([...new Set(why)].join(" / ") || "没有符合条件的列");
     }
-    [result.columns, ...result.rows].forEach((r, i) => {
+    [result.columns, ...rows].forEach((r, i) => {
       const tr = table.insertRow();
       r.forEach((v, j) => {
         const cell = el(i ? "td" : "th", v ?? "—");
         cell.title = String(v ?? "缺值");
         if (i && j >= start && j < start + k)
           cell.className = v === 1 ? "yes" : v === -1 ? "warn" : "no";
-        if (i && k && j === r.length - 3 && v !== "单一命中")
+        if (i && k && j === start + k + 2 && v !== "单一命中")
           cell.className = "warn";
+        if (i && k && j === start + k + 4 && result.edits[i - 1].choice) {
+          cell.className = "yes";
+          cell.title = result.edits[i - 1].reason;
+          cell.append(el("small", " · 人工"));
+        }
         tr.append(cell);
       });
     });
+    if (k)
+      for (let i = 1; i < table.rows.length; i++) {
+        const b = el("button", "复核 / 追踪");
+        b.onclick = () => inspect(result, body, i - 1);
+        table.rows[i].insertCell().append(b);
+      }
     q("Scroll").replaceChildren(table);
-    if (k && table.scrollWidth > q("Scroll").clientWidth)
+    if (
+      k &&
+      body.columns.length > 4 &&
+      table.scrollWidth > q("Scroll").clientWidth
+    )
       q("Scroll").scrollLeft = Math.max(
         0,
         table.rows[0].cells[start].offsetLeft -
@@ -244,6 +460,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     offset = page;
     save.disabled = true;
     q("Scroll").replaceChildren();
+    q("Tree").hidden = true;
     text(q("Counts"), "");
     text(q("Label"), "逐行预览");
     q("Prev").disabled = q("Next").disabled = true;
@@ -275,6 +492,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
           ...body,
           mode: "preview",
           layout: mode.value,
+          branch: report() ? branch : "",
           issues: q("Issues").checked,
           offset,
         });
@@ -285,6 +503,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     }, 180);
   }
   async function load() {
+    branch = "";
     meta = null;
     q("Fields").replaceChildren();
     rules.replaceChildren();
@@ -349,6 +568,7 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
   for (const id of ["Safe", "None"])
     q(id).onclick = () => {
       if (!meta) return;
+      branch = "";
       for (const c of q("Fields").querySelectorAll("input"))
         c.checked = id === "Safe" && c.dataset.safe === "true";
       dimensions(true);
@@ -357,6 +577,8 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
   q("Prev").onclick = () => refresh(offset - 12);
   q("Next").onclick = () => refresh(offset + 12);
   d.oninput = (e) => {
+    if (e.target === q("Templates")) return;
+    branch = "";
     if (e.target === source) return load();
     if (q("Fields").contains(e.target)) dimensions();
     if (meta) refresh();
@@ -396,5 +618,6 @@ function openWorkbook({ project, pages = [], at = 0, theme }) {
     d.remove();
   };
   d.showModal();
+  templates();
   load();
 }

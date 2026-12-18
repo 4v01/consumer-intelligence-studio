@@ -6,9 +6,11 @@
 
 [![Public checks](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-403257)
-![Studio 1.18](https://img.shields.io/badge/Studio-1.18-913E60)
+![Studio 1.19](https://img.shields.io/badge/Studio-1.19-913E60)
 
 [下载当前版本 ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[开始使用](docs/HOME.md)　·　[浏览八页模拟报告](delivery/Studio-Briefing.pdf)　·　[下载可编辑 PPTX](delivery/Studio-Briefing.pptx?raw=true)
+
+[逐行修正样例](delivery/Studio-Excel-Review.xlsx?raw=true)　·　[分类树](delivery/Studio-Review-Tree.png)　·　[公式追踪](delivery/Studio-Review-Trace.png)
 
 [Excel 组装与复核](docs/EXCEL.md)　·　[下载七表联动样例](delivery/Studio-Excel-Demo.xlsx?raw=true)　·　[查看规则冲突截图](delivery/Studio-Excel-Audit.png)
 

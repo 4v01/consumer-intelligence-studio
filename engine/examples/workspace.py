@@ -26,6 +26,7 @@ from consumer_intelligence import (
 from consumer_intelligence.exchange import analyze_request
 from consumer_intelligence.market import quote
 from consumer_intelligence import workbook
+from consumer_intelligence import excel_review
 from consumer_intelligence.quick_delivery import raw_snapshot
 from build_kit import extension
 from guided import Guided
@@ -46,6 +47,7 @@ def open_db(folder):
     fieldwork.schema(db)
     feeds.schema(db)
     campaign.schema(db)
+    excel_review.schema(db)
     return db
 
 

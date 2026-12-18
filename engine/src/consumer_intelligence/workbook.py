@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import datetime
 from xlsxwriter import Workbook
 from xlsxwriter.utility import xl_col_to_name as col
+from .excel_review import Review, templates
 from .report_data import Audit, STATUS, flat_csv, source
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -16,6 +17,8 @@ PALETTES = {
 
 
 def render(db, req, download):
+    if req["mode"] in ("templates", "remove"):
+        return templates(db, req)
     table = source(db, req, download)
     meta = table.describe()
     if req["mode"] == "schema":
@@ -28,43 +31,34 @@ def render(db, req, download):
         return flat_csv(data), "text/csv; charset=utf-8", "Studio-Selected.csv"
     if mode == "flat":
         return workbook(data, {}, flat=True), XLSX, "Studio-Selected.xlsx"
-    if mode in ("preview", "report"):
+    if mode == "store":
+        return templates(db, req, data)
+    if mode in ("preview", "report", "edit", "trace"):
         audit = Audit(data, req.get("rules", []))
+        review = Review(db, req, data, audit)
         if mode == "preview":
-            counts = Counter(r[-2] for r in audit.rows)
-            flagged = [i for i, r in enumerate(audit.rows) if r[-2] != STATUS[1]]
-            start = max(0, int(req.get("offset", 0)))
-            ids = flagged if req.get("issues") and audit.rows else range(len(data.rows))
-            return dict(
-                rows=[
-                    [
-                        i + (5 if req.get("layout") == "report" else 1),
-                        *data.rows[i],
-                        *(audit.rows[i] if audit.rows else []),
-                    ]
-                    for i in ids[start : start + 12]
-                ],
-                total=len(ids),
-                counts=counts,
-                columns=[
-                    (
-                        "明细行"
-                        if mode == "preview" and req.get("layout") == "report"
-                        else "序号"
-                    ),
-                    *data.columns,
-                    *(
-                        [*audit.names, "命中数", "异常数", "状态", "归类"]
-                        if audit.rows
-                        else []
-                    ),
-                ],
+            return review.preview(req, data)
+        if mode == "edit":
+            return review.edit(db, req)
+        if mode == "trace":
+            line = int(req["line"])
+            steps = Report(None, data, req, audit, review).trace(line)
+            history = (
+                list(
+                    db.execute(
+                        "SELECT created,original,choice,reason FROM excel_decision WHERE scope=? AND line=? ORDER BY id DESC",
+                        (review.scope, line - 5),
+                    )
+                )
+                if db
+                else []
             )
-        return workbook(data, req, audit), XLSX, "Studio-Report.xlsx"
+            return dict(steps=steps, history=history)
+        return workbook(data, req, audit, review=review), XLSX, "Studio-Report.xlsx"
     raise ValueError("不支持的导出类型")
 
 
-def workbook(data, req, audit=None, flat=False):
+def workbook(data, req, audit=None, flat=False, review=None):
     buf = io.BytesIO()
     with Workbook(
         buf,
@@ -94,12 +88,15 @@ def workbook(data, req, audit=None, flat=False):
             sh.autofilter(0, 0, len(data.rows), len(data.columns) - 1)
             sh.set_column(0, len(data.columns) - 1, 22)
         else:
-            Report(book, data, req, audit or Audit(data, req.get("rules", []))).build()
+            Report(
+                book, data, req, audit or Audit(data, req.get("rules", [])), review
+            ).build()
     return buf.getvalue()
 
 
 class Report:
-    def __init__(self, b, d, req, audit):
+    def __init__(self, b, d, req, audit, review=None):
+        self.review = review or Review(None, req, d, audit)
         self.book, self.data, self.audit = b, d, audit
         self.n = len(d.rows)
         self.last = self.n + 4
@@ -119,6 +116,8 @@ class Report:
                 raise ValueError("目标值无效")
 
         def fmt(**kw):
+            if b is None:
+                return None
             return b.add_format(
                 {
                     "font_name": "Microsoft YaHei",
@@ -192,8 +191,8 @@ class Report:
         if primary and self.audit.rules:
             return (
                 [*self.audit.names, STATUS[0], STATUS[2], STATUS[3]],
-                [r[-1] for r in self.audit.rows],
-                self.ref(len(self.audit.names) + 4, "逐行复核"),
+                self.review.final,
+                self.ref(len(self.audit.names) + 8, "逐行复核"),
             )
         if not name:
             return ["全部"], ["全部"] * self.n, None
@@ -276,6 +275,101 @@ class Report:
         self.home(home)
         home.activate()
 
+    def row_formulas(self, i):
+        a = self.audit
+        k = len(a.rules)
+        values = a.rows[i - 5]
+        for j, (_, idx, op, v) in enumerate(a.rules):
+            ref = f"'明细'!{col(idx)}{i}"
+            arg = f"'规则'!$D${j+5}"
+            if op == "为空":
+                expr = f"--(LEN({ref})=0)"
+            elif isinstance(v, str):
+                test = (
+                    f"ISNUMBER(FIND(LOWER({arg}),LOWER({ref})))"
+                    if op == "包含"
+                    else f"LOWER({ref})=LOWER({arg})"
+                )
+                expr = f"IF(OR(LEN({ref})=0,LEN({arg})=0),-1,--({test}))"
+            else:
+                expr = f"IF(AND(ISNUMBER({ref}),ISNUMBER({arg})),--({ref}{op}{arg}),-1)"
+            yield j + 1, f"=IFERROR({expr},-1)", values[j]
+        span = f"B{i}:{col(k)}{i}"
+        hits, errors, state = [col(k + x) + str(i) for x in (1, 2, 3)]
+        formulas = [
+            f"COUNTIF({span},1)",
+            f"COUNTIF({span},-1)",
+            f'CHOOSE(IF({errors}>0,4,MIN(3,{hits}+1)),"未命中","单一命中","多重命中","缺值或类型错误")',
+            f'IF({state}="单一命中",INDEX($B$4:${col(k)}$4,1,MATCH(1,{span},0)),{state})',
+        ]
+        for j, f in enumerate(formulas):
+            yield k + j + 1, "=" + f, values[k + j]
+        original, choice, reason, progress = [col(k + x) + str(i) for x in range(4, 8)]
+        fixed = self.review.edits.get(i - 5, {}).get("choice")
+        label = (
+            "已修正" if fixed else "自动通过" if values[-2] == STATUS[1] else "待复核"
+        )
+        yield k + 7, (
+            f'=IF({state}="单一命中","自动通过","待复核")'
+            if not fixed
+            else f'=IF(AND(LEN(TRIM({reason}))>0,{original}={col(k+9)}{i},SUMPRODUCT(--($B$4:${col(k)}$4={choice}))=1),"已修正","待复核")'
+        ), label
+        yield k + 8, f'=IF({progress}="已修正",{choice},{original})', self.review.final[
+            i - 5
+        ]
+
+    def trace(self, line):
+        if not 5 <= line <= self.last or not self.audit.rules:
+            raise ValueError("请选择有规则的明细行")
+        key = self.ys[line - 5]
+        y = self.y.index(key) + 5
+        j = self.x.index(self.xs[line - 5]) + 1
+        result = []
+        k = len(self.audit.rules)
+        labels = [
+            *self.audit.names,
+            "命中数",
+            "异常数",
+            "原判状态",
+            "原判",
+            "人工修正",
+            "理由",
+            "复核进度",
+            "最终归类",
+        ]
+        for idx, f, value in self.row_formulas(line):
+            result.append([labels[idx - 1], f"逐行复核!{col(idx)}{line}", value, f])
+        end = col(len(self.x) + 1)
+        result.extend(
+            [
+                [
+                    "交叉计数",
+                    f"交叉分析!{col(j)}{y}",
+                    self.counts[key, self.xs[line - 5]],
+                    self.matrix_formula(y, j),
+                ],
+                [
+                    "行合计",
+                    f"交叉分析!{end}{y}",
+                    self.groups[key],
+                    f"=SUM(B{y}:{col(len(self.x))}{y})",
+                ],
+                [
+                    "分类记录数",
+                    f"分类汇总!B{y}",
+                    self.groups[key],
+                    f"='交叉分析'!{end}{y}",
+                ],
+                [
+                    "核对记录数",
+                    "核对!B5",
+                    self.n,
+                    f"=SUM('分类汇总'!B5:B{len(self.y)+4})",
+                ],
+            ]
+        )
+        return result
+
     def rules(self):
         a = self.audit
         k = len(a.rules)
@@ -289,11 +383,23 @@ class Report:
         sh = self.sheet(
             "逐行复核",
             "03    /    独立判断列",
-            "1 命中   ·   0 不满足   ·   -1 缺值、类型或参数异常。序号对应明细行，按状态筛选。",
-            [12] + [17] * k + [12, 12, 23, 25],
-            ["明细行", *a.names, "命中数", "异常数", "状态", "归类"],
+            "1 命中   ·   0 不满足   ·   -1 缺值、类型或参数异常。按复核进度筛选。人工修正需理由，仅在工作台保存。请勿单独排序底表。",
+            [12] + [17] * k + [12, 12, 23, 25, 20, 42, 18, 25, 23],
+            [
+                "明细行",
+                *a.names,
+                "命中数",
+                "异常数",
+                "原判状态",
+                "原判",
+                "人工修正",
+                "修正理由",
+                "复核进度",
+                "最终归类",
+                "修正时原判",
+            ],
         )
-        sh.autofilter(3, 0, self.last - 1, k + 4)
+        sh.autofilter(3, 0, self.last - 1, k + 9)
         for j, (name, idx, op, v) in enumerate(a.rules):
             config.write_row(
                 4 + j,
@@ -315,48 +421,28 @@ class Report:
                 config.write(4 + j, 3, v, self.input)
         for i, values in enumerate(a.rows, 5):
             sh.write(i - 1, 0, i, self.key)
-            for j, (_, idx, op, v) in enumerate(a.rules):
-                ref = f"'明细'!{col(idx)}{i}"
-                arg = f"'规则'!$D${j+5}"
-                if op == "为空":
-                    expr = f"--(LEN({ref})=0)"
-                elif isinstance(v, str):
-                    test = (
-                        f"ISNUMBER(FIND(LOWER({arg}),LOWER({ref})))"
-                        if op == "包含"
-                        else f"LOWER({ref})=LOWER({arg})"
-                    )
-                    expr = f"IF(OR(LEN({ref})=0,LEN({arg})=0),-1,--({test}))"
-                else:
-                    expr = f"IF(AND(ISNUMBER({ref}),ISNUMBER({arg})),--({ref}{op}{arg}),-1)"
-                sh.write_formula(
-                    i - 1, j + 1, f"=IFERROR({expr},-1)", self.base, values[j]
-                )
-            span = f"B{i}:{col(k)}{i}"
-            hits, errors, state = [col(k + x) + str(i) for x in (1, 2, 3)]
-            formulas = [
-                f"COUNTIF({span},1)",
-                f"COUNTIF({span},-1)",
-                f'CHOOSE(IF({errors}>0,4,MIN(3,{hits}+1)),"未命中","单一命中","多重命中","缺值或类型错误")',
-                f'IF({state}="单一命中",INDEX($B$4:${col(k)}$4,1,MATCH(1,{span},0)),{state})',
-            ]
-            for j, formula in enumerate(formulas):
+            edit = self.review.edits.get(i - 5, {})
+            sh.write(i - 1, k + 5, edit.get("choice", ""), self.note)
+            sh.write(i - 1, k + 6, edit.get("reason", ""), self.base)
+            if edit.get("choice"):
+                sh.write(i - 1, k + 9, values[-1], self.base)
+            for j, expr, value in self.row_formulas(i):
                 sh.write_formula(
                     i - 1,
-                    k + j + 1,
-                    "=" + formula,
-                    self.key if j == 3 else self.base,
-                    values[k + j],
+                    j,
+                    expr,
+                    self.key if j in (k + 4, k + 8) else self.base,
+                    value,
                 )
         sh.conditional_format(
             4,
-            k + 3,
+            k + 7,
             self.last - 1,
-            k + 3,
+            k + 7,
             {
                 "type": "cell",
-                "criteria": "!=",
-                "value": '"单一命中"',
+                "criteria": "==",
+                "value": '"待复核"',
                 "format": self.bad,
             },
         )
@@ -374,6 +460,14 @@ class Report:
         if value is None:
             return f"--(LEN({ref})=0)"
         return f"--(LEN({ref})>0),--({ref}={cell})"
+
+    def matrix_formula(self, i, j):
+        terms = [
+            self.condition(self.yref, self.y[i - 5], f"$A{i}"),
+            self.condition(self.xref, self.x[j - 1], f"{col(j)}$4"),
+        ]
+        cond = ",".join(filter(None, terms))
+        return f"=SUMPRODUCT({cond})" if cond else f"=ROWS({self.ref(0)})"
 
     def matrix(self):
         end = col(len(self.x) + 1)
@@ -393,13 +487,8 @@ class Report:
         for i, key in enumerate(self.y, 5):
             s.write(i - 1, 0, "（缺失）" if key is None else key, self.key)
             for j, x in enumerate(self.x, 1):
-                terms = [
-                    self.condition(self.yref, key, f"$A{i}"),
-                    self.condition(self.xref, x, f"{col(j)}$4"),
-                ]
-                cond = ",".join(filter(None, terms))
-                f = f"SUMPRODUCT({cond})" if cond else f"ROWS({self.ref(0)})"
-                s.write_formula(i - 1, j, "=" + f, self.base, self.counts[key, x])
+                f = self.matrix_formula(i, j)
+                s.write_formula(i - 1, j, f, self.base, self.counts[key, x])
             s.write_formula(
                 end + str(i),
                 f"=SUM(B{i}:{col(len(self.x))}{i})",
@@ -473,7 +562,7 @@ class Report:
         )
         n = len(self.y) + 4
         known = sum(self.known.values())
-        self.flags = sum(r[-2] != STATUS[1] for r in self.audit.rows)
+        self.flags = len(self.review.pending)
         self.badges = 0
         checks = [
             (
@@ -527,11 +616,11 @@ class Report:
             checks.append(
                 (
                     "待复核记录",
-                    f'COUNTIF({self.ref(len(self.audit.rules)+3,"逐行复核")},"<>单一命中")',
+                    f'COUNTIF({self.ref(len(self.audit.rules)+7,"逐行复核")},"待复核")',
                     self.flags,
                     "0",
                     0,
-                    "逐行复核 → 按状态筛选",
+                    "逐行复核 → 按复核进度筛选",
                 )
             )
         for i, (label, f, x, g, y, note) in enumerate(checks, 5):

@@ -1470,7 +1470,13 @@ function drawPlot() {
   chart.setOption(options(c, true));
   $("wbChart").onclick = () =>
     openWorkbook({
-      pages: [{ title: c.title, table: { columns: c.head, rows: c.rows } }],
+      pages: [
+        {
+          project: draft?.project,
+          title: c.title,
+          table: { columns: c.head, rows: c.rows },
+        },
+      ],
     });
   $("pin").onclick = () => {
     if (carton.length >= 32) {

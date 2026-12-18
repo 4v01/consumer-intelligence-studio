@@ -6,6 +6,10 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+FIXTURES = {
+    "delivery/Studio-Excel-Demo.xlsx": "4ba1787645082069e42579b11697864437c7274d7c2f5e09872fb14e3ccd6e7f",
+    "delivery/Studio-Excel-Review.xlsx": "8afcd3d25faf54a365e1a468eb95418b9571e0f542781162dfe42de0e1622829",
+}
 DENY = re.compile(
     r"(^|/)(?:\.private|\.consumer-studio|inbox|backups|browser-profile[^/]*)(/|$)"
     r"|^engine/(?:case/|config/(?:local/|historical_tu|stage1_labels|aspect_.*tsv|ti_annotations)|examples/templates/TU_reference)"
@@ -33,17 +37,12 @@ def check():
             continue
         metadata, name = entry.split(b"\t", 1)
         path = name.decode(errors="replace")
-        # Only the inspected synthetic fixture may be published, never a replacement.
-        if path == "delivery/Studio-Excel-Demo.xlsx" and metadata.startswith(
-            b"100644 "
-        ):
+        # Match both the inspected synthetic fixture and the exact repository path.
+        if path in FIXTURES and metadata.startswith(b"100644 "):
             digest = hashlib.sha256(
                 git("cat-file", "blob", metadata.split()[1].decode())
             )
-            if (
-                digest.hexdigest()
-                == "4ba1787645082069e42579b11697864437c7274d7c2f5e09872fb14e3ccd6e7f"
-            ):
+            if digest.hexdigest() == FIXTURES[path]:
                 continue
         if DENY.search(path):
             issues.append(("private path", path))

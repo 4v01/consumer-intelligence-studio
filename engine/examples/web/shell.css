@@ -1473,3 +1473,148 @@ dialog.assembly {
   overflow-wrap: anywhere;
   min-width: 100px;
 }
+#wbTree:not([hidden]) {
+  display: flex;
+  align-items: center;
+  padding: 16px 12px;
+  gap: 24px;
+  background: #f5f7fb;
+  border-radius: 12px;
+  overflow: auto;
+}
+#workbook #wbTree button {
+  display: grid;
+  gap: 4px;
+  position: relative;
+  white-space: nowrap;
+  text-align: left;
+  border-radius: 10px;
+  padding: 10px;
+}
+#workbook #wbTree strong {
+  font-size: 14px;
+  margin: 0;
+}
+#workbook #wbTree button[aria-pressed="true"],
+#workbook #wbCommit {
+  background: var(--tone);
+  color: white;
+}
+#wbTree button[aria-pressed="true"] small {
+  color: #fff;
+}
+#wbTree > div {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  position: relative;
+  padding-top: 11px;
+  border-top: 1px solid #bec7d9;
+}
+#wbTree > div button {
+  flex: 1;
+}
+#wbTree > div button:before,
+#wbTree > button:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  height: 12px;
+  border-left: 1px solid #bec7d9;
+}
+#wbTree > button:after {
+  top: 50%;
+  left: 100%;
+  width: 24px;
+  height: 1px;
+  background: #bec7d9;
+}
+#workbook #wbScroll td:has(button) {
+  position: sticky;
+  right: 0;
+  background: white;
+}
+#workbook #wbScroll td:has(button) button {
+  font-size: 12px;
+  color: var(--tone);
+}
+#workbook #wbScroll td:nth-last-child(2) {
+  white-space: normal;
+  min-width: 140px;
+}
+#wbInspect {
+  padding: 0;
+  width: min(760px, 91vw);
+  border: 0;
+  border-radius: 16px;
+  color: #252946;
+  max-height: 86vh;
+}
+#wbInspect::backdrop {
+  background: #17183377;
+  backdrop-filter: blur(3px);
+}
+#wbInspect .wbdetail {
+  padding: 8px 24px 24px;
+}
+#wbInspect .wbvalues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  max-height: 140px;
+  overflow: auto;
+}
+#wbInspect .wbvalues span {
+  padding: 6px 12px;
+  background: #f2f4fa;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+#wbInspect .wbedit {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  gap: 8px;
+}
+#wbInspect p {
+  color: #9a431f;
+}
+#wbInspect summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  cursor: pointer;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e6e8ef;
+}
+#wbInspect summary b {
+  font-size: 14px;
+}
+#wbInspect summary span:last-child {
+  text-align: right;
+}
+#wbInspect code {
+  display: block;
+  background: #eff4fa;
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+#wbInspect details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#wbInspect summary:before {
+  display: none;
+}
+#wbInspect #wbHistory summary {
+  display: list-item;
+  color: var(--tone);
+}
+#wbInspect #wbHistory p {
+  overflow-wrap: anywhere;
+}
+#workbook #wbScroll td:has(button) {
+  min-width: 84px;
+}

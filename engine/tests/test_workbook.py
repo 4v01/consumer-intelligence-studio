@@ -118,3 +118,75 @@ def test_snapshot_scope():
         ["小红书", "2025-03", "正面", 0, "2025-03-02", None, "更新", "x", "r", None]
     ]
     db.close()
+
+
+def test_local_rules_and_review_history(tmp_path):
+    from consumer_intelligence import excel_review
+    import sqlite3
+
+    db = sqlite3.connect(tmp_path / "local.db")
+    excel_review.schema(db)
+    req = dict(
+        source="chart",
+        project=3,
+        table=dict(columns=["组", "互动"], rows=[["甲", 10], ["乙", 20]]),
+        columns=["组", "互动"],
+        metric="互动",
+        split="组",
+        layout="report",
+        rules=[
+            dict(field="互动", op=op, value="10", name=n)
+            for op, n in [(">=", "高"), ("<=", "低")]
+        ],
+    )
+
+    def do(mode, **kwargs):
+        return render(db, {**req, **kwargs, "mode": mode}, None)
+
+    req["fingerprint"] = do("schema")["fingerprint"]
+    template = do("store", name="阈值")[0]
+    assert set(template) == {"id", "name", "rules"}
+    with pytest.raises(ValueError):
+        do("store", name="阈值")
+    before = do("preview")
+    assert before["pending"] == 1
+    edit = dict(line=5, scope=before["scope"], revision=0, choice="低", reason="=1+2")
+    for bad in [dict(reason=" "), dict(choice="新"), dict(project=2), dict(line=7)]:
+        with pytest.raises(ValueError):
+            do("edit", **{**edit, **bad})
+    do("edit", **edit)
+    with pytest.raises(ValueError):
+        do("edit", **edit)
+    db.close()
+    db = sqlite3.connect(tmp_path / "local.db")
+    assert do("templates") == [template]
+    assert do("preview", project=2)["pending"] == 1
+    assert do("preview", rules=req["rules"][::-1])["corrected"] == 0
+    assert do("preview", issues=True)["total"] == 0
+    after = do("preview", branch="低")
+    assert after["total"] == 1 and after["rows"][0][-2:] == ["多重命中", "低"]
+    blob = do("report")[0]
+    formulas = load_workbook(io.BytesIO(blob))
+    cache = load_workbook(io.BytesIO(blob), data_only=True)
+    assert cache["逐行复核"]["I5"].value == "=1+2"
+    assert cache["核对"]["B10"].value == 0
+    assert cache["分类汇总"]["E6"].value == 10
+    for _, loc, value, f in do("trace", line=5)["steps"]:
+        sheet, addr = loc.split("!")
+        assert formulas[sheet][addr].value == f
+        assert cache[sheet][addr].value == value
+    assert b"=1+2" not in do("csv")[0]
+    do(
+        "edit",
+        **{
+            **edit,
+            "choice": "",
+            "revision": after["edits"][0]["revision"],
+            "reason": "恢复",
+        }
+    )
+    assert do("preview")["pending"] == 1
+    assert len(do("trace", line=5)["history"]) == 2
+    assert db.execute("SELECT count(*) FROM excel_decision").fetchone()[0] == 2
+    assert do("remove", id=template["id"]) == []
+    db.close()
