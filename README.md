@@ -4,13 +4,15 @@
 
 **从一条评论，到一页有依据的报告。**
 
-本地消费者研究工作台　·　Studio 1.15　 /　Chrome 试采扩展 1.9
+本地消费者研究工作台　·　Studio 1.16　 /　Chrome 试采扩展 1.9
 
 [启动指南](docs/HOME.md)　 ·　[下载示例 PPTX](delivery/Studio-Insights.pptx?raw=true)　 ·　[图表手册](docs/ATELIER.md)　 ·　[下载试采包](delivery/Studio-Field-Test.zip?raw=true)
 
 </div>
 
 [![Studio 首页 · 模拟项目](delivery/Studio-Home.png)](docs/HOME.md)
+
+[从研究问题生成报告](docs/ASSEMBLY.md)　 ·　[八页模拟季报](delivery/Studio-Briefing.pptx?raw=true)　 ·　[查看瀑布图组装](delivery/Studio-Bridge.png)　 ·　[评论深度设置](delivery/Studio-Depth.png)
 
 [五平台定点复采与报告组装](docs/ASSEMBLY.md)　 ·　[查看组装界面](delivery/Studio-Assembly.png)　 ·　[六页增长诊断示例](delivery/Studio-Growth.pptx?raw=true)
 

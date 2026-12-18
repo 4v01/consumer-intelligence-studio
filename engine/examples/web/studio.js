@@ -1332,19 +1332,28 @@ function gallery() {
   $("assemble").onclick = async () => {
     await pendingSave;
     const current = draft;
-    openAssembly(carton, async (pages) => {
-      const result = await api("draft", {
-        project: current.project,
-        version: current.version,
-        body: { pages, inputs },
-      });
-      current.version = result.version;
-      current.status = "已保存 · v" + result.version;
-      if (current === draft) {
-        carton = pages;
-        renderTray();
-      }
-    });
+    openAssembly(
+      carton,
+      async (pages) => {
+        const result = await api("draft", {
+          project: current.project,
+          version: current.version,
+          body: { pages, inputs },
+        });
+        current.version = result.version;
+        current.status = "已保存 · v" + result.version;
+        if (current === draft) {
+          carton = pages;
+          renderTray();
+        }
+      },
+      {
+        charts,
+        tracker: data.tracker,
+        source: $("sid").selectedOptions[0]?.text + " · 季度去重主帖",
+        snapshot: chartSnapshot,
+      },
+    );
   };
   $("ppt").onclick = writePpt;
   renderTray();
@@ -1462,13 +1471,9 @@ function drawPlot() {
       return;
     }
     carton.push({
+      ...chartSnapshot(c),
       title: $("slideHeadline").value.trim() || c.title,
       caption: $("caption").value,
-      source: context(c),
-      notes: [c.head, ...c.rows]
-        .map((row) => row.map((x) => x ?? "—").join(" | "))
-        .join(String.fromCharCode(10)),
-      img: imageFor(c, "png"),
     });
     saveDraft();
     renderTray();
@@ -1497,6 +1502,18 @@ function drawPlot() {
       a.click();
     };
 }
+function chartSnapshot(c) {
+  return {
+    title: c.title,
+    chartName: c.title,
+    caption: c.note,
+    source: context(c),
+    notes: [c.head, ...c.rows]
+      .map((row) => row.map((x) => x ?? "—").join(" | "))
+      .join("\n"),
+    img: imageFor(c, "png"),
+  };
+}
 function imageFor(c, type) {
   const el = document.createElement("div");
   const out = echarts.init(el, null, {
@@ -1516,7 +1533,7 @@ window.addEventListener("resize", () => chart?.resize());
 function renderTray() {
   $("draftState").textContent = draft?.status || "正在读取…";
   $("pin").disabled = !draft;
-  $("assemble").disabled = !carton.length;
+  $("assemble").disabled = !draft;
   $("ppt").disabled = !carton.length;
   $("tray").replaceChildren();
   carton.forEach((c, i) => {

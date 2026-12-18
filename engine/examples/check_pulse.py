@@ -128,6 +128,12 @@ with TemporaryDirectory() as tmp, serve(
             p.click("#study" + key)
         assert file.value.path().stat().st_size > 200
     p.click("#studyAdd", timeout=4000)
+    p.fill("#asmQuestion", "评论区风评是否发生反转")
+    p.click("#asmBuild")
+    assert p.locator(".assembly nav button").count() == 7, p.locator(
+        ".assembly nav"
+    ).inner_text()
+    p.click("#asmUndo")
     p.click("#asmSave", timeout=4000)
     p.locator(".assembly").wait_for(state="detached", timeout=4000)
     p.click("#studyAdd")

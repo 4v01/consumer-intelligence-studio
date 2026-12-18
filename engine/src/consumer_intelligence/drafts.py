@@ -37,6 +37,21 @@ def handle(db, req):
             or not slide["img"].startswith("data:image/png;base64,")
         ):
             raise ValueError("图表快照格式错误")
+        if "kind" in slide:
+            size = {
+                "summary": 3,
+                "bridge": 1,
+                "compare": 2,
+                "evidence": 3,
+                "action": 3,
+            }.get(slide["kind"])
+            fields = slide.get("fields")
+            if (
+                not isinstance(fields, list)
+                or len(fields) != size
+                or not all(isinstance(v, str) for v in fields)
+            ):
+                raise ValueError("页面母版字段错误")
     params = body.get("inputs")
     if (
         not isinstance(params, list)

@@ -375,14 +375,22 @@ async function exportChartPages(pages, fileName) {
     );
     text(c.title, 0.65, 0.53, 12, 0.52, 25, "163B35", true);
     text(c.source, 0.65, style.footnote ? 6.94 : 1.07, 12, 0.34, 11, "49605F");
-    slide.addImage({
-      data: c.img,
-      x: 0.66,
-      y: style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
-      w: 12,
-      h: 4.8,
-      altText: c.title,
-    });
+    if (c.kind)
+      briefing.ppt(
+        c,
+        slide,
+        deck,
+        style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
+      );
+    else
+      slide.addImage({
+        data: c.img,
+        x: 0.66,
+        y: style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
+        w: 12,
+        h: 4.8,
+        altText: c.title,
+      });
     slide.addShape(deck.ShapeType.roundRect, {
       x: 0.6,
       y: style.lead ? 1.48 : style.footnote ? 6 : 6.35,
@@ -407,28 +415,163 @@ async function exportChartPages(pages, fileName) {
 }
 
 // Work on a private copy until the server accepts the draft version.
-function openAssembly(pages, save) {
+function openAssembly(pages, save, library = {}) {
+  library.fresh = new Set();
   const box = document.createElement("dialog");
   box.className = "assembly";
   box.setAttribute("aria-label", "组装报告");
   box.innerHTML = `<header><strong>组装报告</strong><small></small><button id="asmClose">关闭</button></header>
  <div class="asmTools"><select aria-label="报告模板" id="asmStyle"></select><button id="asmApply">套用并排序</button><small id="asmPlan"></small></div>
+ <div class="researchBar"><div><input id="asmQuestion" aria-label="研究问题" maxlength="150" placeholder="研究问题 · 例如 本季声量增长由哪些平台驱动？"><button id="asmBuild">自动编排</button><select id="asmFormat" aria-label="新增页面母版"></select><button id="asmInsert">插入页</button></div><details id="asmAdvice"><summary></summary><div></div></details></div>
  <section><nav aria-label="报告页"></nav><div class="asmPage">
  <div class="asmTools"><select id="asmPart" aria-label="当前章节"></select><small id="asmHint"></small></div>
  <input aria-label="页标题" id="asmTitle" placeholder="填写页标题"><small id="asmSource"></small>
- <img alt="图表快照"><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
+ <img alt="图表快照"><div id="asmFields"></div><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
  <div><button id="asmUp">上移</button> <button id="asmDown">下移</button> <button id="asmCopy">复制页</button> <button id="asmDelete">移除</button> <button id="asmUndo">撤销操作</button></div>
  </div></section><footer><small role="status">草稿仅在保存后更新，PPT 备注含原始研究信息</small><button id="asmExport">导出 PPT</button><button id="asmSave">保存到项目</button></footer>`;
   document.body.append(box);
   const q = (s) => box.querySelector(s),
     nav = q("nav"),
-    title = q("input"),
+    title = q("#asmTitle"),
     caption = q("textarea"),
     status = q("footer small");
   let list = pages.map((p) => ({ ...p })),
     at = Math.max(0, pages.length - 1),
     busy = false,
     dirty = false;
+  const question = q("#asmQuestion"),
+    format = q("#asmFormat"),
+    advice = q("#asmAdvice");
+  question.value = pages.find((p) => p.question)?.question || "";
+  for (const [key, [label]] of Object.entries(briefing.formats))
+    format.add(new Option(label, key));
+  function advise() {
+    const r = briefing.recommend(question.value, list, library);
+    advice.querySelector("summary").textContent =
+      r.topic +
+      "  ·  " +
+      r.matches.map((m) => m.chapter).join(" → ") +
+      "  ·  " +
+      (r.gaps.length
+        ? "待核对 " + r.gaps.length + " 项"
+        : "已匹配图表，需核对口径");
+    const el = advice.querySelector("div");
+    el.replaceChildren();
+    for (const m of r.matches) {
+      const row = document.createElement("div");
+      row.textContent = [
+        m.pinned ? "已选" : m.plot ? "可加入" : "缺图",
+        m.name,
+        m.method,
+      ].join("  ·  ");
+      el.append(row);
+    }
+    if (r.gaps.length) el.append("待补或核对 · " + r.gaps.join("、"));
+  }
+  question.oninput = () => {
+    advise();
+    advice.open = true;
+  };
+  q("#asmBuild").onclick = () => {
+    if (!validFields()) return;
+    if (!question.value.trim()) {
+      question.focus();
+      status.textContent = "请先填写研究问题";
+      return;
+    }
+    if (
+      list.some((p) => p.generated) &&
+      !confirm(
+        "重新编排将替换上次自动生成的文字页和归因页。保留已选图表和手动插入页，继续吗？",
+      )
+    )
+      return;
+    try {
+      const next = briefing.arrange(question.value.trim(), list, library);
+      for (const p of next) p.layout = reportStyles[picker.selectedIndex].label;
+      edit(() => {
+        list = next;
+        at = 0;
+        advice.open = false;
+      });
+    } catch (e) {
+      status.textContent = e.message;
+    }
+  };
+  q("#asmInsert").onclick = () =>
+    edit(() => {
+      const kind = format.value;
+      const current = list[at],
+        other = list[at + 1] || list[at - 1];
+      const water = kind === "bridge" && briefing.bridge(library.tracker);
+      const fields = {
+        summary: [current?.caption || "", current?.source || "", ""],
+        action: ["", "", ""],
+        compare: [current?.caption || "", other?.caption || ""],
+        evidence: [current?.caption || "", current?.source || "", ""],
+        bridge: [water?.fields || "期初 0\n变动 0"],
+      }[kind];
+      const p = briefing.page(
+        kind,
+        fields,
+        water
+          ? library.source
+          : kind === "bridge"
+            ? "手工输入 · 请填入同口径数据"
+            : kind === "compare"
+              ? [current?.source, other?.source].filter(Boolean).join(" / ")
+              : current?.source || "手工填写",
+        water?.note || "",
+        water?.detail || current?.notes || "",
+      );
+      p.layout = reportStyles[picker.selectedIndex].label;
+      if (list.length) at++;
+      list.splice(at, 0, p);
+    });
+  function fields(p) {
+    const el = q("#asmFields");
+    el.replaceChildren();
+    if (!p?.kind) return;
+    const labels = briefing.formats[p.kind].slice(1);
+    for (const [i, label] of [...labels, "资料来源"].entries()) {
+      const l = document.createElement("label"),
+        t = document.createElement("textarea");
+      t.value = i === labels.length ? p.source : p.fields[i];
+      t.rows = p.kind === "bridge" && !i ? 4 : 2;
+      t.placeholder = "待补充";
+      l.append(label, t);
+      el.append(l);
+      t.oninput = () => {
+        if (i === labels.length) {
+          p.source = t.value;
+          q("#asmSource").textContent = p.source;
+        } else {
+          const values = p.fields.slice();
+          values[i] = t.value;
+          try {
+            const img = briefing.thumbnail({ ...p, fields: values });
+            p.fields = values;
+            p.img = img;
+            t.setCustomValidity("");
+            if (p.kind === "bridge") {
+              p.notes = values[0];
+              p.source = "手工调整 · 请核对来源";
+              q("#asmSource").textContent = p.source;
+              el.lastChild.lastChild.value = p.source;
+              caption.value = p.caption = "";
+            }
+            q(".asmPage img").src = img;
+            nav.children[at].firstChild.src = img;
+          } catch (e) {
+            t.setCustomValidity(e.message);
+            status.textContent = e.message;
+            return;
+          }
+        }
+        changed();
+      };
+    }
+  }
   const undo = [];
   const picker = q("#asmStyle"),
     part = q("#asmPart");
@@ -444,12 +587,24 @@ function openAssembly(pages, save) {
     edit(() => {
       const style = reportStyles[picker.selectedIndex];
       for (const page of list) {
+        if (page.kind) {
+          page.layout = style.label;
+          continue;
+        }
         const match = style.parts.find((p) => p[1].test(page.title));
         page.layout = style.label;
         page.chapter = match?.[0] || (style.parts.length ? "补充证据" : "");
       }
       const order = style.parts.map((p) => p[0]).concat("补充证据");
-      list.sort((a, b) => order.indexOf(a.chapter) - order.indexOf(b.chapter));
+      const rank = (p) =>
+        p.kind === "summary"
+          ? -1
+          : p.kind === "action"
+            ? order.length + 1
+            : p.kind
+              ? order.length
+              : order.indexOf(p.chapter);
+      if (style.parts.length) list.sort((a, b) => rank(a) - rank(b));
       at = 0;
     });
   part.onchange = () =>
@@ -457,6 +612,9 @@ function openAssembly(pages, save) {
       list[at].chapter = part.value;
     });
   function paint() {
+    advise();
+    fields(list[at]);
+    q("#asmInsert").disabled = list.length >= 32;
     nav.replaceChildren();
     q("header small").textContent = list.length + " / 32 页";
     list.forEach((p, i) => {
@@ -466,10 +624,15 @@ function openAssembly(pages, save) {
       img.src = p.img;
       img.alt = "";
       label.textContent =
-        i + 1 + "  " + (p.chapter ? p.chapter + " · " : "") + p.title;
+        i +
+        1 +
+        "  " +
+        (p.chapter && p.chapter !== p.title ? p.chapter + " · " : "") +
+        p.title;
       b.append(img, label);
       b.setAttribute("aria-current", String(i === at));
       b.onclick = () => {
+        if (!validFields()) return;
         at = i;
         paint();
       };
@@ -479,7 +642,7 @@ function openAssembly(pages, save) {
     const p = list[at];
     const style = reportStyle(p);
     part.replaceChildren();
-    part.parentNode.hidden = !style.parts.length;
+    part.parentNode.hidden = !style.parts.length || !!p?.kind;
     for (const name of [...style.parts.map((x) => x[0]), "补充证据"])
       part.add(new Option(name));
     part.value = p?.chapter || "";
@@ -487,13 +650,15 @@ function openAssembly(pages, save) {
       style.parts.find((x) => x[0] === p?.chapter)?.[2] ||
       "请核对本页章节和证据";
     caption.style.background = style.tint || "#eaf8f2";
-    q(".asmPage img").style.gridRow = style.lead ? "5" : "auto";
-    q("#asmSource").style.gridRow = style.footnote ? "5" : "auto";
+    q(".asmPage img").style.gridRow = !p?.kind && style.lead ? "5" : "auto";
+    q("#asmSource").style.gridRow = !p?.kind && style.footnote ? "5" : "auto";
     box.style.setProperty("--accent", "#" + style.color);
     q("#asmApply").disabled = !p;
     title.value = p?.title || "";
     caption.value = p?.caption || "";
-    q("#asmSource").textContent = p?.source || "草稿已清空，可撤销移除";
+    q("#asmSource").textContent = p
+      ? p.source
+      : "先输入问题自动编排，也可从右上角插入页面。";
     const img = q(".asmPage img");
     img.hidden = !p;
     if (p) img.src = p.img;
@@ -522,7 +687,13 @@ function openAssembly(pages, save) {
     list[at].caption = caption.value;
     changed();
   };
+  function validFields() {
+    const invalid = q("#asmFields :invalid");
+    if (invalid) invalid.reportValidity();
+    return !invalid;
+  }
   function edit(fn) {
+    if (!validFields()) return;
     undo.push([list.map((p) => ({ ...p })), at]);
     if (undo.length > 32) undo.shift();
     fn();
@@ -555,7 +726,7 @@ function openAssembly(pages, save) {
     paint();
   };
   async function run(write) {
-    if (busy) return;
+    if (busy || !validFields()) return;
     const invalid = list.findIndex((p) => !p.title.trim());
     if (invalid >= 0) {
       at = invalid;

@@ -38,11 +38,61 @@ with TemporaryDirectory() as tmp, serve(
     p.screenshot(path=out / "tasks.png")
     p.fill("#crawlerProject", "珠宝季报 · 模拟样本")
     p.fill("#crawlerPost", "https://www.bilibili.com/video/BV1234567890")
+    p.click("#depthSettings summary")
+    p.fill("#depthPages", "3")
+    p.fill("#depthReplies", "2")
     p.click("#registerPost")
     p.locator("#jobList button").nth(2).wait_for()
+    assert "前 3 楼" in p.inner_text("#jobList")
+    p.locator("#crawlerForm").screenshot(path=out / "depth.png")
     p.screenshot(path=out / "crawler.png")
     p.click("#refresh")
     p.wait_for_function("data.tracker?.months.length===18")
+    p.locator("#labNav button").nth(5).click()
+    p.click("#assemble")
+    p.fill("#asmQuestion", "评论区风评反转了吗")
+    assert "缺图" in p.inner_text("#asmAdvice")
+    p.screenshot(path=out / "gaps.png")
+    for topic in ["评论区风评", "活动效果", "投放预算", "问卷人群", "整体概览"]:
+        p.fill("#asmQuestion", topic)
+        p.click("#asmBuild")
+        assert p.locator(".assembly nav button").count() >= 2, p.inner_text(
+            ".assembly footer"
+        )
+        assert "管理层摘要" in p.input_value("#asmTitle")
+        p.click("#asmUndo")
+    p.fill("#asmQuestion", "本季声量增长由哪些平台驱动？")
+    p.click("#asmBuild")
+    p.wait_for_timeout(250)
+    p.screenshot(path=out / "briefing.png")
+    assert p.locator(".assembly nav button").count() == 8, p.locator(
+        ".assembly nav"
+    ).inner_text()
+    p.locator(".assembly nav button").nth(4).click()
+    assert "瀑布" in p.input_value("#asmTitle")
+    p.screenshot(path=out / "bridge.png")
+    p.locator("#asmFields textarea").first.fill("期初 10\n正项 12\n负项 -15")
+    assert p.locator("#asmFields :invalid").count() == 0
+    p.locator("#asmFields textarea").first.fill("缺数")
+    assert p.locator("#asmFields :invalid").count() == 1
+    p.click("#asmUndo")
+    p.click("#asmBuild")
+    p.click("#asmSave")
+    p.reload()
+    p.locator("#tray span").nth(7).wait_for()
+    with p.expect_download() as d:
+        p.click("#ppt")
+    d.value.save_as(out / "briefing.pptx")
+    report = Presentation(out / "briefing.pptx")
+    assert len(report.slides) == 8 and len(report.slides[4].shapes) > 12
+    p.click("#assemble")
+    p.select_option("#asmFormat", "action")
+    p.click("#asmInsert")
+    p.locator("#asmFields textarea").first.fill("检查原帖")
+    for _ in range(9):
+        p.click("#asmDelete")
+    p.click("#asmSave")
+    p.locator(".assembly").wait_for(state="detached")
     p.keyboard.press("Control+k")
     p.fill(".jumpBox input", "季报")
     p.keyboard.press("Enter")
@@ -56,7 +106,7 @@ with TemporaryDirectory() as tmp, serve(
             p.screenshot(path=out / "tracker.png")
         p.click("#pin")
         p.wait_for_function(
-            f"document.querySelector('#draftState').innerText.includes('已保存 · v{i+1}')"
+            f"document.querySelector('#draftState').innerText.includes('已保存 · v{i+3}')"
         )
     assert "增长机会" in charts[-1].inner_text()
     p.reload()

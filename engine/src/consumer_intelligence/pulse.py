@@ -130,6 +130,8 @@ def compare(db, req):
     WHERE p.name=? AND i.external_id=? AND coalesce(m.project,'')=? ORDER BY s.captured,c.external_id""",
         (source, root, project),
     ):
+        if origin.startswith("补采窗口 · ") and not req.get("include_backfill"):
+            continue
         groups[time][key] = (text, label, likes, origin)
     history = []
     prev = {}

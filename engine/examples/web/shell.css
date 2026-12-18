@@ -1118,3 +1118,89 @@ dialog.assembly {
 .assembly nav button {
   flex-shrink: 0;
 }
+.assembly .researchBar {
+  margin: 10px 18px 0;
+  padding: 12px 15px;
+  background: #e9e8fa;
+  border-radius: 14px;
+}
+.assembly .researchBar > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.assembly .researchBar input,
+.assembly .researchBar select {
+  width: auto;
+  padding: 9px 12px;
+  border: 1px solid #d8d8f2;
+  border-radius: 9px;
+  background: white;
+  color: #293455;
+}
+.assembly #asmQuestion {
+  flex: 1;
+  min-width: 160px;
+}
+.assembly #asmBuild {
+  background: #5746ce;
+  color: white;
+}
+.assembly #asmAdvice {
+  background: none;
+  padding: 0;
+  margin: 9px 0 0;
+  color: #484680;
+  font-size: 13px;
+  line-height: 1.65;
+  border: none;
+}
+.assembly #asmAdvice summary {
+  cursor: pointer;
+}
+.assembly #asmFields:empty {
+  display: none;
+}
+.assembly #asmFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.assembly #asmFields label {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #455675;
+}
+.assembly #asmFields textarea {
+  background: #f6f7fb;
+  font-size: 13px;
+  min-height: 55px;
+}
+.assembly #asmFields textarea:invalid {
+  border: 2px solid #b34158;
+}
+.assembly footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+}
+.assembly .asmPage:has(#asmFields label) img {
+  max-height: 27dvh;
+}
+.assembly .asmPage:has(#asmFields label) {
+  gap: 7px;
+  padding: 12px;
+}
+.assembly .asmPage:has(#asmFields label) img {
+  max-height: 24dvh;
+}
+.assembly .asmPage:has(#asmFields label) > textarea {
+  height: 58px;
+}
+.assembly .asmPage:has(#asmFields label) #asmTitle {
+  padding: 7px 10px;
+}
+.assembly .asmPage #asmSource {
+  overflow-wrap: anywhere;
+}

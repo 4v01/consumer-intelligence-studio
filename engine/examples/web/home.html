@@ -352,6 +352,7 @@
     }
   </style>
   <link rel="stylesheet" href="/studio.css">
+  <script src="/briefing.js"></script>
   <link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
   <header hidden>
     <nav>
@@ -464,6 +465,7 @@
           </div>
           <div id="thread" hidden>
 <article><h2>复采对比 · 高赞与风评</h2>
+<label><input type="checkbox" id="includeBackfill" onchange="pulseShow()"> 包含深页补采窗口（排序范围不同，谨慎比较）</label>
 <div class="group"><label>研究项目<select id="pulseProject"></select></label><label>已采作品<select id="pulsePost"></select></label><button onclick="pulseOpen()">刷新快照</button><button onclick="pulseAudit()">项目体检</button></div>
 <div id="pulseResult"></div></article><h2>评论导入与发布时间分析</h2><small>上方项目用于新增快照归属。下方活动前后分析沿用全库作品历史。</small>
             <p>
@@ -554,7 +556,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.15</small
+      <small>Consumer Intelligence Studio · 1.16</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>

@@ -32,7 +32,7 @@
 
 第二轮替换上游账号列表和平台网络响应，保留实际 FastAPI 路由、分页拼接与本机 HTTP 传输。两页模拟数据含两条主评论及一条内嵌回复。Studio 连续扫描两次，得到两个时点、各三条观测。此次未验证真实平台内容、翻页覆盖率和持久性。外部服务未随 Studio 分发，试验后已停止。
 
-已自行部署并获授权时，可在本地 sources.json 使用以下配置。示例端口和编号须与服务一致。后台任务始终从第一页读取，默认请求 20 条，允许 1–100。当前只消费 comments 及其内嵌 sub_comments，未自动遍历 replys。请先单次扫描验证返回，定时会重复请求。
+已自行部署并获授权时，可在本地 sources.json 使用以下配置。示例端口和编号须与服务一致。后台任务始终从第一页读取，默认请求 20 条，允许 1–100。此配置只消费 comments 及其内嵌 sub_comments。需要分页和 replys 时可用[工作台深度设置](ASSEMBLY.md#评论深度与历史补采)。请先单次扫描验证返回，定时会重复请求。
 
 ```json
 [{"project":"珠宝观察","adapter":"xhs-comments","url":"http://127.0.0.1:18392/xhs/comments?id=aaaaaaaaaaaaaaaaaaaaaaaa&limit=20","post_url":"https://www.xiaohongshu.com/explore/aaaaaaaaaaaaaaaaaaaaaaaa"}]

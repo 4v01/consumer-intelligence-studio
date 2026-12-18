@@ -30,12 +30,27 @@ def fetch(job):
             re.fullmatch(r"127[.]0[.]0[.]1:[0-9]{1,5}", u.netloc)
             and u.port
             and u.path == f"/{site}/{kind}"
-            and kind in ("detail", "comments")
+            and kind in ("detail", "comments", "replys")
             and not u.fragment
             and not job.get("token_env")
             and source == crawler.PLATFORMS.get(site)
             and q.get("id") == [root[5:]]
-            and set(q) <= ({"id", "limit"} if kind == "comments" else {"id"})
+            and set(q)
+            <= (
+                {"id"}
+                if kind == "detail"
+                else {"id", "limit", "offset"}
+                | ({"comment_id"} if kind == "replys" else set())
+            )
+            and (
+                kind != "replys"
+                or (
+                    len(q.get("comment_id", [])) == 1
+                    and re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", q["comment_id"][0])
+                )
+            )
+            and len(q.get("offset", ["0"])) == 1
+            and 0 <= int(q.get("offset", ["0"])[0]) <= 2000
             and len(q.get("limit", ["20"])) == 1
             and 1 <= int(q.get("limit", ["20"])[0]) <= 100
         ):
@@ -57,6 +72,8 @@ def fetch(job):
 
 def failure_hint(exc):
     """Never include response bodies, addresses, tokens or row content in the UI."""
+    if str(exc) == "snapshot-limit":
+        return "超过 500 条，整轮未写入。请减少页数或回复楼层"
     if str(exc) == "crawler-empty":
         return "接口未返回评论，未生成快照"
     if str(exc) == "crawler-no-account":
@@ -84,6 +101,9 @@ def failure_hint(exc):
 
 def schema(db):
     db.execute(
+        "CREATE TABLE IF NOT EXISTS crawler_plan(project TEXT,post TEXT,start INTEGER,pages INTEGER,threads INTEGER,reply_pages INTEGER,PRIMARY KEY(project,post,start))"
+    )
+    db.execute(
         "CREATE TABLE IF NOT EXISTS crawler_job(project TEXT,post TEXT,kind TEXT,PRIMARY KEY(project,post,kind))"
     )
     db.execute(
@@ -108,15 +128,53 @@ def dashboard(db, req):
                 ["detail", "comments"] if req.get("kind") == "both" else [req["kind"]]
             ):
                 job = crawler.job(req["project"], req["post"], kind)
+                start = 0
+                if kind == "comments":
+                    start, pages, threads, reply_pages = [
+                        int(req.get(k, d))
+                        for k, d in (
+                            ("start", 0),
+                            ("pages", 1),
+                            ("threads", 3),
+                            ("reply_pages", 0),
+                        )
+                    ]
+                    if not (
+                        0 <= start <= 90
+                        and 1 <= pages <= 5
+                        and 1 <= threads <= 5
+                        and 0 <= reply_pages <= 3
+                    ):
+                        raise ValueError("请核对评论起始页、页数和楼层数")
+                    db.execute(
+                        "INSERT OR REPLACE INTO crawler_plan VALUES(?,?,?,?,?,?)",
+                        (
+                            job["project"],
+                            job["post_url"],
+                            start,
+                            pages,
+                            threads,
+                            reply_pages,
+                        ),
+                    )
+                    job.update(
+                        start=start,
+                        pages=pages,
+                        threads=threads,
+                        reply_pages=reply_pages,
+                    )
+                if not start:
+                    db.execute(
+                        "INSERT OR IGNORE INTO crawler_job VALUES(?,?,?)",
+                        (job["project"], job["post_url"], kind),
+                    )
+                tid = digest(task_key(job))
                 db.execute(
-                    "INSERT OR IGNORE INTO crawler_job VALUES(?,?,?)",
-                    (job["project"], job["post_url"], kind),
-                )
-                tid = digest(["api", job["url"], job["project"]])
-                db.execute(
-                    "INSERT OR IGNORE INTO task(id,name) VALUES(?,?)",
+                    "INSERT INTO task(id,name) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name",
                     (tid, job_name(job)),
                 )
+                if start:
+                    db.execute("UPDATE task SET paused=0 WHERE id=?", (tid,))
     if req.get("action") in ("pause", "resume"):
         with db:
             db.execute(
@@ -140,8 +198,25 @@ def digest(obj):
     ).hexdigest()
 
 
+def task_key(job):
+    return ["api", job["url"], job["project"]] + (
+        [job["start"]] if job.get("start") else []
+    )
+
+
 def job_name(job):
     source, key, _ = crawler.identity(job["post_url"])
+    if "pages" in job:
+        start = job["start"]
+        mode = f"补采第 {start+1} 页起" if start else "评论"
+        extra = (
+            f" · 前 {job['threads']} 楼各 {job['reply_pages']} 页"
+            if job["reply_pages"]
+            else ""
+        )
+        return (
+            f"{job['project']} · {source} {key[5:]} · {mode} {job['pages']} 页{extra}"
+        )
     return f"{job['project']} · {source} {key[5:]} · " + (
         "评论" if job["adapter"].endswith("comments") else "详情"
     )
@@ -156,7 +231,7 @@ def scan(db, folder, errors=None):
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_seen'"
     ).fetchone()
 
-    def process(name, job, reader, fmt, identity):
+    def process(name, job, reader, fmt, identity, normalized=False):
         tid = digest(identity)
         with db:
             db.execute(
@@ -180,10 +255,27 @@ def scan(db, folder, errors=None):
             if not project:
                 raise ValueError("project")
             if fmt == "json":
-                obj = crawler.convert(job, json.loads(raw.decode("utf-8-sig")))
+                payload = json.loads(raw.decode("utf-8-sig"))
+                obj = payload if normalized else crawler.convert(job, payload)
                 if job.get("adapter", "").endswith("-detail"):
                     raw = json.dumps(obj, ensure_ascii=False).encode()
-                if isinstance(obj, dict) and obj.get("schema") == "studio.comments.1":
+                if isinstance(obj, dict) and obj.get("schema") in (
+                    "studio.comments.1",
+                    "studio.history.1",
+                ):
+                    post_url = obj["url"]
+                    snapshots = [obj]
+                    if obj["schema"] == "studio.history.1":
+                        snapshots = obj["snapshots"]
+                        if (
+                            not isinstance(snapshots, list)
+                            or not 1 <= len(snapshots) <= 100
+                        ):
+                            raise ValueError("history")
+                        snapshots = sorted(
+                            snapshots, key=lambda o: fieldwork.stamp(o["captured_at"])
+                        )
+                    added = 0
                     platform, external, _ = fieldwork.identity(obj["url"])
                     with db:
                         db.execute("BEGIN IMMEDIATE")
@@ -192,42 +284,63 @@ def scan(db, folder, errors=None):
                             db, "item", platform_id=pid, external_id=external
                         )
                         warehouse.key(db, "project", name=project)
-                        stamp = fieldwork.stamp(obj["captured_at"])
-                        previous = dict(
-                            db.execute(
-                                """SELECT c.external_id,min(m.captured) FROM pulse_member m JOIN comment c ON c.id=m.comment_id
-                        WHERE c.item_id=? AND project=? GROUP BY c.external_id""",
-                                (item, project),
+                        for snapshot in snapshots:
+                            obj = dict(snapshot, url=post_url)
+                            stamp = fieldwork.stamp(obj["captured_at"])
+                            previous = dict(
+                                db.execute(
+                                    """SELECT c.external_id,min(m.captured) FROM pulse_member m JOIN comment c ON c.id=m.comment_id
+                            WHERE c.item_id=? AND project=? GROUP BY c.external_id""",
+                                    (item, project),
+                                )
                             )
-                        )
-                        before = db.execute(
-                            "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
-                            (project, stamp, item),
-                        ).fetchone()[0]
-                        fieldwork.comments(
-                            db, obj, bulk=True, project=project, origin=name
-                        )
-                        after = db.execute(
-                            "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
-                            (project, stamp, item),
-                        ).fetchone()[0]
-                        if after > before:
-                            n = len(obj["rows"])
-                            fresh = len(
-                                {r["comment_id"] for r in obj["rows"]} - previous.keys()
-                            )
-                            log(
-                                "评论快照 · 复见计入变更",
-                                (
-                                    n,
-                                    0,
-                                    fresh,
-                                    after - before - fresh,
-                                    n - after + before,
-                                    sum(not r.get("published") for r in obj["rows"]),
+                            before = db.execute(
+                                "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
+                                (project, stamp, item),
+                            ).fetchone()[0]
+                            fieldwork.comments(
+                                db,
+                                obj,
+                                bulk=True,
+                                project=project,
+                                origin=(
+                                    "补采窗口 · " + name
+                                    if normalized and job.get("start")
+                                    else name
                                 ),
                             )
-                    counts[int(after == before)] += 1
+                            after = db.execute(
+                                "SELECT count(*) FROM pulse_member WHERE project=? AND captured=? AND comment_id IN (SELECT id FROM comment WHERE item_id=?)",
+                                (project, stamp, item),
+                            ).fetchone()[0]
+                            if after > before:
+                                n = len(obj["rows"])
+                                fresh = len(
+                                    {r["comment_id"] for r in obj["rows"]}
+                                    - previous.keys()
+                                )
+                                log(
+                                    (
+                                        job["scan_info"]
+                                        if normalized
+                                        else "评论快照 · 复见计入变更"
+                                    ),
+                                    (
+                                        n,
+                                        0,
+                                        fresh,
+                                        after - before - fresh,
+                                        n - after + before,
+                                        sum(
+                                            not r.get("published") for r in obj["rows"]
+                                        ),
+                                    ),
+                                )
+                            added += int(after > before)
+                        if normalized and job.get("start"):
+                            db.execute("UPDATE task SET paused=1 WHERE id=?", (tid,))
+                    counts[0] += added
+                    counts[1] += len(snapshots) - added
                     return
             fingerprint = digest(
                 [hashlib.sha256(raw).hexdigest(), project, job.get("mapping"), fmt]
@@ -369,12 +482,27 @@ def scan(db, folder, errors=None):
             path.suffix.lower()[1:],
             ["file", path.name],
         )
-    for project, post, kind in list(
-        db.execute("SELECT project,post,kind FROM crawler_job ORDER BY kind DESC")
-    ):
+    tasks = list(
+        db.execute(
+            """SELECT j.project,j.post,j.kind,p.start,p.pages,p.threads,p.reply_pages
+        FROM crawler_job j LEFT JOIN crawler_plan p ON j.project=p.project AND j.post=p.post AND p.start=0 AND j.kind='comments'
+        UNION ALL SELECT project,post,'comments',start,pages,threads,reply_pages FROM crawler_plan WHERE start>0
+        ORDER BY 3 DESC"""
+        )
+    )
+    for project, post, kind, start, pages, threads, reply_pages in tasks:
         job = crawler.job(project, post, kind)
+        if pages:
+            job.update(
+                start=start, pages=pages, threads=threads, reply_pages=reply_pages
+            )
         process(
-            job_name(job), job, lambda: fetch(job), "json", ["api", job["url"], project]
+            job_name(job),
+            job,
+            lambda: crawler.traverse(job, fetch, MAX) if pages else fetch(job),
+            "json",
+            task_key(job),
+            normalized=bool(pages),
         )
     config = folder / "sources.json"
     if config.exists():

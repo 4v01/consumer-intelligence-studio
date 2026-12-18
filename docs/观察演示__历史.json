@@ -1,0 +1,21 @@
+{
+  "schema": "studio.history.1",
+  "url": "https://www.xiaohongshu.com/explore/aaaaaaaaaaaaaaaaaaaaaaaa",
+  "snapshots": [
+    {
+      "captured_at": "2026-02-01T14:00:00+08:00",
+      "rows": [
+        {"comment_id":"c1","published":"2026-02-01T12:00:00+08:00","content":"模拟评论，工费有点高","likes":8,"sentiment":-1},
+        {"comment_id":"c2","published":"2026-02-01T13:00:00+08:00","content":"模拟评论，喜欢造型","likes":2,"sentiment":1}
+      ]
+    },
+    {
+      "captured_at": "2026-02-03T14:00:00+08:00",
+      "rows": [
+        {"comment_id":"c1","published":"2026-02-01T12:00:00+08:00","content":"模拟评论，工费有点高","likes":9,"sentiment":-1},
+        {"comment_id":"c2","published":"2026-02-01T13:00:00+08:00","content":"模拟评论，喜欢造型","likes":13,"sentiment":1},
+        {"comment_id":"c3","parent":"c1","published":"2026-02-02T11:00:00+08:00","content":"模拟回复，活动价可以接受","likes":4,"sentiment":1}
+      ]
+    }
+  ]
+}

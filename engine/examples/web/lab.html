@@ -242,6 +242,7 @@
   </style>
   <link rel="stylesheet" href="/studio.css" />
   <link rel="stylesheet" href="/shell.css" />
+  <script src="/briefing.js"></script>
   <script src="/shell.js"></script>
   <header class="spread">
     <a href="/"><b>◈ Studio</b>　 /　返回工作台</a
@@ -379,6 +380,52 @@
               </select></label
             >
           </div>
+          <details id="depthSettings">
+            <summary>评论深度与历史补采</summary>
+            <div class="fields">
+              <label
+                >起始页（1–91）<input
+                  id="depthStart"
+                  type="number"
+                  min="1"
+                  max="91"
+                  value="1"
+              /></label>
+              <label
+                >主评论页数（1–5）<input
+                  id="depthPages"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value="1"
+              /></label>
+              <label
+                >展开前几楼（1–5）<input
+                  id="depthRoots"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value="3"
+              /></label>
+              <label
+                >每楼回复页数（0–3）<input
+                  id="depthReplies"
+                  type="number"
+                  min="0"
+                  max="3"
+                  value="0"
+              /></label>
+            </div>
+            <p>
+              默认只取首批及内嵌回复。起始页大于 1
+              时单独登记补采任务，成功后暂停。补采记录当前可见内容，不能还原过去的点赞数。每轮最多
+              20 次评论接口请求。重新登记同一窗口会更新深度。
+            </p>
+            <p>
+              已有历史快照可放入收件箱，文件名为 项目名__历史.json，使用
+              studio.history.1 格式。
+            </p>
+          </details>
           <div class="row">
             <button id="registerPost" class="violet">添加跟踪</button
             ><small id="registration" role="status"
@@ -954,6 +1001,10 @@
           project: $("crawlerProject").value,
           post: $("crawlerPost").value.trim(),
           kind: $("crawlerKind").value,
+          start: Number($("depthStart").value) - 1,
+          pages: $("depthPages").value,
+          threads: $("depthRoots").value,
+          reply_pages: $("depthReplies").value,
         });
         $("crawlerPost").value = "";
         $("registration").textContent =

@@ -188,3 +188,88 @@ def convert(config, obj):
         captured_at=datetime.now(timezone.utc).isoformat(),
         rows=rows,
     )
+
+
+def traverse(job, fetch, max_bytes):
+    """Collect one bounded observation. No partial commit on an upstream failure."""
+    import json
+    from urllib.parse import urlencode
+
+    site = job["adapter"].split("-")[0]
+    page_size = 10 if site == "bilibili" else 20
+    rows = {}
+    roots = []
+    used = requests = 0
+    stops = set()
+
+    def walk(parent="", start=0):
+        nonlocal used, requests
+        size = 10 if parent else page_size
+        limit = job["reply_pages"] if parent else job["pages"]
+        for page in range(limit):
+            params = dict(offset=(page + start) * size, limit=size)
+            endpoint = job["url"]
+            if parent:
+                params["comment_id"] = parent
+                endpoint = endpoint.replace("/comments?", "/replys?")
+            url = endpoint + "&" + urlencode(params)
+            raw = fetch(
+                dict(
+                    job, url=url, adapter=site + "-replys" if parent else job["adapter"]
+                )
+            )
+            requests += 1
+            used += len(raw)
+            if used > max_bytes:
+                raise ValueError("oversize")
+            obj = json.loads(raw.decode("utf-8-sig"))
+            try:
+                result = convert(job, obj)
+            except ValueError as exc:
+                if str(exc) == "crawler-empty":
+                    return
+                raise
+            count = 0
+            for r in result["rows"]:
+                if parent and r["parent"]:
+                    continue
+                if parent:
+                    r["parent"] = parent
+                key = r["comment_id"]
+                if key in rows:
+                    if rows[key]["parent"] != r["parent"]:
+                        raise ValueError("parent mismatch")
+                    continue
+                if not r["parent"]:
+                    roots.append(key)
+                rows[key] = r
+                count += 1
+                if len(rows) > 500:
+                    raise ValueError("snapshot-limit")
+            if not count:
+                stops.add("重复页")
+                return
+            if len(obj["data"]["comments"]) < size:
+                return
+        stops.add("达到页数上限")
+
+    walk(start=job["start"])
+    if not rows:
+        raise ValueError("crawler-empty")
+    if job["reply_pages"]:
+        for key in roots[: job["threads"]]:
+            walk(key)
+        if len(roots) > job["threads"]:
+            stops.add("仅部分楼层")
+    job["scan_info"] = f"请求 {requests} 次 · " + (
+        " / ".join(sorted(stops)) or "已到返回末页"
+    )
+    return json.dumps(
+        dict(
+            schema="studio.comments.1",
+            url=job["post_url"],
+            captured_at=datetime.now(timezone.utc).isoformat(),
+            rows=list(rows.values()),
+        ),
+        ensure_ascii=False,
+    ).encode()

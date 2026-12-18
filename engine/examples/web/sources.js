@@ -261,11 +261,13 @@ async function pulseShow(options = {}) {
     const d = await api("pulse", {
       project: $("pulseProject").value,
       url: $("threadUrl").value,
+      include_backfill: $("includeBackfill").checked,
       ...options,
     });
     if (seq !== pulseSeq) return;
     if (!d.history.length) {
-      el.textContent = "本项目尚无这篇作品的可见快照。";
+      el.textContent =
+        "本项目暂无符合条件的快照。若仅做了深页补采，请勾选包含补采窗口。";
       return;
     }
     const history = d.history.map(([t, ...rest]) => [
@@ -386,7 +388,8 @@ function renderStudy(d, filters, tab) {
     " · " +
     d.a.slice(0, 10) +
     " 至 " +
-    d.b.slice(0, 10);
+    d.b.slice(0, 10) +
+    ($("includeBackfill").checked ? " · 包含深页窗口" : "");
   const labels = [
     "排名迁移",
     "点赞增速",
@@ -420,8 +423,13 @@ function renderStudy(d, filters, tab) {
     const current = tab,
       project = d.project_id;
     let slide;
+    const available = [];
     try {
-      slide = draw(current, true);
+      for (let i = 0; i < labels.length; i++) {
+        const page = draw(i, true);
+        if (page) available.push(page);
+        if (i === current) slide = page;
+      }
     } finally {
       draw(current);
     }
@@ -434,14 +442,18 @@ function renderStudy(d, filters, tab) {
       };
       if (body.pages.length >= 32)
         return alert("草稿已有 32 页，请先移除部分页面");
-      openAssembly([...body.pages, slide], async (pages) => {
-        await api("draft", {
-          project,
-          version: doc.version,
-          body: { ...body, pages },
-        });
-        message("已保存到项目 Deck");
-      });
+      openAssembly(
+        [...body.pages, slide],
+        async (pages) => {
+          await api("draft", {
+            project,
+            version: doc.version,
+            body: { ...body, pages },
+          });
+          message("已保存到项目 Deck");
+        },
+        { charts: available, snapshot: (p) => p },
+      );
     } catch (e) {
       alert(e.message);
     }
@@ -700,6 +712,7 @@ function renderStudy(d, filters, tab) {
       ].join("\n");
       return {
         title,
+        chartName: title,
         caption,
         source,
         notes,

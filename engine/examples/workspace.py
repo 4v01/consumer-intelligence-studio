@@ -428,6 +428,7 @@ class Handler(BaseHTTPRequestHandler):
             "/studio.js",
             "/studio.css",
             "/shell.css",
+            "/briefing.js",
             "/shell.js",
             "/sources.js",
         }:
