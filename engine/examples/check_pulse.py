@@ -127,6 +127,12 @@ with TemporaryDirectory() as tmp, serve(
         with p.expect_download() as file:
             p.click("#study" + key)
         assert file.value.path().stat().st_size > 200
+    p.click("#studyAdd", timeout=4000)
+    p.click("#asmSave", timeout=4000)
+    p.locator(".assembly").wait_for(state="detached", timeout=4000)
+    p.click("#studyAdd")
+    assert p.locator(".assembly nav button").count() == 2
+    p.click("#asmClose")
     with p.expect_download() as deck:
         p.click("#studyDeck")
     deck.value.save_as(out / "comments.pptx")

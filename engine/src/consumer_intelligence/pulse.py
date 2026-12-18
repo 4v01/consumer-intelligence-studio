@@ -1,9 +1,8 @@
 """Observed comment cohorts. Absence is never a deletion."""
 
-from datetime import datetime, timezone
 from collections import defaultdict
 import re, unicodedata
-from .intake import identity
+from .crawler import identity, convert
 from .coverage import ALIASES
 from .comment_study import study
 
@@ -25,58 +24,6 @@ def bind(db, project, cid, time, row, origin):
         != likes
     ):
         raise ValueError("同一采集时点点赞数冲突")
-
-
-def convert(job, obj):
-    """Optional adapter for an authorized paginated JSON response (one page per snapshot)."""
-    if job.get("adapter") != "xhs-comments":
-        return obj
-    url = job["post_url"]
-    source, root, _ = identity(url)
-    if obj.get("code") == 3:
-        raise ValueError("crawler-no-account")
-    if source != "小红书" or obj.get("code") != 0:
-        raise ValueError("response")
-    data = obj["data"]
-    if isinstance(data, dict) and "data" in data:
-        data = data["data"]
-    rows = []
-
-    def append(c, parent=""):
-        if str(c["note_id"]) != root[5:]:
-            raise ValueError("wrong post")
-        stamp = c.get("create_time")
-        likes = c.get("like_count")
-        rows.append(
-            dict(
-                comment_id=str(c["id"]),
-                content=c["content"],
-                parent=parent,
-                likes=(
-                    int(likes)
-                    if str(likes).isascii() and str(likes).isdecimal()
-                    else None
-                ),
-                published=(
-                    datetime.fromtimestamp(
-                        stamp / (1000 if stamp > 10**11 else 1), timezone.utc
-                    ).isoformat()
-                    if stamp
-                    else ""
-                ),
-            )
-        )
-
-    for c in data["comments"]:
-        append(c)
-        for child in c.get("sub_comments") or []:
-            append(child, str(c["id"]))
-    return dict(
-        schema="studio.comments.1",
-        url=url,
-        captured_at=datetime.now(timezone.utc).isoformat(),
-        rows=rows,
-    )
 
 
 def audit(db, project):
@@ -265,6 +212,10 @@ def compare(db, req):
 
     event = stamp(req["event"]) if req.get("event") else ""
     return dict(
+        project_id=(
+            db.execute("SELECT id FROM project WHERE name=?", (project,)).fetchone()
+            or [None]
+        )[0],
         study=study(groups, a, b, ranks, event, req.get("omit", "")),
         history=history,
         changes=changes,

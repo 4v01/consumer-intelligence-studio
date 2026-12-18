@@ -1222,7 +1222,7 @@ function gallery() {
  <label>汇报结论 · 可编辑，添加到 Deck 时保留<input id="caption" maxlength="120"></label>
  <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="csv">底表 CSV</button></div>
  </article>
- <article><div class="row spread"><h2>我的 Deck</h2><button id="ppt" class="violet">导出 PowerPoint</button></div>
+ <article><div class="row spread"><h2>我的 Deck</h2><button id="assemble">组装报告</button><button id="ppt" class="violet">导出 PowerPoint</button></div>
  <small>按加入顺序生成，底表写入演讲者备注。点击 × 移除。按项目保存快照，复采不改变已加入的图。<b id="draftState" role="status"></b></small><div id="tray" class="row" aria-live="polite"></div></article>
  <article><h2>实验与留存 · 情景参数</h2><div id="assumptions" class="fields"></div><p>转化数不能超过人数。每人仅计一次。留存模型从首月开始计算。</p><button id="simulate">重新试算</button></article></div></div>`;
   surveyControls();
@@ -1329,6 +1329,23 @@ function gallery() {
       $("chartList").querySelector("button:not([hidden])")?.click();
   };
   filterPlots();
+  $("assemble").onclick = async () => {
+    await pendingSave;
+    const current = draft;
+    openAssembly(carton, async (pages) => {
+      const result = await api("draft", {
+        project: current.project,
+        version: current.version,
+        body: { pages, inputs },
+      });
+      current.version = result.version;
+      current.status = "已保存 · v" + result.version;
+      if (current === draft) {
+        carton = pages;
+        renderTray();
+      }
+    });
+  };
   $("ppt").onclick = writePpt;
   renderTray();
   drawPlot();
@@ -1499,6 +1516,7 @@ window.addEventListener("resize", () => chart?.resize());
 function renderTray() {
   $("draftState").textContent = draft?.status || "正在读取…";
   $("pin").disabled = !draft;
+  $("assemble").disabled = !carton.length;
   $("ppt").disabled = !carton.length;
   $("tray").replaceChildren();
   carton.forEach((c, i) => {

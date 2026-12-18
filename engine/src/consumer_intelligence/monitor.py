@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 from urllib.parse import urlsplit
-from . import feeds, pulse, fieldwork, warehouse
+from . import feeds, crawler, fieldwork, warehouse
 
 MAX = 16_000_000
 
@@ -19,21 +19,23 @@ class NoRedirect(HTTPRedirectHandler):
 def fetch(job):
     url = job["url"]
     u = urlsplit(url)
-    if job.get("adapter") == "xhs-comments" and u.scheme == "http":
+    if job.get("adapter") and u.scheme == "http":
         import re
         from urllib.parse import parse_qs
 
         q = parse_qs(u.query, keep_blank_values=True, strict_parsing=True)
-        source, root, _ = fieldwork.identity(job["post_url"])
+        site, _, kind = job["adapter"].partition("-")
+        source, root, _ = crawler.identity(job["post_url"])
         if not (
             re.fullmatch(r"127[.]0[.]0[.]1:[0-9]{1,5}", u.netloc)
             and u.port
-            and u.path == "/xhs/comments"
+            and u.path == f"/{site}/{kind}"
+            and kind in ("detail", "comments")
             and not u.fragment
             and not job.get("token_env")
-            and source == "小红书"
+            and source == crawler.PLATFORMS.get(site)
             and q.get("id") == [root[5:]]
-            and set(q) <= {"id", "limit"}
+            and set(q) <= ({"id", "limit"} if kind == "comments" else {"id"})
             and len(q.get("limit", ["20"])) == 1
             and 1 <= int(q.get("limit", ["20"])[0]) <= 100
         ):
@@ -55,8 +57,10 @@ def fetch(job):
 
 def failure_hint(exc):
     """Never include response bodies, addresses, tokens or row content in the UI."""
+    if str(exc) == "crawler-empty":
+        return "接口未返回评论，未生成快照"
     if str(exc) == "crawler-no-account":
-        return "Crawler 未配置可用账号（业务码 3），未取得评论"
+        return "Crawler 未配置可用账号（业务码 3），未取得数据"
     if str(exc) == "local source":
         return "核对本机 Crawler 地址、作品编号与条数"
     if isinstance(exc, HTTPError):
@@ -80,6 +84,9 @@ def failure_hint(exc):
 
 def schema(db):
     db.execute(
+        "CREATE TABLE IF NOT EXISTS crawler_job(project TEXT,post TEXT,kind TEXT,PRIMARY KEY(project,post,kind))"
+    )
+    db.execute(
         "CREATE TABLE IF NOT EXISTS task (id TEXT PRIMARY KEY, name TEXT, paused INTEGER DEFAULT 0)"
     )
     db.execute(
@@ -95,6 +102,21 @@ def schema(db):
 
 def dashboard(db, req):
     schema(db)
+    if req.get("action") == "register":
+        with db:
+            for kind in (
+                ["detail", "comments"] if req.get("kind") == "both" else [req["kind"]]
+            ):
+                job = crawler.job(req["project"], req["post"], kind)
+                db.execute(
+                    "INSERT OR IGNORE INTO crawler_job VALUES(?,?,?)",
+                    (job["project"], job["post_url"], kind),
+                )
+                tid = digest(["api", job["url"], job["project"]])
+                db.execute(
+                    "INSERT OR IGNORE INTO task(id,name) VALUES(?,?)",
+                    (tid, job_name(job)),
+                )
     if req.get("action") in ("pause", "resume"):
         with db:
             db.execute(
@@ -116,6 +138,13 @@ def digest(obj):
     return hashlib.sha256(
         json.dumps(obj, sort_keys=True, default=str).encode()
     ).hexdigest()
+
+
+def job_name(job):
+    source, key, _ = crawler.identity(job["post_url"])
+    return f"{job['project']} · {source} {key[5:]} · " + (
+        "评论" if job["adapter"].endswith("comments") else "详情"
+    )
 
 
 def scan(db, folder, errors=None):
@@ -151,7 +180,9 @@ def scan(db, folder, errors=None):
             if not project:
                 raise ValueError("project")
             if fmt == "json":
-                obj = pulse.convert(job, json.loads(raw.decode("utf-8-sig")))
+                obj = crawler.convert(job, json.loads(raw.decode("utf-8-sig")))
+                if job.get("adapter", "").endswith("-detail"):
+                    raw = json.dumps(obj, ensure_ascii=False).encode()
                 if isinstance(obj, dict) and obj.get("schema") == "studio.comments.1":
                     platform, external, _ = fieldwork.identity(obj["url"])
                     with db:
@@ -337,6 +368,13 @@ def scan(db, folder, errors=None):
             read,
             path.suffix.lower()[1:],
             ["file", path.name],
+        )
+    for project, post, kind in list(
+        db.execute("SELECT project,post,kind FROM crawler_job ORDER BY kind DESC")
+    ):
+        job = crawler.job(project, post, kind)
+        process(
+            job_name(job), job, lambda: fetch(job), "json", ["api", job["url"], project]
         )
     config = folder / "sources.json"
     if config.exists():

@@ -962,3 +962,159 @@ body footer {
   width: 16px;
   height: 16px;
 }
+
+dialog.assembly {
+  width: min(1100px, 95vw);
+  max-height: 94dvh;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: #f5f6fb;
+  color: #19273c;
+  box-shadow: 0 24px 100px #10183444;
+  margin: auto;
+}
+.assembly::backdrop {
+  background: #14203788;
+  backdrop-filter: blur(5px);
+}
+.assembly header,
+.assembly footer {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: white;
+  padding: 16px 22px;
+  color: inherit;
+}
+.assembly header strong {
+  font-size: 20px;
+}
+.assembly small {
+  color: #556681;
+  margin-right: auto;
+}
+.assembly section {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  padding: 16px;
+  gap: 16px;
+  margin: 0;
+  background: transparent;
+}
+.assembly nav {
+  display: flex;
+  flex-direction: column;
+  position: static;
+  overflow: auto;
+  max-height: 64dvh;
+  gap: 9px;
+  width: auto;
+  background: none;
+  padding: 0;
+}
+.assembly button {
+  background: white;
+  color: #374766;
+  font-size: 13px;
+  border: 1px solid #dce1ef;
+  box-shadow: none;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.assembly button:disabled {
+  opacity: 0.42;
+}
+.assembly button:hover:enabled,
+.assembly nav button[aria-current="true"] {
+  border-color: #7157df;
+  background: #efedff;
+  color: #503eb8;
+}
+.assembly nav button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+  white-space: normal;
+}
+.assembly nav img {
+  width: 39%;
+  border-radius: 4px;
+}
+.assembly .asmPage {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  background: white;
+  border-radius: 14px;
+  padding: 18px;
+}
+.assembly .asmPage img {
+  width: 100%;
+  max-height: 35dvh;
+  object-fit: contain;
+}
+.assembly .asmPage input,
+.assembly textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e2e5f3;
+  border-radius: 9px;
+  font: inherit;
+  padding: 10px;
+  background: white;
+  color: inherit;
+}
+.assembly .asmPage input {
+  font-weight: bold;
+  font-size: 20px;
+}
+.assembly textarea {
+  background: #eaf8f2;
+  resize: vertical;
+}
+.assembly #asmSave {
+  background: #5746ce;
+  color: white;
+}
+@media (max-width: 720px) {
+  .assembly section {
+    grid-template-columns: 100%;
+  }
+  .assembly nav {
+    flex-direction: row;
+  }
+  .assembly nav button {
+    min-width: 160px;
+  }
+  .assembly footer small {
+    width: 100%;
+  }
+}
+.assembly .asmTools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.assembly header + .asmTools {
+  padding: 10px 20px 0;
+}
+.assembly .asmTools select {
+  width: auto;
+  color: var(--accent);
+  font-weight: bold;
+  padding: 7px 10px;
+  border: 1px solid #dce1ef;
+  border-radius: 9px;
+  background: white;
+}
+.assembly .asmPage {
+  border-top: 4px solid var(--accent);
+}
+.assembly nav button {
+  flex-shrink: 0;
+}

@@ -1,4 +1,6 @@
-# Winnie 的本地工作台 · 1.14 试用版
+# Winnie 的本地工作台 · 1.15 试用版
+
+[项目 Deck、三套研究模板和五平台定点复采](ASSEMBLY.md)
 
 [评论研究、模拟数据与独立报告](COMMENT_STUDY.md)
 [复采对比与工具搜索](PULSE.md)

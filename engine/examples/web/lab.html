@@ -356,6 +356,36 @@
         </p>
         <code id="folder"></code>
         <div id="failures"></div>
+        <article id="crawlerForm">
+          <span class="eyebrow">CRAWLER　 /　定点复采</span>
+          <h2>跟踪一篇作品</h2>
+          <p>
+            支持小红书、抖音、微博、B 站和快手。需在本机 18392
+            端口单独运行已授权的 Crawler。微博请用数字详情 ID，B 站请用 BV
+            链接。
+          </p>
+          <div class="fields">
+            <label>项目<input id="crawlerProject" maxlength="120" /></label
+            ><label
+              >作品完整链接<input
+                type="url"
+                id="crawlerPost"
+                placeholder="https://…" /></label
+            ><label
+              >内容<select id="crawlerKind">
+                <option value="both">详情和评论</option>
+                <option value="comments">仅评论</option>
+                <option value="detail">仅详情</option>
+              </select></label
+            >
+          </div>
+          <div class="row">
+            <button id="registerPost" class="violet">添加跟踪</button
+            ><small id="registration" role="status"
+              >下一次扫描生效，可在下方分别暂停。</small
+            >
+          </div>
+        </article>
         <article>
           <span class="eyebrow">DATA HEALTH　 /　增量复采</span>
           <h2>任务与数据质量</h2>
@@ -917,6 +947,22 @@
     }
     $("numbers").oninput = calc;
     calc();
+    $("registerPost").onclick = async () => {
+      try {
+        await api("monitor", {
+          action: "register",
+          project: $("crawlerProject").value,
+          post: $("crawlerPost").value.trim(),
+          kind: $("crawlerKind").value,
+        });
+        $("crawlerPost").value = "";
+        $("registration").textContent =
+          "已登记，重复任务自动合并。点击立即扫描执行。";
+        await monitor();
+      } catch (e) {
+        $("registration").textContent = e.message;
+      }
+    };
     async function monitor(action, task) {
       let j = await api("monitor", { action, task });
       $("jobList").replaceChildren(

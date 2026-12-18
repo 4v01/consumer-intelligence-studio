@@ -267,13 +267,85 @@ function resumeTool(lab) {
     runTool(a, lab);
 }
 
+const reportStyles = [
+  { label: "自由编排", color: "197761", parts: [] },
+  {
+    label: "Bain 参考 · 品类策略",
+    color: "A33243",
+    tint: "FCF1F1",
+    lead: true,
+    parts: [
+      [
+        "市场概览",
+        /总览|规模|趋势|声量|月度/,
+        "本期最值得管理层关注的变化是什么？",
+      ],
+      [
+        "品类与渠道",
+        /平台|品类|区域|份额|排名|排行/,
+        "哪些渠道或品类贡献了差异？",
+      ],
+      ["消费信号", /情感|需求|评论|口碑|净值/, "哪些消费诉求值得跟进？"],
+    ],
+  },
+  {
+    label: "BCG 参考 · 增长诊断",
+    color: "007B62",
+    parts: [
+      ["市场规模", /规模|总览|月度|份额/, "市场基数和观察窗口是什么？"],
+      [
+        "增长来源",
+        /同比|环比|增速|贡献|变化|事件/,
+        "增长来自哪些分组？有没有低基数效应？",
+      ],
+      [
+        "机会优先级",
+        /机会|矩阵|气泡|潜力|优先/,
+        "规模与增速同时支持哪些机会？",
+      ],
+    ],
+  },
+  {
+    label: "McKinsey 参考 · 分群研究",
+    color: "1646A2",
+    tint: "EAF1FF",
+    footnote: true,
+    parts: [
+      ["研究口径", /样本|质量|缺失|覆盖|偏差/, "样本如何选取？有哪些局限？"],
+      [
+        "分组对比",
+        /对比|分组|分布|渠道|平台|结构|队列/,
+        "各组的分母和时间窗可比吗？",
+      ],
+      [
+        "行为与影响",
+        /评论|情感|需求|事件|转化|互动/,
+        "哪些证据支持判断？还有哪些解释？",
+      ],
+    ],
+  },
+];
+function reportStyle(page) {
+  return reportStyles.find((s) => s.label === page?.layout) || reportStyles[0];
+}
+
 async function exportChartPages(pages, fileName) {
   const deck = new PptxGenJS();
   deck.layout = "LAYOUT_WIDE";
   deck.author = "Consumer Intelligence Studio";
   pages.forEach((c, i) => {
     const slide = deck.addSlide();
+    const style = reportStyle(c);
     slide.addNotes(c.notes);
+    if (style.parts.length)
+      slide.addShape(deck.ShapeType.rect, {
+        x: 0,
+        y: 0,
+        w: 13.333,
+        h: 0.07,
+        fill: { color: style.color },
+        line: { transparency: 100 },
+      });
     function text(value, x, y, w, h, size, color, bold = false) {
       slide.addText(String(value), {
         x,
@@ -290,36 +362,231 @@ async function exportChartPages(pages, fileName) {
       });
     }
     text(
-      "STUDIO     /     INSIGHTS                                         " +
+      (c.chapter || "STUDIO     /     INSIGHTS") +
+        "     /     " +
         String(i + 1).padStart(2, "0"),
       0.65,
       0.2,
       12,
       0.28,
       11,
-      "197761",
+      style.color,
       true,
     );
     text(c.title, 0.65, 0.53, 12, 0.52, 25, "163B35", true);
-    text(c.source, 0.65, 1.07, 12, 0.34, 11, "49605F");
+    text(c.source, 0.65, style.footnote ? 6.94 : 1.07, 12, 0.34, 11, "49605F");
     slide.addImage({
       data: c.img,
       x: 0.66,
-      y: 1.48,
+      y: style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
       w: 12,
       h: 4.8,
       altText: c.title,
     });
     slide.addShape(deck.ShapeType.roundRect, {
       x: 0.6,
-      y: 6.35,
+      y: style.lead ? 1.48 : style.footnote ? 6 : 6.35,
       w: 12.1,
       h: 0.91,
-      fill: { color: "E9F6F0" },
+      fill: { color: style.tint || "E9F6F0" },
       line: { transparency: 100 },
       radius: 0.12,
     });
-    text(c.caption, 0.86, 6.39, 11.55, 0.82, 14, "174A3F", true);
+    text(
+      c.caption,
+      0.86,
+      style.lead ? 1.52 : style.footnote ? 6.04 : 6.39,
+      11.55,
+      0.82,
+      14,
+      style.tint ? style.color : "174A3F",
+      true,
+    );
   });
   await deck.writeFile({ fileName });
+}
+
+// Work on a private copy until the server accepts the draft version.
+function openAssembly(pages, save) {
+  const box = document.createElement("dialog");
+  box.className = "assembly";
+  box.setAttribute("aria-label", "组装报告");
+  box.innerHTML = `<header><strong>组装报告</strong><small></small><button id="asmClose">关闭</button></header>
+ <div class="asmTools"><select aria-label="报告模板" id="asmStyle"></select><button id="asmApply">套用并排序</button><small id="asmPlan"></small></div>
+ <section><nav aria-label="报告页"></nav><div class="asmPage">
+ <div class="asmTools"><select id="asmPart" aria-label="当前章节"></select><small id="asmHint"></small></div>
+ <input aria-label="页标题" id="asmTitle" placeholder="填写页标题"><small id="asmSource"></small>
+ <img alt="图表快照"><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
+ <div><button id="asmUp">上移</button> <button id="asmDown">下移</button> <button id="asmCopy">复制页</button> <button id="asmDelete">移除</button> <button id="asmUndo">撤销操作</button></div>
+ </div></section><footer><small role="status">草稿仅在保存后更新，PPT 备注含原始研究信息</small><button id="asmExport">导出 PPT</button><button id="asmSave">保存到项目</button></footer>`;
+  document.body.append(box);
+  const q = (s) => box.querySelector(s),
+    nav = q("nav"),
+    title = q("input"),
+    caption = q("textarea"),
+    status = q("footer small");
+  let list = pages.map((p) => ({ ...p })),
+    at = Math.max(0, pages.length - 1),
+    busy = false,
+    dirty = false;
+  const undo = [];
+  const picker = q("#asmStyle"),
+    part = q("#asmPart");
+  reportStyles.forEach((s) => picker.add(new Option(s.label)));
+  picker.selectedIndex = reportStyles.indexOf(reportStyle(list[0]));
+  picker.onchange = () => {
+    q("#asmPlan").textContent =
+      reportStyles[picker.selectedIndex].parts.map((p) => p[0]).join(" → ") ||
+      "保留当前顺序，清除章节";
+  };
+  picker.onchange();
+  q("#asmApply").onclick = () =>
+    edit(() => {
+      const style = reportStyles[picker.selectedIndex];
+      for (const page of list) {
+        const match = style.parts.find((p) => p[1].test(page.title));
+        page.layout = style.label;
+        page.chapter = match?.[0] || (style.parts.length ? "补充证据" : "");
+      }
+      const order = style.parts.map((p) => p[0]).concat("补充证据");
+      list.sort((a, b) => order.indexOf(a.chapter) - order.indexOf(b.chapter));
+      at = 0;
+    });
+  part.onchange = () =>
+    edit(() => {
+      list[at].chapter = part.value;
+    });
+  function paint() {
+    nav.replaceChildren();
+    q("header small").textContent = list.length + " / 32 页";
+    list.forEach((p, i) => {
+      const b = document.createElement("button"),
+        img = new Image(),
+        label = document.createElement("span");
+      img.src = p.img;
+      img.alt = "";
+      label.textContent =
+        i + 1 + "  " + (p.chapter ? p.chapter + " · " : "") + p.title;
+      b.append(img, label);
+      b.setAttribute("aria-current", String(i === at));
+      b.onclick = () => {
+        at = i;
+        paint();
+      };
+      nav.append(b);
+    });
+    nav.children[at]?.scrollIntoView({ block: "nearest" });
+    const p = list[at];
+    const style = reportStyle(p);
+    part.replaceChildren();
+    part.parentNode.hidden = !style.parts.length;
+    for (const name of [...style.parts.map((x) => x[0]), "补充证据"])
+      part.add(new Option(name));
+    part.value = p?.chapter || "";
+    q("#asmHint").textContent =
+      style.parts.find((x) => x[0] === p?.chapter)?.[2] ||
+      "请核对本页章节和证据";
+    caption.style.background = style.tint || "#eaf8f2";
+    q(".asmPage img").style.gridRow = style.lead ? "5" : "auto";
+    q("#asmSource").style.gridRow = style.footnote ? "5" : "auto";
+    box.style.setProperty("--accent", "#" + style.color);
+    q("#asmApply").disabled = !p;
+    title.value = p?.title || "";
+    caption.value = p?.caption || "";
+    q("#asmSource").textContent = p?.source || "草稿已清空，可撤销移除";
+    const img = q(".asmPage img");
+    img.hidden = !p;
+    if (p) img.src = p.img;
+    for (const el of [title, caption, q("#asmDelete"), q("#asmExport")])
+      el.disabled = !p;
+    q("#asmUp").disabled = !at;
+    q("#asmDown").disabled = at >= list.length - 1;
+    q("#asmCopy").disabled = !p || list.length >= 32;
+    q("#asmUndo").disabled = !undo.length;
+  }
+  function changed() {
+    dirty = true;
+    status.textContent = "待保存 · 图表为固定快照，备注保留研究信息";
+  }
+  title.oninput = () => {
+    list[at].title = title.value;
+    nav.children[at].lastChild.textContent =
+      at +
+      1 +
+      "  " +
+      (list[at].chapter ? list[at].chapter + " · " : "") +
+      title.value;
+    changed();
+  };
+  caption.oninput = () => {
+    list[at].caption = caption.value;
+    changed();
+  };
+  function edit(fn) {
+    undo.push([list.map((p) => ({ ...p })), at]);
+    if (undo.length > 32) undo.shift();
+    fn();
+    changed();
+    paint();
+  }
+  for (const [id, delta] of [
+    ["Up", -1],
+    ["Down", 1],
+  ])
+    q("#asm" + id).onclick = () =>
+      edit(() => {
+        const [p] = list.splice(at, 1);
+        at += delta;
+        list.splice(at, 0, p);
+      });
+  q("#asmCopy").onclick = () =>
+    edit(() => {
+      list.splice(at + 1, 0, { ...list[at] });
+      at++;
+    });
+  q("#asmDelete").onclick = () =>
+    edit(() => {
+      list.splice(at, 1);
+      at = Math.max(0, Math.min(at, list.length - 1));
+    });
+  q("#asmUndo").onclick = () => {
+    [list, at] = undo.pop();
+    changed();
+    paint();
+  };
+  async function run(write) {
+    if (busy) return;
+    const invalid = list.findIndex((p) => !p.title.trim());
+    if (invalid >= 0) {
+      at = invalid;
+      paint();
+      title.focus();
+      status.textContent = "请填写标题";
+      return;
+    }
+    busy = true;
+    box.inert = true;
+    try {
+      if (write) {
+        await save(list);
+        box.close();
+      } else await exportChartPages(list, "Studio-Report.pptx");
+    } catch (e) {
+      status.textContent = e.message;
+    } finally {
+      busy = false;
+      box.inert = false;
+    }
+  }
+  q("#asmSave").onclick = () => run(true);
+  q("#asmExport").onclick = () => run(false);
+  box.oncancel = (e) => {
+    if (busy || (dirty && !confirm("放弃本次编辑？"))) e.preventDefault();
+  };
+  q("#asmClose").onclick = () => {
+    if (!busy && (!dirty || confirm("放弃本次编辑？"))) box.close();
+  };
+  box.onclose = () => box.remove();
+  box.showModal();
+  paint();
 }

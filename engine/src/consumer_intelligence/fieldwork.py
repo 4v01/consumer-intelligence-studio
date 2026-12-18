@@ -7,7 +7,7 @@ import re
 import sqlite3
 import time
 
-from .intake import identity
+from .crawler import identity
 from . import pulse
 from .model_runner import digest
 

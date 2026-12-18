@@ -57,6 +57,16 @@ try:
   with target.open(encoding='utf-8-sig') as inp:assert len(list(csv.DictReader(inp)))==expected
   close('toolsPanel');page.click('#openComposer');assert str(expected) in page.inner_text('#filteredCopy')
   page.click('#filteredCopy')
+  page.select_option('#category12',index=1)
+  assert 0<page.locator('.chart12:visible').count()<page.locator('.chart12').count()
+  page.select_option('#category12',index=0)
+  page.fill('#search12','情感 TI')
+  assert page.locator('.chart12:visible').count()>=1
+  page.fill('#search12','zzzzzzz')
+  assert page.locator('#gallery12 h3:visible').count()==0
+  page.fill('#search12','')
+  (root/'build').mkdir(exist_ok=True)
+  page.screenshot(path=root/'build/composer15.png')
   page.click('#export')
   for selector in ['#generate','#generateNative']:
    with page.expect_download(timeout=30000) as f:page.click(selector)

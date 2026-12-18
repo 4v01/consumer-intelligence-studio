@@ -36,6 +36,11 @@ with TemporaryDirectory() as tmp, serve(
         "document.querySelector('#folder').textContent='~/.consumer-studio/inbox'"
     )
     p.screenshot(path=out / "tasks.png")
+    p.fill("#crawlerProject", "珠宝季报 · 模拟样本")
+    p.fill("#crawlerPost", "https://www.bilibili.com/video/BV1234567890")
+    p.click("#registerPost")
+    p.locator("#jobList button").nth(2).wait_for()
+    p.screenshot(path=out / "crawler.png")
     p.click("#refresh")
     p.wait_for_function("data.tracker?.months.length===18")
     p.keyboard.press("Control+k")
@@ -56,13 +61,42 @@ with TemporaryDirectory() as tmp, serve(
     assert "增长机会" in charts[-1].inner_text()
     p.reload()
     p.locator("#tray span").nth(5).wait_for()
+    p.click("#assemble")
+    p.click("#asmCopy")
+    p.click("#asmUp")
+    p.click("#asmUndo")
+    p.click("#asmUndo")
+    for idx in [1, 3]:
+        p.select_option("#asmStyle", index=idx)
+        p.click("#asmApply")
+        with p.expect_download() as download:
+            p.click("#asmExport")
+        assert len(Presentation(download.value.path()).slides) == 6
+        p.click("#asmUndo")
+    p.select_option("#asmStyle", index=2)
+    p.click("#asmApply")
+    p.fill("#asmTitle", "季度追踪 · 市场规模与增长来源")
+    p.screenshot(path=out / "assembly.png")
+    p.click("#asmSave")
+    p.reload()
+    p.locator("#tray span").nth(5).wait_for()
+    p.click("#assemble")
+    assert p.locator("#asmStyle").evaluate("e=>e.selectedIndex") == 2
+    p.click("#asmClose")
     with p.expect_download() as d:
         p.click("#ppt")
     d.value.save_as(out / "quarterly.pptx")
     deck = Presentation(out / "quarterly.pptx")
     assert (
         len(deck.slides) == 6
-        and "2025-01" in deck.slides[0].notes_slide.notes_text_frame.text
+        and any(
+            "2025-01" in slide.notes_slide.notes_text_frame.text
+            for slide in deck.slides
+        )
+        and any(
+            "季度追踪 · 市场规模" in getattr(shape, "text", "")
+            for shape in deck.slides[0].shapes
+        )
     )
     assert not errors, errors
     code = (ROOT / "examples/collector/platforms.js").read_text()

@@ -18,7 +18,7 @@ async function loadCoverage() {
  <article><small>缺少发布时间</small><strong>${n(missing)}</strong><small>${total ? "占全部记录 " + ((100 * missing) / total).toFixed(1) + "%" : "暂无记录"}</small></article>
  <article><small>浏览器扩展</small><strong>6 <em>个平台</em></strong><small>仅小红书支持定时场景</small></article>
  </div>
- <article class="directory"><div class="row"><h2>采集与入库</h2><div class="group"><select aria-label="筛选平台" id="sourceFilter"><option>全部平台</option><option>已有数据</option><option>尚无数据</option><option>时间缺失</option><option>扩展支持</option></select></div></div>
+ <article class="directory"><div class="row"><h2>采集与入库</h2><div class="group"><select aria-label="筛选平台" id="sourceFilter"><option>全部平台</option><option>已有数据</option><option>尚无数据</option><option>时间缺失</option><option>扩展支持</option><option>本机 Crawler</option></select></div></div>
  <p>外部接入支持文件和授权数据源。入库记录不能证明平台在线或采集完整。</p>
  <div id="channelRows"></div>
  <small>按原始平台和作品编号去重，评论另按所属作品和评论编号去重。取最近入库批次的记录，关联评论为库内该作品的共享历史。时间为北京时间。平台别名仅合并展示，不跨别名去重。微信暂按公众号，黑猫投诉图标待确认。</small></article>`;
@@ -35,9 +35,11 @@ async function loadCoverage() {
     "缺时间",
     "最近入库批次",
   ];
+  const hasCrawler = (r) =>
+    ["小红书", "抖音", "微博", "B站", "快手"].includes(r.name);
   const stats = (r) => [
     r.name,
-    r.mode,
+    r.mode + (hasCrawler(r) ? " / 本机 Crawler" : ""),
     r.posts,
     r.comments,
     r.missing,
@@ -46,14 +48,19 @@ async function loadCoverage() {
   const visible = () =>
     rows.filter(
       (r) =>
-        [true, !!r.sid, !r.sid, !!r.missing, r.mode !== "外部接入"][
-          $("sourceFilter").selectedIndex
-        ],
+        [
+          true,
+          !!r.sid,
+          !r.sid,
+          !!r.missing,
+          r.mode !== "外部接入",
+          hasCrawler(r),
+        ][$("sourceFilter").selectedIndex],
     );
   function paint() {
     const chosen = visible();
     $("channelRows").innerHTML = chosen.length
-      ? `<div class="sourceScroll"><table><thead><tr>${headings.map((h) => "<th>" + h + "</th>").join("")}<th>操作</th></tr></thead><tbody>${chosen.map((r, i) => `<tr><td><span class="channelIcon tone${rows.indexOf(r) % 6}">${esc([...r.name][0])}</span><b title="${esc(r.aliases.join(" / "))}">${esc(r.name)}</b><small>${esc(r.group)}</small></td><td><span class="mode ${r.mode === "外部接入" ? "" : "native"}">${r.mode}</span></td><td>${n(r.posts)}</td><td>${n(r.comments)}</td><td class="${r.missing ? "warn" : ""}">${n(r.missing)}</td><td>${r.sid ? `<button class="link" onclick="detail(${r.sid})">#${r.sid} · ${r.updated.slice(0, 16)}</button>` : "暂无数据"}</td><td><button data-source="${i}">接入 →</button></td></tr>`).join("")}</tbody></table></div>`
+      ? `<div class="sourceScroll"><table><thead><tr>${headings.map((h) => "<th>" + h + "</th>").join("")}<th>操作</th></tr></thead><tbody>${chosen.map((r, i) => `<tr><td><span class="channelIcon tone${rows.indexOf(r) % 6}">${esc([...r.name][0])}</span><b title="${esc(r.aliases.join(" / "))}">${esc(r.name)}</b><small>${esc(r.group)}</small></td><td><span class="mode ${r.mode === "外部接入" ? "" : "native"}">${r.mode}</span>${hasCrawler(r) ? '<a href="/lab#jobs">定点复采 ↗</a>' : ""}</td><td>${n(r.posts)}</td><td>${n(r.comments)}</td><td class="${r.missing ? "warn" : ""}">${n(r.missing)}</td><td>${r.sid ? `<button class="link" onclick="detail(${r.sid})">#${r.sid} · ${r.updated.slice(0, 16)}</button>` : "暂无数据"}</td><td><button data-source="${i}">接入 →</button></td></tr>`).join("")}</tbody></table></div>`
       : '<p class="empty">此筛选条件下没有平台</p>';
     $("channelRows")
       .querySelectorAll("[data-source]")
@@ -191,9 +198,13 @@ async function pulseOpen(target) {
         ([, s, k]) =>
           new Option(
             s + " · " + k.slice(5),
-            s === "小红书"
-              ? "https://www.xiaohongshu.com/explore/" + k.slice(5)
-              : "https://www.douyin.com/video/" + k.slice(5),
+            {
+              小红书: "https://www.xiaohongshu.com/explore/",
+              抖音: "https://www.douyin.com/video/",
+              微博: "https://weibo.com/detail/",
+              B站: "https://www.bilibili.com/video/",
+              快手: "https://www.kuaishou.com/short-video/",
+            }[s] + k.slice(5),
           ),
       );
     $("pulsePost").replaceChildren(...options);
@@ -390,7 +401,7 @@ function renderStudy(d, filters, tab) {
   scene.innerHTML = `<div class="studyNav">${labels.map((x, i) => `<button data-study="${i}">${x}</button>`).join("")}</div>
  <div id="studyParams"><label>事件时间 · 北京<input id="studyEvent" type="datetime-local"></label><label>排除评论 ID · 空格或逗号分隔<input id="studyOmit" placeholder="例如 c1, c7"></label><button id="studyGo">应用条件</button></div>
  <div id="studySummary"></div><div id="studyPlot" role="img"></div>
- <p id="studyNote"></p><div class="group"><button id="studyPNG">下载图表 PNG</button><button id="studyCSV">导出底表 CSV</button><button id="studyDeck" class="dark">导出评论研究 PPT</button><small>全部可用图页 · 备注含评论片段与 ID</small></div>
+ <p id="studyNote"></p><div class="group"><button id="studyPNG">下载图表 PNG</button><button id="studyCSV">导出底表 CSV</button><button id="studyAdd">加入项目并组装</button><button id="studyDeck" class="dark">导出评论研究 PPT</button><small>全部可用图页 · 备注含评论片段与 ID</small></div>
  <details><summary>核对计算底表</summary><div id="studyData"></div></details>`;
   $("studyEvent").value = filters.event;
   $("studyOmit").value = filters.omit;
@@ -404,6 +415,37 @@ function renderStudy(d, filters, tab) {
     });
   const buttons = [...scene.querySelectorAll("[data-study]")];
   buttons.forEach((btn, i) => (btn.onclick = () => draw(i)));
+  $("studyAdd").disabled = !d.project_id;
+  $("studyAdd").onclick = async () => {
+    const current = tab,
+      project = d.project_id;
+    let slide;
+    try {
+      slide = draw(current, true);
+    } finally {
+      draw(current);
+    }
+    if (!slide) return alert("当前图表暂无可导出的数据");
+    try {
+      const doc = await api("draft", { project });
+      const body = doc.body || {
+        pages: [],
+        inputs: [1000, 80, 1000, 100, 180, 70, 70],
+      };
+      if (body.pages.length >= 32)
+        return alert("草稿已有 32 页，请先移除部分页面");
+      openAssembly([...body.pages, slide], async (pages) => {
+        await api("draft", {
+          project,
+          version: doc.version,
+          body: { ...body, pages },
+        });
+        message("已保存到项目 Deck");
+      });
+    } catch (e) {
+      alert(e.message);
+    }
+  };
   $("studyDeck").onclick = async () => {
     const current = tab;
     const pages = [];

@@ -26,6 +26,8 @@
 
 ## ShilongLee/Crawler 试验记录
 
+1.15 已加入[五平台登记表单与复采验证](ASSEMBLY.md)。下文保留小红书单独配置的示例。
+
 在独立 Python 3.12 环境安装 [上游 9fa158a](https://github.com/ShilongLee/Crawler/tree/9fa158ae946135961cbff83a8512ba273264c2a6) 的依赖，以 uvicorn 只监听本机。没有添加真实平台账号。原服务的 /xhs/comments 和 /xhs/replys 返回 HTTP 200，业务码 3，提示「请先添加账号」。Studio 会将该状态记录为任务失败，不当作零条评论。
 
 第二轮替换上游账号列表和平台网络响应，保留实际 FastAPI 路由、分页拼接与本机 HTTP 传输。两页模拟数据含两条主评论及一条内嵌回复。Studio 连续扫描两次，得到两个时点、各三条观测。此次未验证真实平台内容、翻页覆盖率和持久性。外部服务未随 Studio 分发，试验后已停止。

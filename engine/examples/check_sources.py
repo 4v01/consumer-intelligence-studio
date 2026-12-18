@@ -40,6 +40,8 @@ with TemporaryDirectory() as tmp, serve(
     page.locator("#channelRows tbody").wait_for()
     assert page.locator("#channelRows tbody tr").count() == 11
     page.screenshot(path=str(out / "sources20.png"), full_page=True)
+    page.select_option("#sourceFilter", label="本机 Crawler")
+    assert page.locator("#channelRows tbody tr").count() == 5
     page.select_option("#sourceFilter", label="时间缺失")
     assert "B站" in page.inner_text("#channelRows")
     with page.expect_download() as d:
