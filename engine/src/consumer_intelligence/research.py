@@ -10,19 +10,21 @@ import sqlite3
 from . import intake, fieldwork
 
 
+try:
+    from studio_similarity import match_posts as native_match
+except ImportError:
+    native_match = None
+
+
 def norm(text):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
 
 
-def compare_posts(rows):
+def python_match(posts):
     # Block on rare four-character sequences and exact asset IDs. Bound dense campaigns.
     groups = defaultdict(list)
     grams = []
-    for i, row in enumerate(rows):
-        if not row.get("author_key"):
-            grams.append(set())
-            continue
-        text = norm(re.sub(r"#[^#\s]+", "", row["text"]))[:2000]
+    for i, (text, asset) in enumerate(posts):
         tokens = (
             {text[j : j + 4] for j in range(len(text) - 3)}
             if len(text) >= 16
@@ -31,8 +33,8 @@ def compare_posts(rows):
         grams.append(tokens)
         for word in sorted(tokens):
             groups["t" + word].append(i)
-        if row.get("asset_key"):
-            groups["a" + row["asset_key"]].append(i)
+        if asset:
+            groups["a" + asset].append(i)
         if tokens:
             groups["e" + text].append(i)
     candidates = set()
@@ -52,14 +54,27 @@ def compare_posts(rows):
         if len(candidates) >= 80000:
             capped = True
             break
+    matches = []
+    for i, j in sorted(candidates):
+        shared = len(grams[i] & grams[j])
+        score = shared / max(1, len(grams[i]) + len(grams[j]) - shared)
+        asset = bool(posts[i][1] and posts[i][1] == posts[j][1])
+        if score >= 0.72 or asset:
+            matches.append((i, j, score if grams[i] and grams[j] else None, asset))
+    return matches, capped
+
+
+def compare_posts(rows):
+    posts = [
+        (norm(re.sub(r"#[^#\s]+", "", r["text"]))[:2000], r.get("asset_key") or "")
+        if r.get("author_key") else ("", "")
+        for r in rows
+    ]
+    matches, capped = (native_match or python_match)(posts)
     pairs = []
     repeated = defaultdict(set)
-    for i, j in sorted(candidates):
+    for i, j, score, asset in matches:
         a, b = rows[i], rows[j]
-        score = len(grams[i] & grams[j]) / max(1, len(grams[i] | grams[j]))
-        asset = bool(a.get("asset_key") and a["asset_key"] == b.get("asset_key"))
-        if score < 0.72 and not asset:
-            continue
         if a["author_key"] == b["author_key"]:
             repeated[a["author_key"]].update([i, j])
             continue
@@ -68,7 +83,7 @@ def compare_posts(rows):
             [
                 a["id"],
                 b["id"],
-                round(score * 100, 1) if grams[i] and grams[j] else None,
+                round(score * 100, 1) if score is not None else None,
                 asset,
                 delta,
             ]

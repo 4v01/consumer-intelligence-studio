@@ -58,6 +58,8 @@ python3 -m venv .venv
 
 ## 来源初筛与可选 Rust 加速
 
+跨账号文案与相同素材比对也有独立的 [Rust 实现与安装说明](../engine/native)。未安装时使用 Python。
+
 进入「研究项目 → 人工复核」。来源初筛按账号线索和文案提示分流，规则见 engine/src/consumer_intelligence/screening.py。品牌与门店类账号按当前 SOINLOVE 研究范围默认隔离，可署名改判。疑似营销或只有话题的帖子先复核，再决定是否计入。未见线索也可能包含软广。比较情感比例时，记录总样本、隔离、待核、实际入分母数量。下载全量 CSV 时保留 source_signal、source_evidence、source_hold 和 auto_isolate，复核版本以 verdict 为准。对其他品牌开展研究前需调整扩展的品牌词表。
 
 首次通过 Mac 启动脚本安装依赖时，Python 3.11 以上会尝试安装预编译的 Rust 匹配库。不可用时自动使用 Python。已安装工作台的用户如需加速多短语搜索，可手动安装。在 engine 目录运行以下命令。没有兼容安装包时保留原环境即可。
