@@ -35,6 +35,12 @@ from build_quick_delivery import build_deck, render_quick
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT.parent / "docs"
 FIELDS = "row_id source pub_time relevance content_type label sentiment_c positive_quote negative_quote reason aspects motives motive_quote switch_from switch_to switch_stage duplicate_of review".split()
+# New warehouse metadata must never enter the external review package by default.
+PACKAGE_FIELDS = (
+    "row_id source pub_time headline content record_kind cover_text cover_method "
+    "account_signal source_signal source_evidence source_hold auto_isolate "
+    "signal_note signal_evidence semantic_hold"
+).split()
 CODES = {"Positive": "1", "Negative": "-1", "Neutral": "0", "Mixed": "", "Unclear": ""}
 
 
@@ -51,7 +57,36 @@ def open_db(folder):
     return db
 
 
-def samples(db):
+def review_status(db, sid, run, cache=None):
+    """Only aggregate counts are cached. Samples and review runs are immutable."""
+    version = db.execute(
+        "SELECT coalesce(max(id),0) FROM human_review WHERE sample_id=? AND run=?",
+        (sid, run),
+    ).fetchone()[0]
+    key = sid, run
+    if cache is not None:
+        previous = cache.get(key)
+        if previous and previous.get("manual", 0) == version:
+            return previous.copy()
+    frame = download(db, sid, "frame", run)
+    result = intake.apply(db, sid, run, frame)
+    rows = result["rows"]
+    pending = sum(r["verdict"] == "pending" for r in rows)
+    excluded = sum(r["verdict"] == "exclude" for r in rows)
+    status = dict(
+        pending=pending,
+        excluded=excluded,
+        eligible=len(rows) - pending - excluded,
+        consumer_negative=sum(r["verdict"] == "-1" for r in rows),
+    )
+    if result["version"]:
+        status["manual"] = result["version"]
+    if cache is not None:
+        cache[key] = status.copy()
+    return status
+
+
+def samples(db, cache=None):
     items = [
         dict(
             zip(
@@ -96,15 +131,7 @@ def samples(db):
                 "SELECT 1 FROM human_review WHERE sample_id=? AND run=?", (sid, run)
             ).fetchone()
         ):
-            result = intake.apply(db, sid, run, download(db, sid, "frame", run))
-            if result["version"]:
-                item["manual"] = result["version"]
-            item["pending"] = sum(r["verdict"] == "pending" for r in result["rows"])
-            item["excluded"] = sum(r["verdict"] == "exclude" for r in result["rows"])
-            item["eligible"] = item["count"] - item["pending"] - item["excluded"]
-            item["consumer_negative"] = sum(
-                r["verdict"] == "-1" for r in result["rows"]
-            )
+            item.update(review_status(db, sid, run, cache))
     return items
 
 
@@ -145,30 +172,7 @@ def package(data):
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(
             "01_Data.csv",
-            csv(
-                data.drop(
-                    columns=[
-                        "external_id",
-                        "original",
-                        "author_key",
-                        "asset_key",
-                        "input_digest",
-                        "root_id",
-                        "search_parent",
-                        "search_seed",
-                        "collection_method",
-                        "account_type",
-                        "ocr_type",
-                        "search_level",
-                        "url",
-                        "comment_id",
-                        "parent_id",
-                        "campaign",
-                        "engagement",
-                    ],
-                    errors="ignore",
-                )
-            ),
+            csv(data.loc[:, [k for k in PACKAGE_FIELDS if k in data]]),
         )
         z.writestr(
             "02_Prompt.txt",
@@ -263,7 +267,7 @@ def download(db, sid, kind, run, version=0):
         if data.empty or data.source_hold.any() or data.semantic_hold.any():
             raise ValueError("来源或语义仍有未决记录，或没有可交付记录，请先人工复核")
     if (data.sentiment_c == "").any() or (run and (data.review == "1").any()):
-        raise ValueError("仍有未决记录。请下载复核表，人工核实后作为新批次导入。")
+        raise ValueError("仍有未决记录，请在该批次的人工复核中完成判断后再导出。")
     with TemporaryDirectory() as tmp:
         path = Path(tmp) / f"sample-{sid}-run-{run}.csv"
         path.write_bytes(csv(data))
@@ -395,6 +399,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(
                         intake.collect(db, req, None)
                     )
+                if path == "/review-status":
+                    return self.send(review_status(
+                        db, int(req["sid"]), int(req["run"]), self.server.review_counts
+                    ))
                 if path in ("/queue", "/decision"):
                     sid, run = int(req["sid"]), int(req["run"])
                     data = download(db, sid, "frame", run)
@@ -518,7 +526,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/coverage":
                 return self.send(coverage.summary(db, params.get("project", [""])[0]))
             if path == "/samples":
-                return self.send(samples(db))
+                return self.send(samples(db, self.server.review_counts))
             kind = path.lstrip("/")
             extensions = {
                 "package": "zip",
@@ -571,6 +579,7 @@ def serve(folder, port):
     open_db(folder).close()
     server = StudioServer(("127.0.0.1", port), Handler)
     server.folder = folder
+    server.review_counts = {}
     server.guided = Guided(folder, open_db)
     server.monitor = monitor.Monitor(folder, open_db)
     return server

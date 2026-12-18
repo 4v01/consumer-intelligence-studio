@@ -560,7 +560,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.19</small
+      <small>Consumer Intelligence Studio · 1.21.1</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>
@@ -748,7 +748,9 @@
     async function preview(f) {
       $("preview").textContent = "正在读取…";
       $("error").textContent = "";
+      const ticket = upload = {};
       const input = {...await encode(f),format:f.name.split(".").pop().toLowerCase()};
+      if (ticket !== upload || !$("preview")) return;
       return showMapping(input);
     }
     async function showMapping(input){
@@ -785,10 +787,9 @@
       await load();
       detail(id);
     }
-    function detail(id, version) {
+    async function detail(id, version) {
       const i = items.find((i) => i.id === id),
-        run = version ?? i.run ?? 0,
-        q = `?id=${id}&run=${run}`;
+        run = version ?? i.run ?? 0;
       modal(
         i.name,
         `<p>批次 #${id} · ${i.count} 条 · 此批次的原始记录始终保留 ${i.archive?'<a href="/original?id='+id+'">原字段与映射 JSON ↓</a> <button onclick="openPivot('+id+')">自定义字段统计</button>':""}</p>
@@ -805,19 +806,26 @@
           )
           .join(
             "",
-          )}</select></p><div class="group"><a href="/csv${q}">下载明细 CSV</a><button onclick="openReview(${id},${run})">人工复核</button><span id="report"></span></div><p id="notice"></p></article>`,
+          )}</select></p><div class="group"><button onclick="openReview(${id},${run})">人工复核</button><span id="report" class="group"></span></div><p id="notice" role="status">正在核对版本…</p></article>`,
       );
-      const blocked = run
-        ? run === i.run
-          ? i.manual || i.pending
-          : true
-        : (i.pending ?? i.missing);
-      if (!blocked && i.excluded!==i.count)
+      const notice = $("notice");
+      try {
+        const status = await api("review-status", { sid: id, run });
+        if (!notice.isConnected) return;
+        const v = status.manual || 0;
+        const q = `?id=${id}&run=${run}&v=${v}`;
+        const ready = !status.pending && status.eligible > 0;
         $("report").innerHTML =
-          `<a target="_blank" rel="noopener" href="/dashboard${q}">看板 ↗</a> <a href="/deck${q}">PPTX ↓</a>`;
-      $("notice").textContent = blocked
-        ? "进入人工复核后可查看判断记录及导出复核版本。"
-        : "按所选版本的三分类生成 Quick Delivery，报告按输入标签计数。";
+          `<a href="/csv${q}">${v ? "复核明细 CSV" : "下载明细 CSV"}</a>` +
+          (v ? `<a href="/audit${q}">审计记录</a>` : "") +
+          (ready ? `<a target="_blank" rel="noopener" href="/dashboard${q}">看板 ↗</a> <a href="/deck${q}">PPTX ↓</a>` : "");
+        notice.textContent = (v ? `人工复核 #${v} · ` : "") +
+          `纳入 ${status.eligible} 条 · 排除 ${status.excluded} 条 · ` +
+          (status.pending ? `还有 ${status.pending} 条待复核，完成后可出报告。`
+            : ready ? "看板和 PPT 使用此版本。" : "全部已排除，请核对复核记录。");
+      } catch (error) {
+        if (notice.isConnected) notice.textContent = error.message;
+      }
     }
     async function openPivot(id){
       const {fields}=await api("pivot",{sid:id});

@@ -66,13 +66,36 @@ def check(folder, server):
         with pop.value.expect_response("**/api/analyze?*") as response:
             pop.value.locator("#runPython").click()
         assert response.value.ok, response.value.text()
+        # The original batch is still unlabeled even after a complete GPT run.
+        selector = page.get_by_label("结果版本")
+        selector.select_option("0")
+        page.get_by_text("还有 2 条待复核", exact=False).wait_for()
+        assert not page.locator("#report a[href^='/deck']").count()
+        selector.select_option("1")
+        page.locator("#report a[href^='/deck']").wait_for()
+        page.locator("dialog").get_by_text("人工复核", exact=True).click()
+        page.fill("#who", "验收")
+        page.check('input[name="vote"][value="0"]')
+        page.fill("#why", "示例改判")
+        page.get_by_text("保存判断并继续").click()
+        page.locator("#outputs").get_by_text("复核 #1").wait_for()
+        page.keyboard.press("Escape")
+        page.locator("#list").get_by_text("打开 →").first.click()
+        page.locator("#report a[href^='/deck']").wait_for()
+        for anchor in page.locator("#report a").all():
+            assert "run=1&v=1" in anchor.get_attribute("href")
+        with page.expect_download() as dl:
+            page.get_by_text("复核明细 CSV").click()
+        updated = pd.read_csv(dl.value.path())
+        assert updated.sentiment_c.tolist() == [0, 1]
+        assert updated.before_review.tolist() == [1, 1]
         page.set_viewport_size({"width": 375, "height": 750})
         assert page.evaluate(
             "document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth"
         )
         page.keyboard.press("Escape")
         page.reload()
-        page.get_by_text("回传 #1", exact=False).wait_for()
+        page.get_by_text("人工复核 #1", exact=False).first.wait_for()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors, errors
         browser.close()

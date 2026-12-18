@@ -3,7 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json, threading, shutil, zipfile
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from workspace import serve, ROOT, open_db, monitor
 
 out = ROOT / "build"
@@ -137,7 +137,7 @@ with TemporaryDirectory() as tmp, serve(
     p.click("#asmSave", timeout=4000)
     p.locator(".assembly").wait_for(state="detached", timeout=4000)
     p.click("#studyAdd")
-    assert p.locator(".assembly nav button").count() == 2
+    expect(p.locator(".assembly nav button")).to_have_count(2)
     p.click("#asmClose")
     with p.expect_download() as deck:
         p.click("#studyDeck")

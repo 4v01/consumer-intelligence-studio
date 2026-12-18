@@ -926,7 +926,17 @@ function openAssembly(pages, save, library = {}) {
   q("#asmClose").onclick = () => {
     if (!busy && (!dirty || confirm("放弃本次编辑？"))) box.close();
   };
-  box.onclose = () => box.remove();
+  function preventLoss(event) {
+    if (dirty || busy) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  }
+  window.addEventListener("beforeunload", preventLoss);
+  box.onclose = () => {
+    window.removeEventListener("beforeunload", preventLoss);
+    box.remove();
+  };
   box.showModal();
   paint();
 }

@@ -88,3 +88,21 @@ def test_project_search(tmp_path):
         assert run()["works"] == 1
         with pytest.raises(ValueError):
             run("！")
+
+
+def test_backfill_preserves_latest_capture(tmp_path):
+    with closing(home.open_db(tmp_path)) as db:
+        def add(text, captured):
+            row = dict(source="微博", external_id="001", content=text, captured_at=captured)
+            return home.feeds.ingest_rows(db, "跨时区", [row], {k: k for k in row})
+
+        sid = add("新", "2025-05-01T06:00:00Z")
+        add("旧", "2025-05-01T13:00:00+08:00")
+        add("无采集时间", "")
+        with pytest.raises(ValueError, match="采集时间"):
+            add("日期错误", "NaT")
+        _, rows = research.project_rows(db, sid, home.download)
+        assert rows["微博/001"]["content"] == "新"
+        add("同一时刻修订", "2025-05-01 14:00:00")
+        _, rows = research.project_rows(db, sid, home.download)
+        assert rows["微博/001"]["content"] == "同一时刻修订"

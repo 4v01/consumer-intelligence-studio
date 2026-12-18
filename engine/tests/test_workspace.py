@@ -164,3 +164,33 @@ def test_screening_engines(text, expected):
 
     assert screen("", text) == screen("", text, engine=None)
     assert screen("", text)[0] == expected
+
+
+def test_review_count_cache_isolated_by_run_and_revision(tmp_path):
+    with closing(home.open_db(tmp_path)) as db:
+        sid = home.upload(db, {"demo": True})
+        cache = {}
+        original = home.review_status(db, sid, 0, cache)
+        with patch.object(home, "download", side_effect=AssertionError):
+            assert home.review_status(db, sid, 0, cache) == original
+        frame = home.download(db, sid, "frame", 0)
+        version = home.intake.save(
+            db,
+            dict(sid=sid, run=0, row_id=frame.row_id[0], version=0, reviewer="验收",
+                 verdict="pending", evidence="", reason="待核对"),
+            frame,
+        )
+        assert home.samples(db, cache)[0]["manual"] == version
+        with pytest.raises(ValueError, match="不匹配"):
+            home.review_status(db, sid, 1, cache)
+        assert set(cache) == {(sid, 0)}
+
+
+def test_package_does_not_forward_new_metadata():
+    from zipfile import ZipFile
+
+    data = pd.DataFrame([dict(row_id="r1", content="正文", source_signal="未见线索",
+                              future_field="local-only", external_id="001")])
+    with ZipFile(BytesIO(home.package(data))) as pkg:
+        exported = pd.read_csv(BytesIO(pkg.read("01_Data.csv")))
+    assert list(exported) == ["row_id", "content", "source_signal"]

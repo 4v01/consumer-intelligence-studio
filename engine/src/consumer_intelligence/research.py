@@ -7,7 +7,7 @@ import re
 import unicodedata
 import sqlite3
 
-from . import intake
+from . import intake, fieldwork
 
 
 def norm(text):
@@ -210,6 +210,16 @@ def analyze(rows, comments, terms, *, count=None):
     )
 
 
+def capture_order(row):
+    """Compare instants in China time, falling back to observation for old imports."""
+    for field in ("detail_at", "observed_at"):
+        try:
+            return fieldwork.stamp(row.get(field))
+        except (ValueError, OverflowError):
+            continue
+    return ""
+
+
 def project_rows(db, sid, download):
     info = db.execute("SELECT project_id FROM sample WHERE id=?", (sid,)).fetchone()
     if not info:
@@ -225,9 +235,9 @@ def project_rows(db, sid, download):
         for r in intake.apply(db, sample, run, data)["rows"]:
             pid = r["source"] + "/" + r["external_id"]
             r["id"] = pid
-            stamp = r.get("detail_at") or r.get("observed_at", "")
+            stamp = capture_order(r)
             old = latest.get(pid)
-            if old and stamp and stamp < old.get("stamp", ""):
+            if old and stamp < old["stamp"]:
                 continue
             r["stamp"] = stamp
             latest[pid] = r

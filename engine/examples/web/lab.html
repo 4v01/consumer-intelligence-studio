@@ -598,18 +598,24 @@
       }
       go(tab);
     }
+    let activeSample = "";
     async function update(body = {}) {
       $("error").textContent = "";
       let seq = ++request;
-      const res = await api("campaign", {
-        sid: $("sid").value,
-        eid: data.eid,
-        offset,
-        ...body,
-      });
-      if (seq !== request) return;
-      await restoreDraft(res.project_id, seq);
-      if (seq !== request) return;
+      const sid = $("sid").value;
+      let res;
+      try {
+        res = await api("campaign", { sid, eid: data.eid, offset, ...body });
+        if (seq !== request) return;
+        await restoreDraft(res.project_id, seq);
+        if (seq !== request) return;
+      } catch (error) {
+        if (seq !== request) return;
+        if (activeSample) $("sid").value = activeSample;
+        $("events").value = data.eid || "";
+        throw error;
+      }
+      activeSample = sid;
       localStorage.lastProject = $("sid").selectedOptions[0].text;
       data = res;
       $("events").replaceChildren(

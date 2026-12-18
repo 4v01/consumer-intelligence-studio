@@ -1343,6 +1343,7 @@ function gallery() {
           body: { pages, inputs },
         });
         current.version = result.version;
+        current.dirty = false;
         current.status = "已保存 · v" + result.version;
         if (current === draft) {
           carton = pages;
@@ -1796,8 +1797,14 @@ let draft,
 async function restoreDraft(project, seq) {
   if (draft?.project === project) return;
   await pendingSave;
+  if (seq !== request) return;
+  if (draft?.dirty && !confirm("当前项目的 Deck 未保存。切换会丢失本次改动，仍要切换吗？"))
+    throw Error("已保留当前项目。可先导出 PPT 备份，再刷新或切换项目。");
+  const token = draft?.saveToken;
   const d = await api("draft", { project });
   if (seq !== request) return;
+  if (token !== draft?.saveToken)
+    throw Error("切换期间 Deck 有新改动，请确认保存状态后再切换。");
   draft = {
     project,
     version: d.version,
@@ -1806,9 +1813,16 @@ async function restoreDraft(project, seq) {
   carton = d.body?.pages || [];
   inputs = d.body?.inputs || [1000, 80, 1000, 100, 180, 70, 70];
 }
+window.addEventListener("beforeunload", (event) => {
+  if (!draft?.dirty) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
 function saveDraft() {
   const current = draft,
     body = { pages: [...carton], inputs };
+  current.dirty = true;
+  const token = current.saveToken = Symbol();
   current.status = "保存中…";
   pendingSave = pendingSave.then(async () => {
     try {
@@ -1818,8 +1832,11 @@ function saveDraft() {
         body,
       });
       current.version = r.version;
+      if (current.saveToken !== token) return;
+      current.dirty = false;
       current.status = "已保存 · v" + r.version;
     } catch (e) {
+      if (current.saveToken !== token) return;
       current.status = "未保存 · " + e.message;
     }
     if (current === draft && $("draftState"))

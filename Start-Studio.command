@@ -17,6 +17,11 @@ fi
 if ! .venv/bin/python -c 'import consumer_intelligence, playwright.sync_api, pptx, sklearn, openpyxl, xlsxwriter, jieba' >/dev/null 2>&1; then
     echo "正在准备本地工作台和登录窗口，首次安装需要联网…"
     .venv/bin/python -m pip install --quiet -e '.[report,browser]' || fail
+    # Optional prebuilt matcher. Never require a Rust compiler on the user's Mac.
+    if .venv/bin/python -c 'import sys;sys.exit(sys.version_info<(3,11))'; then
+        .venv/bin/python -m pip install --quiet --only-binary=:all: --retries 0 --timeout 8 'ahocorasick-rs==1.0.4' 2>/dev/null ||
+            echo "本机使用 Python 完成来源初筛。"
+    fi
 fi
 if [ ! -d "/Applications/Google Chrome.app" ] && ! .venv/bin/python -c 'from playwright.sync_api import sync_playwright;import pathlib;pw=sync_playwright().start();ok=pathlib.Path(pw.chromium.executable_path).exists();pw.stop();raise SystemExit(not ok)' >/dev/null 2>&1; then
     echo "正在下载专用浏览器…"

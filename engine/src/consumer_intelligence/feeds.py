@@ -163,7 +163,13 @@ def ingest_rows(db, name, rows, mapping, *, on_ingest=None):
         if campaign := data.pop("campaign", ""):
             meta["campaign"] = campaign
         if stamp := data.pop("captured_at", ""):
-            meta["observed_at"] = pd.Timestamp(stamp).isoformat()
+            try:
+                captured = pd.Timestamp(stamp)
+                if pd.isna(captured):
+                    raise ValueError
+                meta["observed_at"] = captured.isoformat()
+            except (ValueError, OverflowError) as exc:
+                raise ValueError(f"第 {n} 行采集时间无效，请填写日期时间或留空") from exc
         if count := data.pop("engagement", ""):
             if not count.isdecimal():
                 raise ValueError(f"第 {n} 行互动量应为非负整数")

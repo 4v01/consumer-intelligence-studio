@@ -16,13 +16,18 @@ starts = []
 
 
 def launch(pw, profile):
+    # Block fallback traffic, including service workers in a reused profile.
+    opts = dict(
+        executable_path=shutil.which("chromium"),
+        args=["--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server"],
+    )
     if profile:
         ctx = pw.chromium.launch_persistent_context(
-            str(profile), executable_path=shutil.which("chromium")
+            str(profile), service_workers="block", **opts
         )
     else:
-        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        ctx = browser.new_context()
+        browser = pw.chromium.launch(**opts)
+        ctx = browser.new_context(service_workers="block")
     ctx.on("close", lambda *_: closed.append(True))
 
     def fixture(route):
@@ -49,6 +54,7 @@ def launch(pw, profile):
         route.fulfill(content_type="text/html; charset=utf-8", body=html)
 
     ctx.route("**/*", fixture)
+    ctx.set_offline(True)
     return ctx
 
 
