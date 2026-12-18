@@ -107,8 +107,19 @@ def test_versioned_review(db, tmp_path):
         assert home.download(other, sid, "snapshot", 0, v2) == snap
 
 
+def test_demo_history(db):
+    got = intake.collect(db, {"mode": "archive"}, None)
+    assert got["count"] == 421
+    assert {p["name"]: p["items"] for p in intake.stats(db)["platforms"]} == {
+        "抖音": 315,
+        "小红书": 106,
+    }
+
+
 def test_history(db):
     path = home.ROOT / "case/source/AC Quiz(1).xlsx"
+    if not path.exists():
+        pytest.skip("Private workbook not distributed")
     got = intake.collect(db, {"mode": "archive"}, path)
     assert got["count"] == 421
     assert {p["name"]: p["items"] for p in intake.stats(db)["platforms"]} == {

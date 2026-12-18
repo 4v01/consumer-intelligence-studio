@@ -157,9 +157,10 @@ const briefing = (() => {
   }
   // One layout in a 1200 × 480 grid for preview and editable PowerPoint shapes.
   function layout(p, rect, text) {
-    const ink = "172D41",
-      green = "08765F",
-      blue = "3652A3",
+    const theme = delivery.theme(p);
+    const ink = theme.ink || "172D41",
+      green = theme.fills ? theme.colors[0] : "08765F",
+      blue = theme.fills ? theme.colors[1] : "3652A3",
       red = "B34158";
     if (p.kind === "bridge") {
       const rows = parse(p.fields[0]);
@@ -205,13 +206,13 @@ const briefing = (() => {
     names.forEach((name, i) => {
       const x = action ? 22 : 22 + i * w,
         y = action ? 12 + i * 153 : 22,
-        color = [green, blue, "78529E"][i];
+        color = (theme.fills ? theme.colors : [green, blue, "78529E"])[i];
       rect(
         x,
         y,
         action ? 1156 : w - 14,
         action ? 140 : 432,
-        ["EAF6F2", "EFF3FC", "F6F1FA"][i],
+        (theme.fills || ["EAF6F2", "EFF3FC", "F6F1FA"])[i],
       );
       rect(x, y, action ? 7 : w - 14, action ? 140 : 7, color);
       text(

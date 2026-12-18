@@ -31,6 +31,7 @@ def test_alias_integrity():
     with pytest.raises(ValueError):client_snapshot(dict(posts=[dict(original_sentiment=-1,sentiment_c=1)],issues=[],aspects=[],events=[]))
 
 def test_real_tu_two_bases():
+    if not (ROOT/"case/source/AC Quiz(1).xlsx").exists():pytest.skip("Private workbook not distributed")
     from consumer_intelligence.workbench import load
     d=client_snapshot(load(ROOT)[0]);assert len(d['posts'])==1000
     a=analyze_request(d,request(d,sentiment_basis='sentiment_c',sentiment='-1'));b=analyze_request(d,request(d,sentiment_basis='revised_sentiment',sentiment='-1'));assert a['summary']['buzz']==540 and b['summary']['buzz']==132

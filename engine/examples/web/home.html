@@ -352,6 +352,7 @@
     }
   </style>
   <link rel="stylesheet" href="/studio.css">
+  <script src="/delivery.js"></script>
   <script src="/briefing.js"></script>
   <link rel="stylesheet" href="/shell.css"><script src="/shell.js"></script>
   <header hidden>
@@ -556,7 +557,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.16</small
+      <small>Consumer Intelligence Studio · 1.17</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>
@@ -621,7 +622,7 @@
       document
         .querySelectorAll("nav button")
         .forEach((b, i) => b.classList.toggle("active", n === i));
-      $("title").textContent = ["你好，Winnie", "研究项目", "数据仓库","来源中心"][n];
+      $("title").textContent = ["研究工作台", "研究项目", "数据仓库","来源中心"][n];
       $("heading").textContent = ["最近研究", "项目与批次", "样本清单",""][n];
       render();
     }
@@ -913,7 +914,7 @@
 <p>历史归档会处理所选文件中的所有记录，忽略下方手动勾选。无文案的编号单独留存。缺发布时间的评论不参与时间窗口统计。</p>
 <button onclick="archiveFiles(this)">批量归档全部文件</button><p id="historyResult"></p>
 <div id="cards"></div></article>
-<div class="row"><small>没有可用搜索结果？使用 2024 年 iPhone 样本测试。</small><button onclick="capture('archive',this)">回放 421 条历史记录</button></div></details>`,
+<div class="row"><small>没有可用搜索结果？使用 双平台合成样本测试。</small><button onclick="capture('archive',this)">回放 421 条模拟记录</button></div></details>`,
       );
       setupGuide();
     }

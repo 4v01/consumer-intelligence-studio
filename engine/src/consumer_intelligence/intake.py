@@ -54,7 +54,20 @@ def identity(url):
 def collect(db, req, archive, *, atomic_group=False):
     mode = req["mode"]
     keyword = req.get("keyword", "").strip()
-    if mode == "archive":
+    demo = mode == "archive" and archive is None
+    if demo:
+        keyword = "珠宝 · 合成样本"
+        entries = [
+            dict(
+                source=XHS if i < 106 else DY,
+                pub_time=f"2025-{1+i%12:02}-{1+i%27:02}",
+                content=f"模拟记录 {i+1} · "
+                + ("项链款式不错", "关注戒指价格", "手链工费偏高")[i % 3],
+                sentiment_c=("1", "0", "-1")[i % 3],
+            )
+            for i in range(421)
+        ]
+    elif mode == "archive":
         frame = pd.read_excel(archive, keep_default_na=False, dtype=str)
         entries = frame[frame.source.isin([XHS + " APP", DY + " APP"])].to_dict(
             "records"
@@ -71,7 +84,10 @@ def collect(db, req, archive, *, atomic_group=False):
     today = datetime.now(timezone(timedelta(hours=8))).date()
     for n, r in enumerate(entries, 1):
         try:
-            platform, key, url = identity(r["url"])
+            if demo:
+                platform, key, url = r["source"], f"demo:jewelry:{n}", ""
+            else:
+                platform, key, url = identity(r["url"])
             incomplete = (
                 mode == "browser"
                 and not r["pub_time"]
@@ -162,6 +178,8 @@ def collect(db, req, archive, *, atomic_group=False):
         path = Path(tmp) / "cards.csv"
         pd.DataFrame(normalized.values()).to_csv(path, index=False)
         name = "iPhone 16 · 双平台历史回放" if mode == "archive" else req["name"]
+        if demo:
+            name = "珠宝 · 双平台合成回放"
         sid = wh.ingest(
             db,
             name,

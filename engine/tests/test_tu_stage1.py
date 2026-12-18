@@ -6,6 +6,7 @@ from consumer_intelligence.tu import *
 ROOT=Path(__file__).resolve().parents[1]
 @pytest.fixture(scope='module')
 def case():
+    if not (ROOT/"case/source/AC Quiz(1).xlsx").exists():pytest.skip("Private workbook not distributed")
     ti=Pipeline([MentionExtractor(),AnnotationClassifier(ROOT/'config/ti_annotations.json')]).run(Reader().read(ROOT/'case/source/AC Quiz(1).xlsx'))
     h=load_historical(ti,ROOT/'config/historical_tu.csv'); a=load_annotations(ti,h,ROOT/'config/stage1_labels.json'); obs=load_aspects(ti,ROOT/'config/aspect_seed.tsv');return ti,h,a,obs
 

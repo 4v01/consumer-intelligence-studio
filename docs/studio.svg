@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-labelledby="name desc">
+<title id="name">Consumer Intelligence Studio</title><desc id="desc">Social listening, research and editable reports</desc>
+<defs><linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#241c3a"/><stop offset="1" stop-color="#5c2244"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#f4c5ac" opacity=".24"/></pattern></defs>
+<rect width="1200" height="300" rx="22" fill="url(#bg)"/><rect x="670" y="24" width="500" height="255" fill="url(#grid)"/>
+<g fill="#f9c89b"><path d="M60 35l15 15-15 15-15-15z"/><path d="M81 46l9 9-9 9-9-9z" opacity=".56"/></g>
+<g font-family="Arial, sans-serif"><text x="105" y="57" letter-spacing="5" font-size="16" font-weight="bold" fill="#ffdbb9">RESEARCH  /  STUDIO</text>
+<text x="45" y="143" font-family="Georgia,serif" font-size="62" fill="#fff7ed">Consumer Intelligence</text>
+<text x="47" y="211" font-family="Georgia,serif" font-style="italic" font-size="63" fill="#f3be9e">Studio</text>
+<text x="50" y="264" font-size="15" fill="#f3dce6" letter-spacing="2">SOCIAL LISTENING 　 / 　 ANALYTICS 　 / 　 DECKS</text></g>
+<g transform="translate(740 45)"><rect x="36" y="138" width="54" height="65" rx="6" fill="#ad6d8b"/><rect x="127" y="94" width="54" height="109" rx="6" fill="#d691a3"/><rect x="218" y="117" width="54" height="86" rx="6" fill="#e7abc0"/><rect x="309" y="64" width="54" height="139" rx="6" fill="#f8d1bc"/>
+<path d="M0 145L63 106L154 43L245 71L336 4" fill="none" stroke="#ffcf83" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#fff1d3" stroke="#633251" stroke-width="4"><circle cx="63" cy="106" r="8"/><circle cx="154" cy="43" r="8"/><circle cx="245" cy="71" r="8"/></g>
+<path d="M336 -17Q340 0 359 4Q340 8 336 25Q332 8 313 4Q332 0 336 -17" fill="#ffe1a7"/></g></svg>

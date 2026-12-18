@@ -1506,6 +1506,7 @@ function chartSnapshot(c) {
   return {
     title: c.title,
     chartName: c.title,
+    native: delivery.nativeSpec(c.opt),
     caption: c.note,
     source: context(c),
     notes: [c.head, ...c.rows]

@@ -1,4 +1,4 @@
-# Winnie 的第一次采集
+# 第一次采集
 
 [下载完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip) · [采集面板截图](../delivery/Studio-Guided.png)
 

@@ -1,0 +1,43 @@
+# Local-only workspaces, session state and account configuration
+.private/
+.consumer-studio/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.har
+*cookie*.txt
+*cookie*.json
+storageState*.json
+auth.json
+credentials*.json
+sources.json
+inbox/
+backups/
+browser-profile*/
+*.sqlite*
+*.db
+*.db-*
+*.log
+.DS_Store
+__pycache__/
+.venv/
+.pytest_cache/
+node_modules/
+# Private legacy report inputs and outputs
+/engine/case/
+/engine/examples/templates/TU_reference.pptx
+/delivery/Quick_Delivery.*
+/delivery/TU_*
+/delivery/Studio-Composer.png
+# Raw collection exports and analysis deliverables
+studio-*.json
+quality-*.json
+*.csv
+*.tsv
+*.jsonl
+*.xlsx
+*.pptx
+*.pdf
+*.zip

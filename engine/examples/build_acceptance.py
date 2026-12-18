@@ -2,8 +2,6 @@
 
 from base64 import b64encode
 from pathlib import Path
-from io import BytesIO
-from build_kit import extension
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/acceptance"
@@ -15,7 +13,6 @@ def encoded(blob):
 
 
 def build():
-    buf = BytesIO(extension())
     gallery = [
         (
             "collect",
@@ -25,7 +22,7 @@ def build():
         (
             "warehouse",
             "仓库回放",
-            "来自 2024 年 iPhone 16 历史工作簿。小红书 106 条，抖音 315 条，共 421 个独立作品编号。",
+            "来自本机生成的珠宝合成样本。小红书 106 条，抖音 315 条，共 421 个独立作品编号。",
         ),
         (
             "review",
@@ -44,7 +41,7 @@ def build():
 header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}b{letter-spacing:2px;color:#886737;font-size:12px}h1{font-size:clamp(20px,3vw,30px);margin:4px 0 14px}button,a{display:inline-block;font:inherit;cursor:pointer;background:#fff;border:1px solid #d0dbd4;border-radius:9px;padding:8px 14px;color:inherit;text-decoration:none}button[aria-pressed=true],a:hover{color:white;background:#174a3e}small{color:#527067}p{margin:15px 0}img,iframe{width:100%;display:block;border-radius:14px;border:1px solid #d8dfd7}img{cursor:zoom-in;max-width:1100px;margin:auto}img.zoom{max-width:none;min-width:1360px;cursor:zoom-out}iframe{height:80vh;background:white}[hidden]{display:none}section{overflow:auto}footer{margin-top:18px} @media(max-width:650px){body{padding:14px}button,a{padding:6px 10px;font-size:13px}}</style>
 <header><div><b>STUDIO　 /　 ACCEPTANCE</b><h1>从作品采集到人工复核</h1></div><div>
 """
-    page += f'<a download="Studio-Collector.zip" href="data:application/zip;base64,{encoded(buf.getvalue())}">扩展 ZIP ↓</a> <a download="SOINLOVE-demo.pptx" href="data:application/octet-stream;base64,{encoded((OUT/"review.pptx").read_bytes())}">模拟 PPTX ↓</a></div></header><nav>'
+    page += f'<a href="Studio-Field-Test.zip" download>试采包 ↓</a> <a download="SOINLOVE-demo.pptx" href="data:application/octet-stream;base64,{encoded((OUT/"review.pptx").read_bytes())}">模拟 PPTX ↓</a></div></header><nav>'
     for i, title in enumerate([g[1] for g in gallery] + ["交互看板"]):
         page += f'<button onclick="selectTab({i})">0{i+1}　{title}</button>'
     page += "</nav>"

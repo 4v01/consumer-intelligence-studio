@@ -42,7 +42,7 @@ function shell(lab) {
     '<a href="' + href + '">' + icon(k) + "<span>" + name + "</span></a>";
   rail.innerHTML = `<a href="/" class="wordmark"><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><path fill="#6649df" d="M2 20 20 2l9 9L11 29Z"/><path fill="#ff866d" d="m11 29 9-9 9 9-9 9Z"/><path fill="#a396ff" d="m22 18 9-9 7 11-7 7Z"/></svg>Studio</a>
  <div class="railScroll"><div class="railLabel">工作空间</div><div id="primaryNav"></div><div class="railLabel">分析与交付</div><div id="labNav"></div></div>
- <div class="identity"><i>W</i><div>Winnie<small>本地工作空间</small></div></div>`;
+ <div class="identity"><i>S</i><div>Studio<small>本地工作空间</small></div></div>`;
   document.body.prepend(rail);
   installJump(rail, lab);
   const menu = document.createElement("button");
@@ -333,11 +333,21 @@ async function exportChartPages(pages, fileName) {
   const deck = new PptxGenJS();
   deck.layout = "LAYOUT_WIDE";
   deck.author = "Consumer Intelligence Studio";
+  const { refs, warnings } = delivery.review(pages),
+    master = delivery.master(deck, pages[0]),
+    t = delivery.theme(pages[0]);
   pages.forEach((c, i) => {
-    const slide = deck.addSlide();
-    const style = reportStyle(c);
-    slide.addNotes(c.notes);
-    if (style.parts.length)
+    const slide = deck.addSlide(master);
+    const style = { ...reportStyle(c) };
+    if (master) Object.assign(style, { color: t.colors[0], tint: t.tint });
+    slide.addNotes(
+      [
+        c.notes,
+        ...refs[i].map((j) => "依据 p." + j + " · " + pages[j - 1].title),
+        ...warnings.filter((w) => w.startsWith("第 " + (i + 1) + " 页")),
+      ].join("\n"),
+    );
+    if (!master && style.parts.length)
       slide.addShape(deck.ShapeType.rect, {
         x: 0,
         y: 0,
@@ -364,16 +374,19 @@ async function exportChartPages(pages, fileName) {
     text(
       (c.chapter || "STUDIO     /     INSIGHTS") +
         "     /     " +
-        String(i + 1).padStart(2, "0"),
+        String(i + 1).padStart(2, "0") +
+        (refs[i].length
+          ? "      /      依据  " + refs[i].map((j) => "P" + j).join(" · ")
+          : ""),
       0.65,
       0.2,
-      12,
+      8.3,
       0.28,
       11,
       style.color,
       true,
     );
-    text(c.title, 0.65, 0.53, 12, 0.52, 25, "163B35", true);
+    text(c.title, 0.65, 0.53, 12, 0.52, 25, t.ink || "163B35", true);
     text(c.source, 0.65, style.footnote ? 6.94 : 1.07, 12, 0.34, 11, "49605F");
     if (c.kind)
       briefing.ppt(
@@ -381,6 +394,14 @@ async function exportChartPages(pages, fileName) {
         slide,
         deck,
         style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
+      );
+    else if (c.native && !c.asImage)
+      delivery.chart(
+        slide,
+        deck,
+        c,
+        style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
+        t,
       );
     else
       slide.addImage({
@@ -411,7 +432,7 @@ async function exportChartPages(pages, fileName) {
       true,
     );
   });
-  await deck.writeFile({ fileName });
+  await delivery.write(deck, fileName, pages);
 }
 
 // Work on a private copy until the server accepts the draft version.
@@ -420,11 +441,13 @@ function openAssembly(pages, save, library = {}) {
   const box = document.createElement("dialog");
   box.className = "assembly";
   box.setAttribute("aria-label", "组装报告");
-  box.innerHTML = `<header><strong>组装报告</strong><small></small><button id="asmClose">关闭</button></header>
+  box.innerHTML = `<header><strong>组装报告</strong><small></small><select id="asmTheme" aria-label="品牌母版"><option value="studio">Studio · 默认</option><option value="rose">玫瑰金 · SOINLOVE</option><option value="jade">墨绿金 · SOINLOVE</option></select><input id="asmBrand" maxlength="32" aria-label="母版品牌名称" placeholder="SOINLOVE"><button id="asmClose">关闭</button></header>
  <div class="asmTools"><select aria-label="报告模板" id="asmStyle"></select><button id="asmApply">套用并排序</button><small id="asmPlan"></small></div>
  <div class="researchBar"><div><input id="asmQuestion" aria-label="研究问题" maxlength="150" placeholder="研究问题 · 例如 本季声量增长由哪些平台驱动？"><button id="asmBuild">自动编排</button><select id="asmFormat" aria-label="新增页面母版"></select><button id="asmInsert">插入页</button></div><details id="asmAdvice"><summary></summary><div></div></details></div>
+ <details id="asmStory"><summary></summary><div></div></details>
  <section><nav aria-label="报告页"></nav><div class="asmPage">
  <div class="asmTools"><select id="asmPart" aria-label="当前章节"></select><small id="asmHint"></small></div>
+ <div id="asmMeta"><b></b><span></span><button id="asmNative"></button><button id="asmSuggest">套用结论标题</button></div>
  <input aria-label="页标题" id="asmTitle" placeholder="填写页标题"><small id="asmSource"></small>
  <img alt="图表快照"><div id="asmFields"></div><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
  <div><button id="asmUp">上移</button> <button id="asmDown">下移</button> <button id="asmCopy">复制页</button> <button id="asmDelete">移除</button> <button id="asmUndo">撤销操作</button></div>
@@ -435,10 +458,101 @@ function openAssembly(pages, save, library = {}) {
     title = q("#asmTitle"),
     caption = q("textarea"),
     status = q("footer small");
-  let list = pages.map((p) => ({ ...p })),
+  let list = pages.map(delivery.identify),
     at = Math.max(0, pages.length - 1),
     busy = false,
     dirty = false;
+  const theme = q("#asmTheme"),
+    brand = q("#asmBrand");
+  theme.value = list[0]?.theme || "studio";
+  brand.value = list[0]?.brand || "";
+  function applyBrand(p) {
+    p.theme = theme.value;
+    p.brand = brand.value.trim();
+    if (p.kind) p.img = briefing.thumbnail(p);
+    return p;
+  }
+  theme.onchange = () => {
+    if (!validFields()) {
+      theme.value = list[0]?.theme || "studio";
+      return;
+    }
+    edit(() => list.forEach(applyBrand));
+  };
+  brand.oninput = () => {
+    list.forEach((p) => (p.brand = brand.value.trim()));
+    q("#asmMeta b").textContent = delivery.brand(list[at]);
+    changed();
+  };
+  q("#asmNative").onclick = () =>
+    edit(() => (list[at].asImage = !list[at].asImage));
+  q("#asmSuggest").onclick = () =>
+    edit(() => (list[at].title = delivery.headline(list[at])));
+  function story() {
+    const p = list[at],
+      t = delivery.theme({ theme: theme.value }),
+      report = delivery.review(list),
+      d = q("#asmStory");
+    brand.hidden = theme.value === "studio";
+    box.style.setProperty("--ink", "#" + t.colors[0]);
+    box.style.setProperty("--paper", "#" + (t.tint || "edf5f2"));
+    d.querySelector("summary").textContent =
+      "跨页核对 · " +
+      (report.warnings.length
+        ? report.warnings.length + " 项待核对"
+        : "未见结构问题") +
+      (report.refs[at]?.length
+        ? "　 /　 本页依据 " + report.refs[at].map((i) => "P" + i).join("、")
+        : "");
+    const content = d.querySelector("div");
+    content.replaceChildren();
+    const msg = document.createElement("p");
+    msg.textContent =
+      report.warnings.join("　 ·　 ") ||
+      "请选择支撑当前结论的图页，调整顺序后页码自动更新。";
+    content.append(msg);
+    list.forEach((other, i) => {
+      if (i === at) return;
+      const label = document.createElement("label"),
+        check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = p.links?.includes(other.uid) || false;
+      check.onchange = () =>
+        edit(() => {
+          p.links = list
+            .filter((x) =>
+              x === other ? check.checked : p.links?.includes(x.uid),
+            )
+            .map((x) => x.uid);
+        });
+      label.append(check, " P" + (i + 1) + " · " + other.title);
+      content.append(label);
+    });
+    if (p?.links?.some((id) => !list.some((x) => x.uid === id))) {
+      const b = document.createElement("button");
+      b.textContent = "清理本页失效引用";
+      b.onclick = () =>
+        edit(
+          () =>
+            (p.links = p.links.filter((id) => list.some((x) => x.uid === id))),
+        );
+      content.append(b);
+    }
+    const meta = q("#asmMeta");
+    meta.hidden = !p;
+    if (!p) return;
+    meta.querySelector("b").textContent = delivery.brand(p);
+    meta.querySelector("span").textContent = p.kind
+      ? "可编辑形状"
+      : p.native && !p.asImage
+        ? "原生图表 · 含 Excel"
+        : "图表快照";
+    q("#asmNative").hidden = !p.native;
+    q("#asmNative").textContent = p.asImage ? "改用原生" : "保留原图";
+    const h = delivery.headline(p);
+    q("#asmSuggest").disabled = !h || h === p.title;
+    q("#asmSuggest").title = h || "当前页没有足够的结构化数据";
+  }
   const question = q("#asmQuestion"),
     format = q("#asmFormat"),
     advice = q("#asmAdvice");
@@ -487,7 +601,9 @@ function openAssembly(pages, save, library = {}) {
     )
       return;
     try {
-      const next = briefing.arrange(question.value.trim(), list, library);
+      const next = delivery
+        .connect(briefing.arrange(question.value.trim(), list, library))
+        .map(applyBrand);
       for (const p of next) p.layout = reportStyles[picker.selectedIndex].label;
       edit(() => {
         list = next;
@@ -526,7 +642,7 @@ function openAssembly(pages, save, library = {}) {
       );
       p.layout = reportStyles[picker.selectedIndex].label;
       if (list.length) at++;
-      list.splice(at, 0, p);
+      list.splice(at, 0, applyBrand(delivery.identify(p)));
     });
   function fields(p) {
     const el = q("#asmFields");
@@ -612,6 +728,7 @@ function openAssembly(pages, save, library = {}) {
       list[at].chapter = part.value;
     });
   function paint() {
+    story();
     advise();
     fields(list[at]);
     q("#asmInsert").disabled = list.length >= 32;
@@ -649,10 +766,14 @@ function openAssembly(pages, save, library = {}) {
     q("#asmHint").textContent =
       style.parts.find((x) => x[0] === p?.chapter)?.[2] ||
       "请核对本页章节和证据";
-    caption.style.background = style.tint || "#eaf8f2";
+    caption.style.background =
+      delivery.theme(p).tint || style.tint || "#eaf8f2";
     q(".asmPage img").style.gridRow = !p?.kind && style.lead ? "5" : "auto";
     q("#asmSource").style.gridRow = !p?.kind && style.footnote ? "5" : "auto";
-    box.style.setProperty("--accent", "#" + style.color);
+    box.style.setProperty(
+      "--accent",
+      "#" + (delivery.theme(p).ink || style.color),
+    );
     q("#asmApply").disabled = !p;
     title.value = p?.title || "";
     caption.value = p?.caption || "";
@@ -670,6 +791,7 @@ function openAssembly(pages, save, library = {}) {
     q("#asmUndo").disabled = !undo.length;
   }
   function changed() {
+    story();
     dirty = true;
     status.textContent = "待保存 · 图表为固定快照，备注保留研究信息";
   }
@@ -694,7 +816,12 @@ function openAssembly(pages, save, library = {}) {
   }
   function edit(fn) {
     if (!validFields()) return;
-    undo.push([list.map((p) => ({ ...p })), at]);
+    undo.push([
+      list.map((p) => ({ ...p })),
+      at,
+      list[0]?.theme || theme.value,
+      list[0]?.brand || brand.value,
+    ]);
     if (undo.length > 32) undo.shift();
     fn();
     changed();
@@ -708,11 +835,15 @@ function openAssembly(pages, save, library = {}) {
       edit(() => {
         const [p] = list.splice(at, 1);
         at += delta;
-        list.splice(at, 0, p);
+        list.splice(at, 0, applyBrand(delivery.identify(p)));
       });
   q("#asmCopy").onclick = () =>
     edit(() => {
-      list.splice(at + 1, 0, { ...list[at] });
+      list.splice(at + 1, 0, {
+        ...list[at],
+        uid: crypto.randomUUID(),
+        generated: false,
+      });
       at++;
     });
   q("#asmDelete").onclick = () =>
@@ -721,7 +852,7 @@ function openAssembly(pages, save, library = {}) {
       at = Math.max(0, Math.min(at, list.length - 1));
     });
   q("#asmUndo").onclick = () => {
-    [list, at] = undo.pop();
+    [list, at, theme.value, brand.value] = undo.pop();
     changed();
     paint();
   };

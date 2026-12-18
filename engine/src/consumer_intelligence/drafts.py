@@ -4,6 +4,38 @@ import json
 import math
 
 
+def validate_chart(chart):
+    if not isinstance(chart, dict):
+        raise ValueError("图表数据格式错误")
+    labels = chart.get("labels")
+    series = chart.get("series")
+    pct = chart.get("percent")
+    if not (
+        isinstance(labels, list)
+        and 1 <= len(labels) <= 80
+        and all(isinstance(x, str) for x in labels)
+        and isinstance(series, list)
+        and 1 <= len(series) <= 8
+        and isinstance(pct, list)
+        and all(type(x) is bool for x in pct)
+    ):
+        raise ValueError("图表轴格式错误")
+    for s in series:
+        if not (
+            isinstance(s, dict)
+            and s.get("type") in ("bar", "line")
+            and isinstance(s.get("name"), str)
+            and isinstance(s.get("values"), list)
+            and len(s["values"]) == len(labels)
+            and all(
+                v is None
+                or (type(v) in (int, float) and abs(v) < 1e100 and math.isfinite(v))
+                for v in s["values"]
+            )
+        ):
+            raise ValueError("图表序列格式错误")
+
+
 def handle(db, req):
     db.execute(
         "CREATE TABLE IF NOT EXISTS deck_draft (project INTEGER PRIMARY KEY, version INTEGER, body TEXT)"
@@ -37,6 +69,14 @@ def handle(db, req):
             or not slide["img"].startswith("data:image/png;base64,")
         ):
             raise ValueError("图表快照格式错误")
+        if slide.get("native") is not None:
+            validate_chart(slide["native"])
+        if (
+            slide.get("theme", "studio") not in ("studio", "rose", "jade")
+            or not isinstance(slide.get("links", []), list)
+            or not all(isinstance(k, str) for k in slide.get("links", []))
+        ):
+            raise ValueError("报告样式或页间引用错误")
         if "kind" in slide:
             size = {
                 "summary": 3,

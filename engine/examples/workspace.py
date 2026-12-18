@@ -138,7 +138,7 @@ def csv(frame):
 
 def package(data):
     stream = io.BytesIO()
-    guide = (DOCS / "WINNIE_GPT.md").read_text(encoding="utf8")
+    guide = (DOCS / "CSV_REVIEW.md").read_text(encoding="utf8")
     with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr(
             "01_Data.csv",
@@ -384,7 +384,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(fieldwork.timeline(db, req))
                 if path == "/collect":
                     return self.send(
-                        intake.collect(db, req, ROOT / "case/source/AC Quiz(1).xlsx")
+                        intake.collect(db, req, None)
                     )
                 if path in ("/queue", "/decision"):
                     sid, run = int(req["sid"]), int(req["run"])
@@ -428,6 +428,7 @@ class Handler(BaseHTTPRequestHandler):
             "/studio.js",
             "/studio.css",
             "/shell.css",
+            "/delivery.js",
             "/briefing.js",
             "/shell.js",
             "/sources.js",

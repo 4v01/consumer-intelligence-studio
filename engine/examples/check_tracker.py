@@ -61,10 +61,17 @@ with TemporaryDirectory() as tmp, serve(
         )
         assert "管理层摘要" in p.input_value("#asmTitle")
         p.click("#asmUndo")
+    p.select_option("#asmTheme", "rose")
     p.fill("#asmQuestion", "本季声量增长由哪些平台驱动？")
     p.click("#asmBuild")
     p.wait_for_timeout(250)
+    assert p.input_value("#asmTheme") == "rose"
+    assert "P5" in p.inner_text("#asmStory summary")
     p.screenshot(path=out / "briefing.png")
+    p.locator(".assembly nav button").nth(3).click()
+    p.click("#asmDelete")
+    assert "引用页已移除" in p.locator("#asmStory").text_content()
+    p.click("#asmUndo")
     assert p.locator(".assembly nav button").count() == 8, p.locator(
         ".assembly nav"
     ).inner_text()
@@ -84,6 +91,28 @@ with TemporaryDirectory() as tmp, serve(
         p.click("#ppt")
     d.value.save_as(out / "briefing.pptx")
     report = Presentation(out / "briefing.pptx")
+    from zipfile import ZipFile
+    from io import BytesIO
+    from openpyxl import load_workbook
+
+    with ZipFile(out / "briefing.pptx") as z:
+        charts = [v for v in z.namelist() if v.endswith(".xlsx")]
+        assert len(charts) == 3
+        assert any(
+            b"SOINLOVE" in z.read(f)
+            for f in z.namelist()
+            if f.startswith("ppt/slideLayouts/")
+        )
+        xml = z.read("ppt/charts/chart1.xml")
+        assert (
+            b"<c:barChart>" in xml
+            and b"<c:lineChart>" in xml
+            and xml.count(b"<c:valAx>") == 2
+        )
+        sheet = load_workbook(
+            BytesIO(z.read("ppt/embeddings/Microsoft_Excel_Worksheet3.xlsx"))
+        ).active
+        assert sheet["B2"].value is None and sheet["B7"].value == 55.6
     assert len(report.slides) == 8 and len(report.slides[4].shapes) > 12
     p.click("#assemble")
     p.select_option("#asmFormat", "action")

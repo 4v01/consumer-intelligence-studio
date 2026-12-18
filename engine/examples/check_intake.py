@@ -56,7 +56,7 @@ def exercise(folder, server, out):
 
         click("采集")
         tab.click("#manualCapture summary")
-        click("回放 421 条历史记录")
+        click("回放 421 条模拟记录")
         tab.get_by_text("421 → 421").wait_for()
         assert "106" in tab.inner_text("#assets") and "315" in tab.inner_text("#assets")
         snap("warehouse")
@@ -70,7 +70,7 @@ def exercise(folder, server, out):
         tab.get_by_text("2 → 2").wait_for()
         click("研究项目")
         tab.locator("#list button").filter(has_text="人工复核").first.click()
-        tab.fill("#who", "Winnie · 演示")
+        tab.fill("#who", "复核员 · 演示")
         tab.check('input[value="1"]')
         tab.fill("#why", "作者直接肯定设计和佩戴舒适度")
         tab.fill("#span", "无此证据")

@@ -713,6 +713,11 @@ function renderStudy(d, filters, tab) {
       return {
         title,
         chartName: title,
+        native: delivery.nativeSpec({
+          series,
+          xAxis: horizontal ? value : cat,
+          yAxis: horizontal ? cat : value,
+        }),
         caption,
         source,
         notes,

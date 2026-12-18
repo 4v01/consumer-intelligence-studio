@@ -1204,3 +1204,68 @@ dialog.assembly {
 .assembly .asmPage #asmSource {
   overflow-wrap: anywhere;
 }
+.assembly #asmBrand,
+.assembly #asmTheme {
+  width: 165px;
+  padding: 7px 10px;
+  border: 1px solid #dadde8;
+  border-radius: 8px;
+  background: white;
+  color: var(--ink);
+}
+.assembly #asmStory {
+  padding: 6px 22px;
+  margin: 4px 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  border: 0;
+}
+#asmStory summary {
+  cursor: pointer;
+}
+#asmStory > div {
+  max-height: 180px;
+  overflow: auto;
+}
+#asmStory label {
+  display: inline-block;
+  width: auto;
+  margin: 4px 12px 5px 0;
+  font-weight: 500;
+}
+#asmStory input {
+  width: auto;
+  accent-color: var(--ink);
+}
+#asmMeta:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  color: var(--ink);
+  font-size: 12px;
+}
+#asmMeta b {
+  font:
+    bold 16px Georgia,
+    serif;
+  letter-spacing: 1px;
+  margin-right: auto;
+}
+#asmMeta button {
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.assembly #asmBuild,
+.assembly #asmSave {
+  background: var(--ink);
+}
+.assembly section {
+  padding-top: 6px;
+}
+.assembly nav button[aria-current="true"] {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
