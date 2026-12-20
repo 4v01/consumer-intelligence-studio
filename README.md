@@ -20,3 +20,9 @@
 - 双平台模拟复核数据，160 条。[11 页可编辑报告](delivery/Studio-Lens.pptx) · [PDF 预览](delivery/Studio-Lens.pdf)
 - 七夕模拟数据，复核与平台拆解证据不足。[9 页报告](delivery/Studio-Lens-Small.pptx) · [工作台截图](delivery/Studio-Lens.png)
 - 巴黎插画牌阵 [桌面版](docs/atelier/paris.png) · [窄屏版](docs/atelier/paris-small.png)
+
+## 研究图谱第二版
+
+[16 页双平台模拟报告](delivery/Studio-Lens-ML.pptx) · [PDF](delivery/Studio-Lens-ML.pdf) · [桌面首页](delivery/Studio-Lake.png) · [手机首页](delivery/Studio-Lake-Mobile.png)
+
+第 12–16 页依次为关键词网络、主题演化、UMAP、SHAP 和负面概率校准。160 条模拟文本中有 47 条模拟复核，仅用于验证计算和排版。
