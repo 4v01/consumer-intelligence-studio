@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'examples/web'
 def render_quick(data,workspace=None):
     css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in json.loads((WEB/'tokens.json').read_text(encoding='utf8')).items())+'}'+(WEB/'theme.css').read_text(encoding='utf8')+(WEB/'classic.css').read_text(encoding='utf8')
     payload=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    template = ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8'))
+    template = ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'analysis-contract.js').read_text(encoding='utf8')+'\n'+(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8'))
         .replace('CONSUMER INTELLIGENCE / 2024.09.22–24','CONSUMER INTELLIGENCE / QUICK DELIVERY')
         .replace('iPhone 16 · TU Intelligence Dashboard','Quick Delivery · 原始情感分析')
         .replace('原始情感与复验情感可切换 · 问题证据为定向分析','仅使用源文件 sentiment_c · 未运行模型或问题编码')

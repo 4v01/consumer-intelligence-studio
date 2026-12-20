@@ -6,6 +6,17 @@ from collections import Counter
 
 from .report_data import Audit, STATUS
 
+# Public row addresses are one-based Excel lines. Persist only zero-based data offsets.
+FIRST_DETAIL = 5
+
+
+def detail_index(line, count):
+    if isinstance(line, str) and line.isascii() and line.isdecimal():
+        line = int(line)
+    if type(line) is not int or not FIRST_DETAIL <= line < FIRST_DETAIL + count:
+        raise ValueError("无效明细行")
+    return line - FIRST_DETAIL
+
 
 def schema(db):
     db.executescript("""
@@ -76,9 +87,7 @@ class Review:
         ]
 
     def edit(self, db, req):
-        i = int(req["line"]) - 5
-        if not 0 <= i < len(self.final):
-            raise ValueError("无效明细行")
+        i = detail_index(req["line"], len(self.final))
         choice = req["choice"]
         reason = str(req["reason"]).strip()
         if choice not in [*self.audit.names, ""] or not 1 <= len(reason) <= 240:
@@ -129,7 +138,7 @@ class Review:
             corrected=sum(bool(e["choice"]) for e in self.edits.values()),
             rows=[
                 [
-                    i + (5 if linked else 1),
+                    i + (FIRST_DETAIL if linked else 1),
                     *data.rows[i],
                     *([*a.rows[i], self.final[i]] if a.rules else []),
                 ]

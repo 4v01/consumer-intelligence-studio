@@ -1,6 +1,9 @@
 """Opt-in inbound jobs. Network destinations and credentials are never set by the web client."""
 
 from contextlib import closing
+from collections import Counter
+from functools import partial
+import sqlite3
 import hashlib, json, os, threading
 from datetime import datetime, timezone, timedelta
 from urllib.error import HTTPError, URLError
@@ -72,6 +75,18 @@ def fetch(job):
 
 def failure_hint(exc):
     """Never include response bodies, addresses, tokens or row content in the UI."""
+    if isinstance(exc, sqlite3.Error):
+        code = getattr(exc, "sqlite_errorname", "SQLITE_ERROR")
+        if (
+            code.startswith(("SQLITE_BUSY", "SQLITE_LOCKED"))
+            or "locked" in str(exc).lower()
+        ):
+            return "数据库正忙，请稍后重试，检查是否同时运行多个工作台"
+        return f"数据库异常（{code}），请检查磁盘空间、数据库路径和完整性"
+    if isinstance(exc, PermissionError):
+        return "无法访问目录或文件，请检查读写权限"
+    if isinstance(exc, (FileNotFoundError, NotADirectoryError)):
+        return "目录或文件不存在，请检查收件箱与工作目录"
     if str(exc) == "snapshot-limit":
         return "超过 500 条，整轮未写入。请减少页数或回复楼层"
     if str(exc) == "crawler-empty":
@@ -177,10 +192,12 @@ def dashboard(db, req):
                     db.execute("UPDATE task SET paused=0 WHERE id=?", (tid,))
     if req.get("action") in ("pause", "resume"):
         with db:
-            db.execute(
+            updated = db.execute(
                 "UPDATE task SET paused=? WHERE id=?",
-                (req["action"] == "pause", req["task"]),
+                (int(req["action"] == "pause"), req["task"]),
             )
+            if not updated.rowcount:
+                raise ValueError("任务不存在，请刷新任务列表")
     return dict(
         tasks=list(db.execute("SELECT id,name,paused FROM task ORDER BY name")),
         history=list(
@@ -199,6 +216,8 @@ def digest(obj):
 
 
 def task_key(job):
+    # crawler.job embeds platform, adapter and canonical post ID in the URL.
+    # Changing traversal depth must preserve pause state and run history.
     return ["api", job["url"], job["project"]] + (
         [job["start"]] if job.get("start") else []
     )
@@ -222,11 +241,11 @@ def job_name(job):
     )
 
 
-def scan(db, folder, errors=None):
+def scan(db, folder, errors=None, *, breakdown=None):
     schema(db)
     inbox = folder / "inbox"
     inbox.mkdir(exist_ok=True)
-    counts = [0, 0, 0]
+    counts = Counter()
     legacy = db.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_seen'"
     ).fetchone()
@@ -339,8 +358,8 @@ def scan(db, folder, errors=None):
                             added += int(after > before)
                         if normalized and job.get("start"):
                             db.execute("UPDATE task SET paused=1 WHERE id=?", (tid,))
-                    counts[0] += added
-                    counts[1] += len(snapshots) - added
+                    counts["new_snapshots"] += added
+                    counts["duplicate_snapshots"] += len(snapshots) - added
                     return
             fingerprint = digest(
                 [hashlib.sha256(raw).hexdigest(), project, job.get("mapping"), fmt]
@@ -348,7 +367,7 @@ def scan(db, folder, errors=None):
             if db.execute(
                 "SELECT 1 FROM task_last WHERE id=? AND digest=?", (tid, fingerprint)
             ).fetchone():
-                counts[1] += 1
+                counts["unchanged_inputs"] += 1
                 return
             rows = feeds.parse(raw, {"format": fmt})
             mapping = job.get("mapping") or {
@@ -443,21 +462,21 @@ def scan(db, folder, errors=None):
                             "INSERT INTO task_last VALUES(?,?)", (tid, fingerprint)
                         )
                         log("旧批次已导入", (len(rows), 0, 0, 0, len(rows), undated))
-                    counts[1] += 1
+                    counts["legacy_inputs"] += 1
                     return
             if delta:
                 for col in filter(None, mapping.values()):
                     if not any(col in row for row in delta):
                         delta[0][col] = None
                 feeds.ingest_rows(db, project, delta, mapping, on_ingest=commit)
-                counts[0] += 1
+                counts["new_batches"] += 1
             else:
                 with db:
                     commit(None)
-                counts[1] += 1
+                counts["unchanged_rows"] += 1
         except Exception as exc:
             db.rollback()
-            counts[2] += 1
+            counts["failed"] += 1
             with db:
                 log(failure_hint(exc))
             if errors is not None and len(errors) < 50:
@@ -471,7 +490,7 @@ def scan(db, folder, errors=None):
         ):
             continue
 
-        def read():
+        def read(path=path):
             with path.open("rb") as f:
                 return f.read(MAX + 1)
 
@@ -499,7 +518,11 @@ def scan(db, folder, errors=None):
         process(
             job_name(job),
             job,
-            lambda: crawler.traverse(job, fetch, MAX) if pages else fetch(job),
+            (
+                partial(crawler.traverse, job, fetch, MAX)
+                if pages
+                else partial(fetch, job)
+            ),
             "json",
             task_key(job),
             normalized=bool(pages),
@@ -512,7 +535,7 @@ def scan(db, folder, errors=None):
                 raise ValueError("Invalid config")
         except Exception as exc:
 
-            def invalid():
+            def invalid(exc=exc):
                 raise exc
 
             process("sources.json", {}, invalid, "json", "config")
@@ -522,11 +545,23 @@ def scan(db, folder, errors=None):
             process(
                 f"sources.json · 接口 {index}",
                 job,
-                lambda: fetch(job),
+                partial(fetch, job),
                 "json",
                 ["api", ref.get("url"), ref.get("project")],
             )
-    return "新增 %d · 重复 %d · 失败 %d" % tuple(counts)
+    if breakdown is not None:
+        breakdown.update(counts)
+    added = counts["new_snapshots"] + counts["new_batches"]
+    unchanged = sum(
+        counts[k]
+        for k in (
+            "duplicate_snapshots",
+            "unchanged_inputs",
+            "legacy_inputs",
+            "unchanged_rows",
+        )
+    )
+    return "新增 %d · 重复 %d · 失败 %d" % (added, unchanged, counts["failed"])
 
 
 class Monitor:
@@ -558,26 +593,26 @@ class Monitor:
             inbox=str(self.folder / "inbox"),
         )
 
+    def run_once(self):
+        errors, breakdown = [], {}
+        try:
+            with closing(self.open_db(self.folder)) as db:
+                result = scan(db, self.folder, errors, breakdown=breakdown)
+        except Exception as exc:
+            hint = failure_hint(exc)
+            result = f"扫描失败 · {type(exc).__name__} · {hint}"
+            errors = [["工作台", hint], *errors[:49]]
+        stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%m-%d %H:%M")
+        self.last = stamp + " · " + result
+        self.recent = [
+            dict(summary=self.last, errors=errors, breakdown=breakdown),
+            *self.recent[:9],
+        ]
+
     def loop(self):
         while not self.stop.is_set():
             if self.flag.exists() or self.wake.is_set():
                 with self.lock:
                     self.wake.clear()
-                    errors = []
-                    try:
-                        with closing(self.open_db(self.folder)) as db:
-                            result = scan(db, self.folder, errors)
-                    except Exception:
-                        result = "扫描失败，请核对目录和 sources.json"
-                    self.last = (
-                        datetime.now(timezone(timedelta(hours=8))).strftime(
-                            "%m-%d %H:%M"
-                        )
-                        + " · "
-                        + result
-                    )
-                    self.recent = [
-                        dict(summary=self.last, errors=errors),
-                        *self.recent[:9],
-                    ]
+                    self.run_once()
             self.wake.wait(900)

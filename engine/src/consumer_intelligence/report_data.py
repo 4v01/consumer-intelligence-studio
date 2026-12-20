@@ -1,8 +1,20 @@
 """Project-scoped tabular sources, projection and independently auditable tests."""
 
 from dataclasses import dataclass
+import numpy as np
 import csv, hashlib, io, json, math, re
 from . import research, campaign
+
+
+def scalar(value):
+    """Convert NumPy numbers before JSON fingerprinting, rule evaluation and export."""
+    if isinstance(value, np.integer) and not isinstance(value, np.timedelta64):
+        return int(value)
+    if isinstance(value, np.floating):
+        return float(value)
+    if isinstance(value, np.bool_):
+        return bool(value)
+    return value
 
 
 @dataclass
@@ -10,6 +22,9 @@ class Table:
     columns: list
     rows: list
     scope: str
+
+    def __post_init__(self):
+        self.rows = [[scalar(v) for v in row] for row in self.rows]
 
     def project(self, names):
         if (
@@ -55,6 +70,7 @@ class Table:
 
 
 def clean(v):
+    v = scalar(v)
     if v is None or v == "":
         return None
     if type(v) in (float, int) and abs(v) < 1e15 and math.isfinite(v):

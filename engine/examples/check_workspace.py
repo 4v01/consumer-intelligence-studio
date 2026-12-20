@@ -66,6 +66,12 @@ def check(folder, server):
         with pop.value.expect_response("**/api/analyze?*") as response:
             pop.value.locator("#runPython").click()
         assert response.value.ok, response.value.text()
+        pop.value.wait_for_function(
+            "sessionView.response?.summary.buzz === 2", timeout=5000
+        )
+        assert pop.value.evaluate(
+            """()=>{Object.freeze(state);validateExchange(sessionView.response);return [sentimentCode("bad"),sentimentCode(""),sentimentCode(null),sentimentCode("-1"),sentimentCode(2,true),typeof window.currentPivot]}"""
+        ) == ["", "", "", -1, "", "undefined"]
         # The original batch is still unlabeled even after a complete GPT run.
         selector = page.get_by_label("结果版本")
         selector.select_option("0")

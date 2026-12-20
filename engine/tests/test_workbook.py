@@ -190,3 +190,23 @@ def test_local_rules_and_review_history(tmp_path):
     assert db.execute("SELECT count(*) FROM excel_decision").fetchone()[0] == 2
     assert do("remove", id=template["id"]) == []
     db.close()
+
+
+def test_detail_mapping_and_metric_types():
+    from consumer_intelligence.excel_review import detail_index, FIRST_DETAIL
+    from consumer_intelligence.workbook import Report
+    import numpy as np
+
+    assert detail_index(str(FIRST_DETAIL), 1) == 0
+    for line in (True, FIRST_DETAIL - 1, FIRST_DETAIL + 1):
+        with pytest.raises(ValueError):
+            detail_index(line, 1)
+
+    def total(*values):
+        table = Table(["量"], [[x] for x in values], "demo")
+        return Report(None, table, dict(metric="量"), Audit(table, [])).total
+
+    assert total(np.int64(2), np.float64(1.5), None) == 3.5
+    for invalid in (True, np.bool_(False), None, float("inf"), float("nan")):
+        with pytest.raises(ValueError):
+            total(invalid)

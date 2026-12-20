@@ -449,7 +449,7 @@
         </article>
         <details>
           <summary>此前 9 轮记录 · 每轮最多列出 50 个失败项</summary>
-          <div id="recentJobs"></div>
+          <div id="jobBreakdown"></div><div id="recentJobs"></div>
         </details>
         <p>
           用「项目名__日期.jsonl」命名文件。也支持 CSV、JSON 和 XLSX。至少提供
@@ -1058,6 +1058,12 @@
         j.last;
       $("folder").textContent = j.inbox;
       const errors = j.recent[0]?.errors || [];
+      const labels = {unchanged_inputs:"文件或响应未变", unchanged_rows:"无新增或更新行的批次", legacy_inputs:"已导入旧批次", duplicate_snapshots:"重复快照"};
+      const detail = Object.entries(j.recent[0]?.breakdown || {})
+        .filter(([key, n]) => labels[key] && n)
+        .map(([key, n]) => labels[key] + " " + n);
+      if(detail.length) $("jobBreakdown").textContent = detail.join(" · ");
+      else $("jobBreakdown").textContent = "";
       $("failures").innerHTML = errors.length
         ? table(["未入库的来源", "检查建议"], errors)
         : "";

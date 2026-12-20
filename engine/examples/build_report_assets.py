@@ -6,6 +6,7 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'case/report'; WEB=ROOT/'examples/web'; OUT.mkdir(exist_ok=True)
 import shutil
 from consumer_intelligence.workbench import load
+from export_native_deck import SCOPED
 from consumer_intelligence.exchange import client_snapshot
 sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 snapshot=client_snapshot(load(ROOT)[0])['snapshot_sha256']
@@ -39,7 +40,7 @@ cat=json.loads((OUT/'catalog.json').read_text());
 for c in cat:
  f=OUT/c['file'];c['image']='data:image/png;base64,'+b64(f);c['size']=list(Image.open(f).size)
 (OUT/'composer_manifest.json').write_text(json.dumps({'schema':'ci.composer.manifest.v1','template':'examples/templates/TU_reference.pptx','slots':meta,'title_id':shapes[2].shape_id,'subtitle_id':shapes[3].shape_id,'action_ids':[shapes[x].shape_id for x in (191,193,195)],'panel_ids':[shapes[x].shape_id for x in (25,112,152)]},ensure_ascii=False,indent=2))
-payload=dict(catalog=cat,slots=meta,base=b64(OUT/'TU_Deck.pptx'),preview='data:image/png;base64,'+b64(OUT/'Deck.png'),title_id=shapes[2].shape_id,subtitle_id=shapes[3].shape_id,action_ids=[shapes[x].shape_id for x in (191,193,195)],panel_ids=[shapes[x].shape_id for x in (25,112,152)])
+payload=dict(scopedCharts=sorted(SCOPED),catalog=cat,slots=meta,base=b64(OUT/'TU_Deck.pptx'),preview='data:image/png;base64,'+b64(OUT/'Deck.png'),title_id=shapes[2].shape_id,subtitle_id=shapes[3].shape_id,action_ids=[shapes[x].shape_id for x in (191,193,195)],panel_ids=[shapes[x].shape_id for x in (25,112,152)])
 # Vendored JSZip, with license included; no network or npm needed for this renderer.
 lib=ROOT/'third_party/jszip.min.js'
 html=(ROOT/'build/compat/base.html').read_text(); html=html.replace('</head>','<style>'+ (WEB/'composer.css').read_text()+'</style></head>').replace('</body>','<script>'+lib.read_text().replace('</script','<\\/script')+'</script><script>'+ (WEB/'classic_composer.js').read_text().replace('__COMPOSER_DATA__',json.dumps(payload,ensure_ascii=False).replace('<','\\u003c'))+'</script></body>');(ROOT/'build/compat/TU_Dashboard.html').write_text(html); print('Built template-based dashboard')

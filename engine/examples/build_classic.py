@@ -30,5 +30,5 @@ def payload(x):
 
 from consumer_intelligence.dashboard import attach_review_hints
 attach_review_hints(ROOT,data,client)
-html=(WEB/'classic.html').read_text().replace('__THEME__',css).replace('__JS__',(WEB/'review.js').read_text()+'\n'+(WEB/'classic.js').read_text()).replace('__DATA__',payload(client))
+html=(WEB/'classic.html').read_text().replace('__THEME__',css).replace('__JS__',(WEB/'analysis-contract.js').read_text(encoding='utf8')+'\n'+(WEB/'review.js').read_text()+'\n'+(WEB/'classic.js').read_text()).replace('__DATA__',payload(client))
 (OUT/'base.html').write_text(html)

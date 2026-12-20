@@ -11,7 +11,7 @@ for(const i of D.issues){const id=+i.post_id;if(!issueTopics.has(id))issueTopics
 const TABS={overview:'概览',issues:'问题声量',aspects:'属性评价',events:'传播家族',explorer:'探索与导出',...(D.review_hints?{review:'人工复核'}:{})};
 const FILTER_KEYS=['date','platform','sentiment','topic','subtopic','evidence','q','sentiment_basis','other_sentiment'];
 const state={sentiment_basis:D.raw_only?'sentiment_c':'',tab:'overview',date:'',platform:'',sentiment:'',other_sentiment:'',topic:'',subtopic:'',evidence:'',q:'',page:0,row:'platform',col:'sentiment',metric:'count',postsMode:'all'};
-const past=[],future=[]; let response=null,lastRequest=null,notice='';
+const past=[],future=[];
 function openTools(){if(!$('toolsPanel').open)$('toolsPanel').showModal()}
 $('toggleOps').onclick=openTools;
 $('mobileNav').onclick=()=>$('navPanel').showModal();
@@ -40,54 +40,7 @@ function linkPost(id){return `<button class="chart-btn" data-post="${+id}">#${+i
 function csv(name, rows){const text='\ufeff'+rows.map(r=>r.map(v=>'"'+(typeof v==='number'?String(v):String(v??'').replace(/^[=+\-@\t\r]/,"'$&")).replace(/"/g,'""')+'"').join(',')).join('\r\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
 function downloadJson(name, obj){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1200)}
 
-function issueMatch(issue){
-  const subList=issue.subtopics?.length?issue.subtopics:['未细分'];
-  return (!state.topic||issue.topic===state.topic) && (!state.subtopic||subList.includes(state.subtopic)) && (!state.evidence||((issue.has_span?'span':'historical')===state.evidence));
-}
-const sentimentOf=(p,basis=state.sentiment_basis)=>basis==='sentiment_c'?String(p.sentiment_c??p.original_sentiment):p.revised_sentiment;
-const otherBasis=()=>state.sentiment_basis==='sentiment_c'?'revised_sentiment':'sentiment_c';
 const basisName=()=>state.sentiment_basis==='sentiment_c'?'TI 原始':reviewDesk.applied.length?'TU 含人工复核':'TU 复验';
-function filteredPosts(source=D.posts){const eligible=[state.topic,state.subtopic,state.evidence].some(Boolean)?new Set(D.issues.filter(issueMatch).map(i=>+i.post_id)):null;return source.filter(p=>(!state.date||p.date===state.date)&&(!state.platform||p.platform===state.platform)&&(!state.sentiment||sentimentOf(p)===state.sentiment)&&(!state.other_sentiment||sentimentOf(p,otherBasis())===state.other_sentiment)&&(!state.q||(`${p.headline} ${p.content}`).toLowerCase().includes(state.q.toLowerCase()))&&(!eligible || eligible.has(+p.id)))}
-function filteredIssues(postIds){return D.issues.filter(i=>postIds.has(+i.post_id)&&issueMatch(i))}
-function filteredAspects(postIds){return D.aspects.filter(a=>postIds.has(+a.post_id))}
-function requestObj(){return {...(reviewDesk.applied.length?{reviews:reviewDesk.applied}:{}),schema:D.exchange_schema,kind:'analysis_request',snapshot_sha256:D.snapshot_sha256,request_id:'ui-'+Date.now()+'-'+Math.random().toString(36).slice(2),filters:Object.fromEntries(FILTER_KEYS.map(k=>[k,state[k]])),pivot:{row:state.row,col:state.col,metric:state.metric}}}
-function validateExchange(r){
-  if(!r||r.schema!==D.exchange_schema||r.snapshot_sha256!==D.snapshot_sha256||!['analysis_request','analysis_response'].includes(r.kind)) throw Error('协议或数据快照不匹配');
-  if(!reviewDesk.matchesApplied(r.reviews??[]))throw Error('复核版本不同，请在人工复核页应用相同草稿后导入');
-  if(r.filters?.sentiment_basis&&!['sentiment_c','revised_sentiment'].includes(r.filters.sentiment_basis))throw Error('情感口径不合法');
-  if(typeof r.request_id!=='string'||!r.filters||Object.keys(r.filters).some(k=>!FILTER_KEYS.includes(k)||typeof r.filters[k]!=='string')) throw Error('筛选字段不合法');
-  const mode=r.filters.sentiment_basis||'revised_sentiment';if(D.raw_only&&(mode!=='sentiment_c'||['topic','subtopic','evidence','other_sentiment'].some(k=>r.filters[k])))throw Error('原始模式不含模型标注');
-  if(r.filters.sentiment&&!((mode==='sentiment_c'?['-1','0','1']:['-1','0','1','2','9']).includes(r.filters.sentiment)))throw Error('情感标签不合法');
-  if(r.filters.other_sentiment&&!((mode==='sentiment_c'?['-1','0','1','2','9']:['-1','0','1']).includes(r.filters.other_sentiment)))throw Error('对照标签不合法');
-  if(D.raw_only&&r.pivot&&[r.pivot.row,r.pivot.col].some(k=>['topic','revised_sentiment'].includes(k)))throw Error('原始模式不含模型维度');
-  if(!r.pivot||!['date','platform','sentiment','topic','sentiment_c','revised_sentiment'].includes(r.pivot.row)||!['date','platform','sentiment','topic','sentiment_c','revised_sentiment'].includes(r.pivot.col)||!['count','neg','rate'].includes(r.pivot.metric)) throw Error('透视配置不合法');
-  if(r.kind==='analysis_response'){
-    if(!lastRequest || r.request_id!==lastRequest.request_id || FILTER_KEYS.some(k=>(r.filters[k]||'')!==(lastRequest.filters[k]||'')) || ['row','col','metric'].some(k=>r.pivot[k]!==lastRequest.pivot[k])) throw Error('响应与当前请求不匹配');
-    const old={...state}; let ps,is,as; try {Object.assign(state,Object.fromEntries(FILTER_KEYS.map(k=>[k,r.filters[k]||'']))); ps=filteredPosts(); const ids=new Set(ps.map(p=>+p.id));is=filteredIssues(ids);as=filteredAspects(ids)} finally {Object.assign(state,old)}
-    const expected=ps.map(p=>+p.id).sort((a,b)=>a-b);
-    if(!Array.isArray(r.post_ids)||JSON.stringify(expected)!==JSON.stringify(r.post_ids)) throw Error('响应帖子范围不一致');
-    const totals={buzz:ps.length,negative:ps.filter(p=>sentimentOf(p,r.filters.sentiment_basis||'revised_sentiment')==='-1').length,issue_posts:new Set(is.map(i=>+i.post_id)).size,issue_units:is.length,aspect_observations:as.length};
-    if(!r.summary||Object.entries(totals).some(([k,v])=>r.summary[k]!==v))throw Error('响应指标不一致');
-    const t=counts(is,i=>i.topic);if(!r.summary.topic_counts||Object.keys(t).length!==Object.keys(r.summary.topic_counts).length||Object.entries(t).some(([k,v])=>r.summary.topic_counts[k]!==v))throw Error('问题分布不一致');
-    if(r.channel_profile!==undefined){
-      const profile=r.channel_profile;
-      const {association,rows}=channelComparison(ps,r.filters.sentiment_basis||'revised_sentiment');
-      const near=(a,b)=>typeof a==='number'&&Number.isFinite(a)&&Math.abs(a-b)<1e-9;
-      if(!profile||profile.n!==ps.length||!Array.isArray(profile.channels)||rows.length!==profile.channels.length||
-         (association===null?profile.corrected_cramers_v!==null:!near(profile.corrected_cramers_v,association)))
-        throw Error('渠道分析口径不一致');
-      const channels=new Map(profile.channels.map(x=>[x.platform,x]));
-      for(const [name,row] of rows){const x=channels.get(name);if(!x||x.buzz!==row.buzz||x.negative!==row.negative||!near(x.negative_rate,row.negative/row.buzz))throw Error('平台计数不一致');
-        if(x.wilson_95!==undefined && (!Array.isArray(x.wilson_95) || x.wilson_95.length!==2 ||
-          !row.interval.every((v,i)=>near(x.wilson_95[i],v)))) throw Error('渠道区间不一致');}
-    }
-    const member=issueTopics;
-    const values=(p,k)=>k==='topic'?[...(member.get(+p.id)||new Set(['未编码']))]:[k==='sentiment'?sentimentOf(p,r.filters.sentiment_basis||'revised_sentiment'):k==='sentiment_c'?String(p.sentiment_c):p[k]];
-    const rr=unique(ps.flatMap(p=>values(p,r.pivot.row))).sort(),cc=unique(ps.flatMap(p=>values(p,r.pivot.col))).sort();const ag=new Map();for(const p of ps)for(const x of values(p,r.pivot.row))for(const y of values(p,r.pivot.col)){const k=JSON.stringify([x,y]),v=ag.get(k)||[0,0];v[0]++;v[1]+=sentimentOf(p,r.filters.sentiment_basis||'revised_sentiment')==='-1';ag.set(k,v)}
-    if(!r.matrix||JSON.stringify(r.matrix.rows)!==JSON.stringify(rr)||JSON.stringify(r.matrix.columns)!==JSON.stringify(cc)||!Array.isArray(r.matrix.values)||r.matrix.values.length!==rr.length||r.matrix.values.some((v,i)=>!Array.isArray(v)||v.length!==cc.length||v.some((x,j)=>{const [n,m]=ag.get(JSON.stringify([rr[i],cc[j]]))||[0,0];const e=r.pivot.metric==='count'?n:r.pivot.metric==='neg'?m:n?m/n:null;return e===null?x!==null:typeof x!=='number'||Math.abs(e-x)>1e-9})))throw Error('透视矩阵不一致');
-  }
-}
-
 const viewInfo = {
   overview:['声量总览','查看帖子规模、情感构成与主要议题。','view-dashboard-outline'],
   issues:['问题声量','从主题下钻到子问题和原帖证据。','chart-bar'],
@@ -176,7 +129,7 @@ function renderOverview(posts,issues,aspects){
 function bindWorkspace(){
   $('openFilters').onclick=openFilterPanel;
   const channelDetail=document.querySelector('[data-channel-detail]');
-  if(channelDetail)channelDetail.onclick=()=>{explorerView='channels';go({tab:'explorer',page:0})};
+  if(channelDetail)channelDetail.onclick=()=>{sessionView.explorerView='channels';go({tab:'explorer',page:0})};
   document.querySelectorAll('[data-basis]').forEach(b=>b.onclick=()=>{
     if(b.getAttribute('aria-pressed')==='false')go({sentiment_basis:b.dataset.basis,sentiment:'',other_sentiment:'',page:0});
   });
@@ -202,7 +155,7 @@ function renderIssueOverview(posts, issues){
   </div>`;
 }
 function renderIssueTopic(posts, issues){
-  const selectedSub=state.subtopic; let parentIssues; try {state.subtopic=''; parentIssues=filteredIssues(new Set(filteredPosts().map(p=>+p.id)))} finally {state.subtopic=selectedSub} const subs=Object.entries(counts(parentIssues.flatMap(i=>(i.subtopics?.length?i.subtopics:['未细分'])), x=>x)).sort((a,b)=>b[1]-a[1]);
+  const {is:parentIssues}=scopeFor(D.posts,{...state,subtopic:''}); const subs=Object.entries(counts(parentIssues.flatMap(i=>(i.subtopics?.length?i.subtopics:['未细分'])), x=>x)).sort((a,b)=>b[1]-a[1]);
   const onTopic=issues.filter(i=>i.topic===state.topic);
   const span=onTopic.filter(i=>i.has_span).length;
   const dateCounts=Object.entries(counts(onTopic, i=>POSTS.get(+i.post_id).date)).sort();
@@ -231,35 +184,6 @@ function renderEvents(postIds){
   </div>`;
 }
 // Mirrors channel_profile.py so an offline dashboard can show the same descriptive statistic.
-function channelComparison(posts,basis=state.sentiment_basis) {
-  const channels=new Map(), labels=new Map(), n=posts.length;
-  for(const p of posts) {
-    const label=sentimentOf(p,basis);
-    if(!channels.has(p.platform))channels.set(p.platform,{buzz:0,negative:0,cells:new Map()});
-    const row=channels.get(p.platform);
-    row.buzz++; if(label==='-1')row.negative++;
-    row.cells.set(label,(row.cells.get(label)||0)+1);
-    labels.set(label,(labels.get(label)||0)+1);
-  }
-  let chi2=0;
-  for(const row of channels.values()) for(const [label,total] of labels) {
-    const expected=row.buzz*total/n;
-    chi2+=((row.cells.get(label)||0)-expected)**2/expected;
-  }
-  const r=channels.size-1,c=labels.size-1;
-  const denominator=n>1?Math.min(r-r*r/(n-1),c-c*c/(n-1)):0;
-  const association=denominator>0?Math.sqrt(Math.max(0,chi2/n-r*c/(n-1))/denominator):null;
-  for (const row of channels.values()) {
-    const n = row.buzz, rate = row.negative / n, z = 1.959963984540054;
-    const denominator = 1 + z*z/n, center = rate + z*z/(2*n);
-    const radius = z * Math.sqrt(rate*(1-rate)/n + z*z/(4*n*n));
-    row.interval = [row.negative === 0 ? 0 : (center-radius)/denominator,
-                    row.negative === n ? 1 : (center+radius)/denominator];
-  }
-  const rows=[...channels].sort(([a,x],[b,y])=>y.buzz-x.buzz||(a<b?-1:a>b?1:0));
-  return {association,rows};
-}
-
 function renderChannelComparison(posts) {
   const {association,rows}=channelComparison(posts);
   return `<section class="panel span-12"><div class="search-header"><div><h3>各平台的负面占比</h3>
@@ -271,7 +195,7 @@ function renderChannelComparison(posts) {
       association.toFixed(3)+'。取值 0–1，越大表示平台间的情感构成差异越大。'} 区间按独立帖子计算。转发和定向采集会影响代表性。</p></section>`;
 }
 
-let explorerView="pivot";
+
 function renderExplorer(posts, issues){
   const dims=D.raw_only?['date','platform','sentiment','sentiment_c']:['date','platform','sentiment','topic','sentiment_c','revised_sentiment']; const names={date:'日期',platform:'平台',sentiment:basisName()+'情感',topic:'问题主题',sentiment_c:'sentiment_c 原始',revised_sentiment:'TU 复验'};
   const val=(post,k)=>k==='topic' ? [...(issueTopics.get(+post.id)||['未编码'])] : [k==='sentiment'?LABEL[sentimentOf(post)]:k==='sentiment_c'?String(post.sentiment_c):post[k]];
@@ -279,8 +203,8 @@ function renderExplorer(posts, issues){
   posts.forEach(p=>{val(p,state.row).forEach(r=>val(p,state.col).forEach(c=>{const key=JSON.stringify([r,c]); const cur=agg.get(key)||[0,0]; cur[0]+=1; cur[1]+=sentimentOf(p)==='-1'; agg.set(key,cur)}))});
   const matrix=rows.map(r=>[r,...cols.map(c=>{const cur=agg.get(JSON.stringify([r,c]))||[0,0]; if(state.metric==='neg')return cur[1]; if(state.metric==='rate')return pct(cur[1],cur[0]); return cur[0]})]);
   const sorted=[...posts].sort((a,b)=>state.postsMode==='recent'?b.date.localeCompare(a.date):+a.id-+b.id); const pages=Math.max(1,Math.ceil(sorted.length/25)); state.page=Math.min(state.page,pages-1);
-  window.currentPivot=[[names[state.row],...cols],...matrix];
-  return `<div class="explore-tabs" role="group" aria-label="探索视图">${[['pivot','交叉透视'],['channels','渠道对比'],['records','原帖检索']].map(([key,name])=>`<button data-explore="${key}" aria-pressed="${explorerView===key}">${name}</button>`).join('')}</div><div class="top-grid explorer-wrap" data-show="${explorerView}">
+  sessionView.pivot=[[names[state.row],...cols],...matrix];
+  return `<div class="explore-tabs" role="group" aria-label="探索视图">${[['pivot','交叉透视'],['channels','渠道对比'],['records','原帖检索']].map(([key,name])=>`<button data-explore="${key}" aria-pressed="${sessionView.explorerView===key}">${name}</button>`).join('')}</div><div class="top-grid explorer-wrap" data-show="${sessionView.explorerView}">
     <section class="panel span-12"><div class="search-header"><div><h2>交叉透视表</h2><div class="subtle">透视按筛选后的帖子统计；主题维度含这些帖子的全部主题，多标签可重复计数。</div></div><div class="smallbtns">${D.raw_only?'':''}<button id="exportPivot">导出透视表</button></div></div><div class="toolbar"><label>行${select('row',dims.map(x=>[x,names[x]]),state.row)}</label><label>列${select('col',dims.map(x=>[x,names[x]]),state.col)}</label><label>指标${select('metric',[['count','Buzz'],['neg','当前口径负面帖'],['rate','当前口径负面占比']],state.metric)}</label></div>${table([names[state.row],...cols],matrix.map(r=>r.map(esc)))}</section>
     ${posts.length?renderChannelComparison(posts):'<section class="panel span-12"><h3>没有匹配的帖子</h3><button id="emptyReset">清除全部筛选</button></section>'}
     <section class="panel span-12"><div class="search-header"><h3>原帖明细</h3><div class="smallbtns"><button id="exportPosts">导出原帖 CSV</button></div><div class="segmented"><button data-postmode="all" class="${state.postsMode==='all'?'active':''}">ID 升序</button><button data-postmode="recent" class="${state.postsMode==='recent'?'active':''}">日期降序</button></div></div><div class="subtle">第 ${state.page+1} / ${pages} 页</div>${table(['ID','日期','平台','sentiment_c','TU 复验','当前口径','标题'],sorted.slice(state.page*25,state.page*25+25).map(p=>[linkPost(p.id),esc(p.date),esc(p.platform),esc(p.sentiment_c),esc(D.raw_only?'未运行':LABEL[p.revised_sentiment]),esc(LABEL[sentimentOf(p)]),esc(p.headline)]))}<div class="smallbtns"><button id="prevPage" ${state.page===0?'disabled':''}>上一页</button><button id="nextPage" ${state.page>=pages-1?'disabled':''}>下一页</button></div></section>
@@ -297,17 +221,17 @@ function renderMain(posts, issues, aspects){
   return renderExplorer(posts, issues);
 }
 function renderOps(posts, issues, aspects){
-  const reqValid=response && FILTER_KEYS.every(k=>(response.filters[k]||'')===state[k]) && response.pivot.row===state.row && response.pivot.col===state.col && response.pivot.metric===state.metric;
+  const reqValid=sessionView.response && FILTER_KEYS.every(k=>(sessionView.response.filters[k]||'')===state[k]) && sessionView.response.pivot.row===state.row && sessionView.response.pivot.col===state.col && sessionView.response.pivot.metric===state.metric;
   $('ops').innerHTML=`
     <section class="ops-section"><h3>数据导出</h3><p class="subtle">CSV 使用当前筛选范围；完整快照包含全量记录。</p><div class="ops-actions"><button id="exportSnapshot">下载完整快照</button>${D.raw_only?'':'<button id="exportIssues">问题 CSV</button><button id="exportAspects">属性 CSV</button>'}<button id="exportPostsSide">原帖 CSV</button></div></section>
-    <section class="ops-section"><h3>Python 分析</h3><div class="subtle">${location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)?'可直接重算，也可导出请求交由 Python 处理。':'离线模式下可导出分析请求，并导入 Python 返回的结果。'}</div><div class="ops-actions"><button id="exportRequest">导出请求 JSON</button><button id="importExchange">导入请求或结果</button></div><div class="ops-actions"><button id="copyCommand" class="ghost">复制命令</button><button id="runPython" class="primary" ${location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)?'':'disabled title="请通过本地 Python 服务打开看板"'}>本地直接重算</button></div><div role="status" class="status ${notice.startsWith('失败')?'warn':''}">${esc(notice||'准备就绪。')}</div>${reqValid?`<div class="mini-matrix" style="margin-top:10px"><h4 style="margin:0 0 8px">Python 回传摘要</h4><div class="smallbtns"><span class="scopechip">Buzz <strong>${response.summary.buzz}</strong></span><span class="scopechip">负面 <strong>${response.summary.negative}</strong></span>${D.raw_only?'':`<span class="scopechip">问题帖 <strong>${response.summary.issue_posts}</strong></span>`}</div><div class="scroll" style="margin-top:8px">${table(['行',...response.matrix.columns],response.matrix.rows.map((r,j)=>[esc(r),...response.matrix.values[j].map(v=>esc(v===null?'—':response.pivot.metric==='rate'?(v*100).toFixed(1)+'%':v))]))}</div></div>`:''}</section>
+    <section class="ops-section"><h3>Python 分析</h3><div class="subtle">${location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)?'可直接重算，也可导出请求交由 Python 处理。':'离线模式下可导出分析请求，并导入 Python 返回的结果。'}</div><div class="ops-actions"><button id="exportRequest">导出请求 JSON</button><button id="importExchange">导入请求或结果</button></div><div class="ops-actions"><button id="copyCommand" class="ghost">复制命令</button><button id="runPython" class="primary" ${location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)?'':'disabled title="请通过本地 Python 服务打开看板"'}>本地直接重算</button></div><div role="status" class="status ${sessionView.notice.startsWith('失败')?'warn':''}">${esc(sessionView.notice||'准备就绪。')}</div>${reqValid?`<div class="mini-matrix" style="margin-top:10px"><h4 style="margin:0 0 8px">Python 回传摘要</h4><div class="smallbtns"><span class="scopechip">Buzz <strong>${sessionView.response.summary.buzz}</strong></span><span class="scopechip">负面 <strong>${sessionView.response.summary.negative}</strong></span>${D.raw_only?'':`<span class="scopechip">问题帖 <strong>${sessionView.response.summary.issue_posts}</strong></span>`}</div><div class="scroll" style="margin-top:8px">${table(['行',...response.matrix.columns],sessionView.response.matrix.rows.map((r,j)=>[esc(r),...response.matrix.values[j].map(v=>esc(v===null?'—':sessionView.response.pivot.metric==='rate'?(v*100).toFixed(1)+'%':v))]))}</div></div>`:''}</section>
   `;
 }
 function bindAll(posts, issues, aspects){
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go({tab:b.dataset.tab,page:0}));
   ['row','col','metric'].forEach(id=>{const el=$(id); if(el) el.onchange=()=>go({[id]:el.value,q:$('q').value,page:0,...(id==='sentiment_basis'?{sentiment:'',other_sentiment:''}:{}),...(id==='topic'?{subtopic:'',evidence:'',tab: state.tab==='overview'?'issues':state.tab}:{})})});
   document.querySelectorAll('[data-explore]').forEach(b=>b.onclick=()=>{
-    explorerView=b.dataset.explore;render();document.querySelector('[data-explore="'+explorerView+'"]').focus();
+    sessionView.explorerView=b.dataset.explore;render();document.querySelector('[data-explore="'+sessionView.explorerView+'"]').focus();
   });
   reviewDesk.bind();
   if($('emptyReset')) $('emptyReset').onclick=()=>$('resetFilter').click();
@@ -329,28 +253,27 @@ function bindAll(posts, issues, aspects){
   document.querySelectorAll('[data-postmode]').forEach(b=>b.onclick=()=>go({postsMode:b.dataset.postmode,page:0}));
   if($('prevPage')) $('prevPage').onclick=()=>go({page:Math.max(0,state.page-1)}); if($('nextPage')) $('nextPage').onclick=()=>go({page:state.page+1});
   document.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>{const x=POSTS.get(+b.dataset.post); if(!x)return; const url=/^https?:\/\//i.test(x.url)?x.url:''; $('detailbody').innerHTML=`<h2>#${esc(x.id)} ${esc(x.headline)}</h2><small>${esc(x.platform)} · ${esc(x.date)} · ${esc(LABEL[sentimentOf(x)])+' · sentiment_c='+esc(x.sentiment_c)}</small><p class="source">${esc(x.content)}</p>${url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">原帖链接</a>`:''}`; $('detail').showModal()});
-  if($('exportPosts')) $('exportPosts').onclick=()=>csv('filtered_posts.csv',[['id','date','platform','sentiment_c','revised_sentiment','active_sentiment','sentiment_basis','historical_tu','sentiment_source','headline','content','url'],...posts.map(p=>[p.id,p.date,p.platform,p.sentiment_c,D.raw_only?'':Number(p.revised_sentiment),Number(sentimentOf(p)),state.sentiment_basis||'revised_sentiment',D.raw_only?'':Number(p.historical_sentiment??p.revised_sentiment),p.sentiment_source,p.headline,p.content,p.url])]);
-  if($('exportPostsSide')) $('exportPostsSide').onclick=()=>csv('filtered_posts.csv',[['id','date','platform','sentiment_c','revised_sentiment','active_sentiment','sentiment_basis','historical_tu','sentiment_source','headline','content','url'],...posts.map(p=>[p.id,p.date,p.platform,p.sentiment_c,D.raw_only?'':Number(p.revised_sentiment),Number(sentimentOf(p)),state.sentiment_basis||'revised_sentiment',D.raw_only?'':Number(p.historical_sentiment??p.revised_sentiment),p.sentiment_source,p.headline,p.content,p.url])]);
+  for(const id of ['exportPosts','exportPostsSide']) if($(id)) $(id).onclick=()=>csv('filtered_posts.csv',exportRows(posts,D.raw_only,state.sentiment_basis));
   if($('exportChannels')) $('exportChannels').onclick=()=>csv('channel_sentiment.csv',[
     ['platform','buzz','negative','negative_rate','sentiment_basis','applied_reviews','wilson_low','wilson_high'],
     ...channelComparison(posts).rows.map(([name,r])=>[name,r.buzz,r.negative,r.negative/r.buzz,state.sentiment_basis||'revised_sentiment',reviewDesk.applied.length,...r.interval])]);
-  if($('exportPivot')) $('exportPivot').onclick=()=>csv('pivot.csv',window.currentPivot||[['无数据']]);
+  if($('exportPivot')) $('exportPivot').onclick=()=>csv('pivot.csv',sessionView.pivot||[['无数据']]);
   document.querySelectorAll('[data-export-current]').forEach(b=>b.onclick=()=>csv('issue_scope.csv',[['post_id','topic','subtopics','has_span','evidence'],...issues.map(i=>[i.post_id,i.topic,(i.subtopics||[]).join(' / '),i.has_span,i.observations?.filter(o=>o.span).map(o=>o.span).join('；')||''])]));
-  if($('exportRequest')) $('exportRequest').onclick=()=>{lastRequest=requestObj(); response=null; downloadJson('analysis_request.json', lastRequest); notice='请求已导出，等待 Python 响应。'; render()};
+  if($('exportRequest')) $('exportRequest').onclick=()=>{sessionView.lastRequest=requestObj(); sessionView.response=null; downloadJson('analysis_request.json', sessionView.lastRequest); sessionView.notice='请求已导出，等待 Python 响应。'; render()};
   if($('importExchange')) $('importExchange').onclick=()=>$('importFile').click();
   if($('exportSnapshot')) $('exportSnapshot').onclick=()=>downloadJson('dashboard_snapshot.json', {...D,posts:reviewDesk.historical,...(reviewDesk.applied.length?{reviews:reviewDesk.applied}:{})});
   if($('exportIssues')) $('exportIssues').onclick=()=>csv('filtered_issues.csv',[['post_id','topic','subtopics','has_span','evidence'],...issues.map(i=>[i.post_id,i.topic,(i.subtopics||[]).join(' / '),i.has_span,i.observations?.filter(o=>o.span).map(o=>o.span).join('；')||''])]);
   if($('exportAspects')) $('exportAspects').onclick=()=>csv('filtered_aspects.csv',[['post_id','aspect','subaspect','polarity','evidence_type','span'],...aspects.map(a=>[a.post_id,a.aspect,a.subaspect,a.polarity,a.evidence_type,a.span])]);
-  if($('copyCommand')) $('copyCommand').onclick=async()=>{try{await navigator.clipboard.writeText(D.raw_only?'python examples/build_quick_delivery.py "'+(D.source_file||'input.xlsx')+'" --request analysis_request.json --response analysis_response.json':'python examples/build_classic.py --request analysis_request.json --response analysis_response.json'); notice='命令已复制';}catch{notice='浏览器限制剪贴板，请手动复制命令';} render()};
+  if($('copyCommand')) $('copyCommand').onclick=async()=>{try{await navigator.clipboard.writeText(D.raw_only?'python examples/build_quick_delivery.py "'+(D.source_file||'input.xlsx')+'" --request analysis_request.json --response analysis_response.json':'python examples/build_classic.py --request analysis_request.json --response analysis_response.json'); sessionView.notice='命令已复制';}catch{sessionView.notice='浏览器限制剪贴板，请手动复制命令';} render()};
   if($('runPython')) $('runPython').onclick=async()=>{
-    if(!['127.0.0.1','localhost'].includes(location.hostname)||location.protocol!=='http:'){notice=D.raw_only?'当前为离线文件；启动 serve_release.py --source 原始文件 或使用 JSON 往返。':'当前为离线文件，请启动 python examples/serve_release.py 后从本地地址打开。'; render(); return}
-    lastRequest=requestObj(); response=null; notice='正在调用本地 Python…'; render();
-    try{ const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(lastRequest)}); const obj=await res.json(); if(!res.ok) throw Error(obj.error||res.status); validateExchange(obj); response=obj; notice='本地 Python 重算完成，帖子范围校验通过。'; }
-    catch(e){ notice='失败：'+e.message; }
+    if(!['127.0.0.1','localhost'].includes(location.hostname)||location.protocol!=='http:'){sessionView.notice=D.raw_only?'当前为离线文件；启动 serve_release.py --source 原始文件 或使用 JSON 往返。':'当前为离线文件，请启动 python examples/serve_release.py 后从本地地址打开。'; render(); return}
+    const pending=sessionView.lastRequest=requestObj(); sessionView.response=null; sessionView.notice='正在调用本地 Python…'; render();
+    try{ const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sessionView.lastRequest)}); const obj=await res.json(); if(pending!==sessionView.lastRequest)return; if(!res.ok) throw Error(obj.error||res.status); validateExchange(obj); sessionView.response=obj; sessionView.notice='本地 Python 重算完成，帖子范围校验通过。'; }
+    catch(e){ if(pending!==sessionView.lastRequest)return; sessionView.notice='失败：'+e.message; }
     render();
   };
 }
-$('importFile').onchange=async()=>{try{const file=$('importFile').files[0]; if(!file)return; const obj=JSON.parse(await file.text()); validateExchange(obj); if(obj.kind==='analysis_request'){ lastRequest=obj; response=null; notice='请求已恢复。'; go({...Object.fromEntries(FILTER_KEYS.map(k=>[k,obj.filters[k]||''])), ...obj.pivot, tab:'explorer', page:0}); } else { response=obj; notice='Python 响应已导入并通过校验。'; go({...Object.fromEntries(FILTER_KEYS.map(k=>[k,obj.filters[k]||''])), ...obj.pivot, tab:'explorer', page:0}); }}catch(e){ notice='失败：'+e.message; render(); } finally { $('importFile').value=''; }};
+$('importFile').onchange=async()=>{try{const file=$('importFile').files[0]; if(!file)return; const obj=JSON.parse(await file.text()); validateExchange(obj); if(obj.kind==='analysis_request'){ sessionView.lastRequest=obj; sessionView.response=null; sessionView.notice='请求已恢复。'; go({...Object.fromEntries(FILTER_KEYS.map(k=>[k,obj.filters[k]||''])), ...obj.pivot, tab:'explorer', page:0}); } else { sessionView.response=obj; sessionView.notice='Python 响应已导入并通过校验。'; go({...Object.fromEntries(FILTER_KEYS.map(k=>[k,obj.filters[k]||''])), ...obj.pivot, tab:'explorer', page:0}); }}catch(e){ sessionView.notice='失败：'+e.message; render(); } finally { $('importFile').value=''; }};
 $('close').onclick=()=>$('detail').close();
 function render(){
   const posts=filteredPosts(); const ids=new Set(posts.map(p=>+p.id)); const issues=filteredIssues(ids); const aspects=filteredAspects(ids);

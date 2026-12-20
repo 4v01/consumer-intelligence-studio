@@ -73,9 +73,9 @@ function createReviewDesk(data) {
     data.posts = postsFor(records);
     applied = [...records];
     for (const p of data.posts) POSTS.set(+p.id,p);
-    lastRequest = null;
-    response = null;
-    notice = '';
+    sessionView.lastRequest = null;
+    sessionView.response = null;
+    sessionView.notice = '';
   }
   function matchesApplied(records) {
     const checked=validate(records);

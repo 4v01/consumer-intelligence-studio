@@ -11,6 +11,7 @@ from PIL import Image
 from consumer_intelligence.dashboard import attach_review_hints
 from consumer_intelligence.exchange import client_snapshot
 from consumer_intelligence.workbench import load
+from export_native_deck import SCOPED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'case/report'
@@ -50,7 +51,7 @@ def report_data(snapshot_id):
         entry['image'] = 'data:image/png;base64,' + encode(path)
         with Image.open(path) as picture:
             entry['size'] = list(picture.size)
-    return dict(catalog=catalog, slots=manifest['slots'], base=encode(OUT/'TU_Deck.pptx'),
+    return dict(scopedCharts=sorted(SCOPED),catalog=catalog, slots=manifest['slots'], base=encode(OUT/'TU_Deck.pptx'),
                 preview='data:image/png;base64,'+encode(OUT/'Deck.png'),
                 **{k: manifest[k] for k in ('title_id','subtitle_id','action_ids','panel_ids')})
 
@@ -64,7 +65,7 @@ def build(target):
     variables = ''.join(f'--{k}:{v}{"px" if k == "radius" else ""};' for k,v in tokens.items())
     parts = dict(BASE_CSS=':root{'+variables+'}'+read(WEB/'theme.css')+read(WEB/'classic.css'),
                  COMPOSER_CSS=read(WEB/'composer.css'), STUDIO_CSS=read(STUDIO/'icons.css')+read(STUDIO/'studio.css'),
-                 DATA=inline_json(client,compact=True), APP_JS=read(STUDIO/'review.js')+'\n'+read(STUDIO/'dashboard.js'),
+                 DATA=inline_json(client,compact=True), APP_JS=(WEB/'analysis-contract.js').read_text(encoding='utf8')+'\n'+read(STUDIO/'review.js')+'\n'+read(STUDIO/'dashboard.js'),
                  ZIP_JS=read(ROOT/'third_party/jszip.min.js'), REPORT_JS=composer)
     template = read(STUDIO/'shell.html')
     pattern = r'__([A-Z_]+)__'
