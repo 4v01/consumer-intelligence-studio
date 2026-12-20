@@ -26,3 +26,9 @@
 [16 页双平台模拟报告](delivery/Studio-Lens-ML.pptx) · [PDF](delivery/Studio-Lens-ML.pdf) · [桌面首页](delivery/Studio-Lake.png) · [手机首页](delivery/Studio-Lake-Mobile.png)
 
 第 12–16 页依次为关键词网络、主题演化、UMAP、SHAP 和负面概率校准。160 条模拟文本中有 47 条模拟复核，仅用于验证计算和排版。
+
+## 1.22 · 本地工作台
+
+[湖畔首页](docs/assets/hero.png) · [亮色首页](docs/assets/light.png) · [模拟季报流程](docs/assets/workflow.gif) · [1280 × 640 社交封面](docs/assets/social.png)
+
+仅使用合成数据。湖景照片来源与许可见 [主仓库致谢](https://github.com/4v01/consumer-intelligence-studio/blob/main/ACKNOWLEDGMENTS.md)。
