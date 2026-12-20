@@ -1,0 +1,40 @@
+name: Desktop builds
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  studio:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ".[report,browser]" pyinstaller "pywebview>=5,<7"
+      - name: Build windowed app from installed wheel
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name Studio --collect-data consumer_intelligence --collect-data jieba --collect-data jsonschema_specifications --collect-all playwright --collect-all webview src/consumer_intelligence/app/desktop.py
+      - if: runner.os == 'macOS'
+        run: |
+          dist/Studio.app/Contents/MacOS/Studio --smoke
+          hdiutil create -volname Studio -srcfolder dist/Studio.app -format UDZO dist/Studio.dmg
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath dist/Studio/Studio.exe -ArgumentList "--smoke" -PassThru -Wait
+          if ($app.ExitCode -ne 0) { throw "Studio failed to start" }
+          Compress-Archive -Path dist/Studio -DestinationPath dist/Studio.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Studio-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            engine/dist/Studio.dmg
+            engine/dist/Studio.zip
