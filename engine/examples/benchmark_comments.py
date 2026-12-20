@@ -35,12 +35,13 @@ with TemporaryDirectory() as tmp:
         assert report["hits"] == 100 and report["comments"] == 10000
         return report["indexed"]
 
+    research.sync_index(db)
     indexed = run()
     for mode in ("index", "scan"):
         with patch.object(
             research,
-            "sync_index",
-            research.sync_index if mode == "index" else lambda db: False,
+            "index_ready",
+            research.index_ready if mode == "index" else lambda db: False,
         ):
             print(
                 mode,

@@ -90,6 +90,15 @@ function show(rows) {
     name.textContent = row.source + " · " + row.headline;
     label.append(input, name, link);
     results.append(label);
+    const idea = document.createElement("button");
+    idea.textContent = "转研究卡片";
+    idea.onclick = () =>
+      perform(async () => {
+        await api("signals", { action: "search", row });
+        status.textContent = "已保存到首页研究雷达";
+        if ($("radar").open) await (await import("/radar.js")).draw();
+      });
+    results.append(idea);
   }
   submit.hidden = !rows.length;
 }

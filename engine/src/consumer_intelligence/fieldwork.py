@@ -39,8 +39,27 @@ def schema(db):
         project TEXT NOT NULL, comment_id INTEGER, captured TEXT, likes INTEGER, origin TEXT, verdict INTEGER,
         PRIMARY KEY(project,comment_id,captured),
         FOREIGN KEY(comment_id,captured) REFERENCES comment_snapshot(comment_id,captured));
+    CREATE INDEX IF NOT EXISTS idx_comment_time ON comment(published);
+    CREATE INDEX IF NOT EXISTS idx_item_time ON comment(item_id,published);
+    CREATE INDEX IF NOT EXISTS idx_snapshot_time ON comment_snapshot(captured);
+    CREATE INDEX IF NOT EXISTS idx_project_time ON capture_history(project,captured);
+    CREATE TABLE IF NOT EXISTS comment_latest(comment_id INTEGER PRIMARY KEY,captured TEXT NOT NULL,
+        FOREIGN KEY(comment_id,captured) REFERENCES comment_snapshot(comment_id,captured));
+    CREATE TRIGGER IF NOT EXISTS update_latest AFTER INSERT ON comment_snapshot BEGIN
+        INSERT INTO comment_latest VALUES(new.comment_id,new.captured)
+        ON CONFLICT(comment_id) DO UPDATE SET captured=excluded.captured
+        WHERE excluded.captured>comment_latest.captured;
+    END;
     CREATE INDEX IF NOT EXISTS pulse_lookup ON pulse_member(comment_id,captured);
     """)
+    if (
+        not db.execute("SELECT 1 FROM comment_latest LIMIT 1").fetchone()
+        and db.execute("SELECT 1 FROM comment_snapshot LIMIT 1").fetchone()
+    ):
+        with db:
+            db.execute(
+                "INSERT OR IGNORE INTO comment_latest SELECT comment_id,max(captured) FROM comment_snapshot GROUP BY comment_id"
+            )
 
 
 def stamp(value):
@@ -144,12 +163,91 @@ def comments(db, req, *, bulk=False, project="", origin="手动"):
     if not item:
         raise ValueError("请先入库同一平台的原帖")
     captured = stamp(req["captured_at"])
-    if not 1 <= len(req["rows"]) <= 500:
-        raise ValueError("每批 1 至 500 条评论")
+    if not 1 <= len(req["rows"]) <= 2_000_000:
+        raise ValueError("单次需要 1 至 200 万条评论")
     inserted = 0
     with nullcontext() if bulk else db:
         if not bulk:
             db.execute("BEGIN IMMEDIATE")
+        db.execute(
+            """CREATE TEMP TABLE IF NOT EXISTS new_comments(
+            key TEXT PRIMARY KEY,parent TEXT,published TEXT,body TEXT,label INTEGER,raw TEXT,likes INTEGER)"""
+        )
+        db.execute(
+            """CREATE TEMP TRIGGER IF NOT EXISTS check_comment BEFORE INSERT ON new_comments
+        WHEN EXISTS(SELECT 1 FROM new_comments WHERE key=new.key AND
+          (body<>new.body OR label IS NOT new.label OR likes IS NOT new.likes OR parent IS NOT new.parent OR published<>new.published))
+        BEGIN SELECT RAISE(ABORT,'conflict'); END"""
+        )
+
+        def flush(batch):
+            db.execute("DELETE FROM new_comments")
+            try:
+                db.executemany(
+                    "INSERT OR IGNORE INTO new_comments VALUES(?,?,?,?,?,?,?)", batch
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ValueError("同一时间的评论快照冲突") from exc
+            db.execute(
+                "INSERT OR IGNORE INTO comment(item_id,external_id,parent,published) SELECT ?,key,parent,published FROM new_comments",
+                item,
+            )
+            join = " FROM new_comments n JOIN comment c ON c.external_id=n.key AND c.item_id=? "
+            if db.execute(
+                "SELECT 1"
+                + join
+                + "WHERE c.parent IS NOT n.parent OR (c.published<>'' AND n.published<>'' AND c.published<>n.published) LIMIT 1",
+                item,
+            ).fetchone():
+                raise ValueError("历史评论发布时间或父级不一致")
+            if db.execute(
+                "SELECT 1"
+                + join
+                + "JOIN comment_snapshot s ON s.comment_id=c.id WHERE c.published='' AND n.published>s.captured LIMIT 1",
+                item,
+            ).fetchone():
+                raise ValueError("发布时间晚于首次采集")
+            db.execute(
+                """UPDATE comment AS c SET published=n.published FROM new_comments n
+                WHERE c.item_id=? AND c.external_id=n.key AND c.published='' AND n.published<>''""",
+                item,
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO comment_date_raw SELECT c.id,?,n.raw"
+                + join
+                + "WHERE n.raw<>''",
+                (captured, *item),
+            )
+            if db.execute(
+                "SELECT 1"
+                + join
+                + """JOIN comment_snapshot s ON s.comment_id=c.id AND s.captured=?
+                WHERE s.content<>n.body OR s.sentiment IS NOT n.label LIMIT 1""",
+                (*item, captured),
+            ).fetchone():
+                raise ValueError("同一时间的评论快照冲突")
+            count = db.execute(
+                "INSERT OR IGNORE INTO comment_snapshot SELECT c.id,?,n.body,n.label"
+                + join,
+                (captured, *item),
+            ).rowcount
+            if db.execute(
+                "SELECT 1"
+                + join
+                + """JOIN pulse_member m ON m.comment_id=c.id AND m.project=? AND m.captured=?
+                WHERE m.likes IS NOT n.likes LIMIT 1""",
+                (*item, project, captured),
+            ).fetchone():
+                raise ValueError("同一采集时点点赞数冲突")
+            db.execute(
+                "INSERT OR IGNORE INTO pulse_member(project,comment_id,captured,likes,origin) SELECT ?,c.id,?,n.likes,?"
+                + join,
+                (project, captured, origin, *item),
+            )
+            db.execute("DELETE FROM new_comments")
+            return count
+
+        batch = []
         for row in req["rows"]:
             key = row["comment_id"]
             parent = row.get("parent") or None
@@ -172,43 +270,27 @@ def comments(db, req, *, bulk=False, project="", origin="手动"):
                 or label not in ("", "-1", "0", "1")
             ):
                 raise ValueError("请核对评论编号、回复关系、时间与标签")
-            db.execute(
-                "INSERT OR IGNORE INTO comment(item_id,external_id,parent,published) VALUES(?,?,?,?)",
-                (item[0], key, parent, published),
-            )
-            cid, oldparent, oldpub = db.execute(
-                "SELECT id,parent,published FROM comment WHERE item_id=? AND external_id=?",
-                (item[0], key),
-            ).fetchone()
-            if oldparent != parent or (oldpub and published and oldpub != published):
-                raise ValueError("历史评论发布时间或父级不一致")
-            if not oldpub and published:
-                earliest = db.execute(
-                    "SELECT min(captured) FROM comment_snapshot WHERE comment_id=?",
-                    (cid,),
-                ).fetchone()[0]
-                if earliest and published > earliest:
-                    raise ValueError("发布时间晚于首次采集")
-                db.execute(
-                    "UPDATE comment SET published=? WHERE id=?", (published, cid)
+            likes = row.get("likes")
+            if likes is not None and (
+                type(likes) != int or not 0 <= likes <= 9007199254740991
+            ):
+                raise ValueError("点赞数须为非负整数或 null")
+            batch.append(
+                (
+                    key,
+                    parent,
+                    published,
+                    content,
+                    int(label) if label else None,
+                    (row.get("date_raw") or "")[:90],
+                    likes,
                 )
-            if row.get("date_raw"):
-                db.execute(
-                    "INSERT OR IGNORE INTO comment_date_raw VALUES(?,?,?)",
-                    (cid, captured, row["date_raw"][:90]),
-                )
-            value = int(label) if label else None
-            cur = db.execute(
-                "INSERT OR IGNORE INTO comment_snapshot VALUES(?,?,?,?)",
-                (cid, captured, content, value),
             )
-            inserted += cur.rowcount
-            pulse.bind(db, project, cid, captured, row, origin)
-            if not cur.rowcount and db.execute(
-                "SELECT content,sentiment FROM comment_snapshot WHERE comment_id=? AND captured=?",
-                (cid, captured),
-            ).fetchone() != (content, value):
-                raise ValueError("同一时间的评论快照冲突")
+            if len(batch) == 5000:
+                inserted += flush(batch)
+                batch.clear()
+        if batch:
+            inserted += flush(batch)
         parents = dict(
             db.execute(
                 "SELECT external_id,parent FROM comment WHERE item_id=?", (item[0],)
@@ -244,14 +326,19 @@ def timeline(db, req):
     for a, b in ((start, event), (event, end)):
         total, pos, neg, neutral, replies = db.execute(
             """
+          WITH eligible AS (
+            SELECT c.id,c.parent FROM platform p JOIN item i ON p.id=i.platform_id JOIN comment c ON i.id=c.item_id
+            WHERE p.name=? AND i.external_id=? AND c.published>=? AND c.published<?),
+          point AS (
+            SELECT e.id,l.captured FROM eligible e JOIN comment_latest l ON l.comment_id=e.id WHERE l.captured<=?
+            UNION ALL
+            SELECT e.id,max(s.captured) FROM eligible e JOIN comment_latest l ON l.comment_id=e.id
+              JOIN comment_snapshot s ON s.comment_id=e.id WHERE l.captured>? AND s.captured<=? GROUP BY e.id)
           SELECT count(*),count(*) FILTER(WHERE s.sentiment=1),count(*) FILTER(WHERE s.sentiment=-1),
                  count(*) FILTER(WHERE s.sentiment=0),count(c.parent)
-          FROM platform p JOIN item i ON p.id=i.platform_id JOIN comment c ON i.id=c.item_id
-          JOIN comment_snapshot s ON s.comment_id=c.id
-          WHERE p.name=? AND i.external_id=? AND c.published>=? AND c.published<?
-            AND s.captured=(SELECT max(captured) FROM comment_snapshot WHERE comment_id=c.id AND captured<=?)
+          FROM point x JOIN eligible c ON x.id=c.id JOIN comment_snapshot s ON s.comment_id=x.id AND s.captured=x.captured
         """,
-            (source, external, a, b, cutoff),
+            (source, external, a, b, cutoff, cutoff, cutoff),
         ).fetchone()
         scored = pos + neg + neutral
         result.append(
@@ -272,7 +359,7 @@ def timeline(db, req):
 
 
 TABLES = set(
-    "platform project item revision sample observation capture external_review human_review analysis comment pulse_member pulse_review comment_snapshot note_detail field_test capture_history comment_date_raw lens_run lens_input lens_cell".split()
+    "platform project item revision sample observation capture external_review human_review analysis comment pulse_member pulse_review comment_snapshot comment_latest signal_snapshot board_card volume_import sample_origin note_detail field_test capture_history comment_date_raw lens_run lens_input lens_cell".split()
 )
 FUNCTIONS = set(
     "count sum avg min max total round abs nullif coalesce length lower upper substr date strftime json_extract row_number lag lead".split()

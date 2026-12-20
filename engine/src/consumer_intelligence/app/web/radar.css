@@ -1,0 +1,78 @@
+#radar {
+  margin: 18px 0;
+  padding: 18px 22px;
+  border: 1px solid #82969e45;
+  border-radius: 20px;
+  background: #87afbc0c;
+}
+#radar summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#board {
+  margin-top: 18px;
+  overflow-wrap: anywhere;
+}
+#board .lanes,
+#board .observations {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+#board .lanes section {
+  border-top: 3px solid #9f93da;
+  background: #87989d10;
+  border-radius: 8px;
+  padding: 12px;
+}
+#board .lanes section:nth-child(2) {
+  border-color: #e4aa61;
+}
+#board .lanes section:nth-child(3) {
+  border-color: #72a1db;
+}
+#board .lanes section:last-child {
+  border-color: #63b59c;
+}
+#board article {
+  border: 1px solid #8395a33a;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 10px;
+  background: #879da711;
+}
+#board small,
+#board a {
+  display: block;
+  margin: 8px 0;
+  color: inherit;
+}
+#board .observations {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  max-height: 415px;
+  overflow: auto;
+}
+#board :target {
+  border-color: #50ae9b;
+}
+#board select,
+#board input {
+  width: auto;
+  max-width: 100%;
+  margin: 5px 0;
+}
+#board p {
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+@media (max-width: 950px) {
+  #board .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  #board .lanes {
+    grid-template-columns: 1fr;
+  }
+}

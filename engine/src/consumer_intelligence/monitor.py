@@ -250,7 +250,7 @@ def scan(db, folder, errors=None, *, breakdown=None):
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='monitor_seen'"
     ).fetchone()
 
-    def process(name, job, reader, fmt, identity, normalized=False):
+    def process(name, job, reader, fmt, identity, normalized=False, file_path=None):
         tid = digest(identity)
         with db:
             db.execute(
@@ -267,6 +267,33 @@ def scan(db, folder, errors=None, *, breakdown=None):
             )
 
         try:
+            if file_path and (
+                fmt in ("xlsx", "xls")
+                or (
+                    fmt in ("csv", "jsonl", "ndjson")
+                    and (
+                        file_path.stat().st_size > MAX
+                        or reader().count(b"\n") >= feeds.LIMIT
+                    )
+                )
+            ):
+                from . import volume
+
+                r = volume.ingest(db, file_path, job["project"])
+                counts["new_batches" if r["added"] else "unchanged_inputs"] += 1
+                with db:
+                    log(
+                        "入库 #" + str(r["sid"]) if r["added"] else "未变化",
+                        (
+                            r["total"],
+                            r["posts"],
+                            r["replies"],
+                            r["changed"],
+                            r["total"] - r["added"],
+                            r["undated"],
+                        ),
+                    )
+                return
             raw = reader()
             if len(raw) > MAX:
                 raise ValueError("oversize")
@@ -486,7 +513,8 @@ def scan(db, folder, errors=None, *, breakdown=None):
         if (
             path.is_symlink()
             or not path.is_file()
-            or path.suffix.lower() not in (".csv", ".json", ".jsonl", ".xlsx")
+            or path.suffix.lower()
+            not in (".csv", ".json", ".jsonl", ".xlsx", ".xls", ".ndjson")
         ):
             continue
 
@@ -500,6 +528,7 @@ def scan(db, folder, errors=None, *, breakdown=None):
             read,
             path.suffix.lower()[1:],
             ["file", path.name],
+            file_path=path,
         )
     tasks = list(
         db.execute(

@@ -69,7 +69,7 @@
       <div class="group"><input id="sxProject" aria-label="目标项目" placeholder="填写目标项目名" maxlength="120"><button id="sxApply" hidden>写入所选</button><a href="/lab#jobs">后台采集 ↗</a></div>
     </details>
     <section id="sources" hidden></section>
-    <section id="market">
+    <link rel="stylesheet" href="/radar.css"><section id="market">
       <div class="row">
         <h2>市场概览</h2>
         <button class="link" id="refreshPrices">↻ 刷新行情</button>
@@ -80,6 +80,7 @@
         <div class="card" id="fx"></div>
       </div>
     </section>
+    <details id="radar"><summary>研究雷达　 /　信号与假设看板</summary><div id="board"></div></details>
     <div id="launch" class="launch">
       <a href="#sources" onclick="view(3);return false"><span class="eyebrow">DATA　 /　01</span><strong>来源中心　↗</strong><span>平台覆盖与缺失检查</span><svg viewBox="0 0 130 96" aria-hidden="true"><g fill="none" stroke="#6e5bd7" stroke-width="4"><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(32 66 50)"/><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(-32 66 50)"/></g><circle cx="66" cy="50" r="11" fill="#8975ff"/><circle cx="103" cy="22" r="7" fill="#ff9360"/></svg></a>
       <a href="/lab#charts"><span class="eyebrow">REPORT　 /　02</span><strong>图表与报告　↗</strong><span>PowerPoint 与 Excel 导出</span><svg viewBox="0 0 160 82" aria-hidden="true"><path d="M2 76Q48 -22 85 48T158 14" stroke="#55bb9c" fill="none" stroke-width="16"/><path d="M5 62Q40 97 88 28T157 65" stroke="#ffc488" stroke-width="7" fill="none"/></svg></a>
@@ -119,6 +120,7 @@
           <div id="insight" hidden>
 <p>合并同项目所有批次。作品按平台和编号去重。可输入品牌别名，用逗号分隔，大小写及空格不敏感。</p>
 <div class="group"><select id="projectPick" aria-label="项目"></select><input id="terms" aria-label="品牌词" value="SOINLOVE"><button class="dark" onclick="exploreProject()">检索项目</button></div>
+<div class="group"><label>每组候选上限<input id="groupLimit" type="number" min="2" max="500" value="80"></label><label>比较对上限<input id="pairLimit" type="number" min="1" max="500000" value="80000"></label><button id="indexSync">更新评论全文索引</button>　未更新时仍可扫描检索。</div>
 <div id="insights"></div></div>
 <div id="audit">
             <p>
@@ -228,7 +230,7 @@
     </div>
     <div id="list"></div>
     <footer class="row">
-      <small>Consumer Intelligence Studio · 1.21.1</small
+      <small>Consumer Intelligence Studio · 1.23.0</small
       ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
     </footer>
   </main>

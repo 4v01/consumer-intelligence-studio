@@ -18,9 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install ".[report,browser]" pyinstaller "pywebview>=5,<7"
+      - run: python -m pip install ".[report,browser,sheets]" pyinstaller "pywebview>=5,<7"
       - name: Build windowed app from installed wheel
-        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name Studio --collect-data consumer_intelligence --collect-data jieba --collect-data jsonschema_specifications --collect-all playwright --collect-all webview src/consumer_intelligence/app/desktop.py
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name Studio --collect-data consumer_intelligence --collect-data jieba --collect-data jsonschema_specifications --collect-all python_calamine --collect-all playwright --collect-all webview src/consumer_intelligence/app/desktop.py
       - if: runner.os == 'macOS'
         run: |
           dist/Studio.app/Contents/MacOS/Studio --smoke

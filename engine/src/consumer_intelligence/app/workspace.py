@@ -2,7 +2,8 @@
 
 import errno
 from . import health, discover
-from .. import searxng
+from .. import searxng, volume, signals
+import uuid, re, shutil
 import argparse, base64, io, json, zipfile
 from contextlib import closing
 from pathlib import Path
@@ -28,7 +29,6 @@ from consumer_intelligence import (
     monitor,
 )
 from consumer_intelligence.exchange import analyze_request
-from consumer_intelligence.market import quote
 from consumer_intelligence import workbook
 from consumer_intelligence import excel_review
 from consumer_intelligence.quick_delivery import raw_snapshot
@@ -57,6 +57,8 @@ def open_db(folder):
     fieldwork.schema(db)
     feeds.schema(db)
     campaign.schema(db)
+    volume.schema(db)
+    signals.schema(db)
     excel_review.schema(db)
     return db
 
@@ -121,7 +123,16 @@ def samples(db, cache=None):
         )
     ]
 
+    big = {
+        r[0]
+        for r in db.execute(
+            "SELECT project FROM volume_import WHERE sample_id IS NOT NULL GROUP BY project HAVING sum(total)>50000"
+        )
+    }
     for item in items:
+        if item["name"] in big:
+            item.update(large=True, consumer_negative=item["negative"])
+            continue
         sid, run = item["id"], item["run"] or 0
         item["archive"] = bool(
             db.execute(
@@ -345,6 +356,31 @@ class Handler(BaseHTTPRequestHandler):
         params = parse_qs(query)
         if self.command == "GET" and path == "/health":
             return self.send(health.status(folder))
+        if self.command == "POST" and path == "/volume-file":
+            if (
+                self.headers.get("Origin") != "http://" + host
+                or self.headers.get_content_type() != "application/octet-stream"
+            ):
+                return self.send({}, status=403)
+            ext = "." + params["ext"][0].lower()
+            size = int(self.headers.get("Content-Length", 0))
+            if ext not in volume.FORMATS or not 0 < size <= volume.MAX_BYTES:
+                raise ValueError("请使用 2 GiB 内的 XLSX、XLS、CSV 或 JSONL")
+            target = Path(self.server.uploads.name) / (uuid.uuid4().hex + ext)
+            try:
+                with target.open("xb") as out:
+                    while size:
+                        chunk = self.rfile.read(min(size, 1024**2))
+                        if not chunk:
+                            raise ValueError("上传中断")
+                        out.write(chunk)
+                        size -= len(chunk)
+                return self.send(
+                    dict(ticket=target.name, sheets=volume.inspect(target))
+                )
+            except Exception:
+                target.unlink(missing_ok=True)
+                raise
         if self.command == "POST":
             if (
                 self.headers.get("Origin") != "http://" + host
@@ -377,6 +413,31 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/guided":
                 return self.send(self.server.guided.control(req))
             with closing(open_db(folder)) as db:
+                if path == "/signals":
+                    return self.send(signals.handle(db, folder, req))
+                if path == "/research-index":
+                    return self.send(research.sync_index(db))
+                if path == "/subset":
+                    return self.send(
+                        volume.subset(
+                            db, int(req["sid"]), int(req["size"]), req["term"]
+                        )
+                    )
+                if path == "/volume":
+                    token = req["ticket"]
+                    if not re.fullmatch(
+                        r"[a-f0-9]{32}\.(xlsx|xls|csv|jsonl|ndjson)", token
+                    ):
+                        raise ValueError("文件无效")
+                    target = Path(self.server.uploads.name) / token
+                    if req.get("discard"):
+                        target.unlink(missing_ok=True)
+                        return self.send({})
+                    if not target.is_file():
+                        raise ValueError("请重新选择文件")
+                    result = volume.ingest(db, target, req["name"], req["choices"])
+                    target.unlink(missing_ok=True)
+                    return self.send(result)
                 if path == "/workbook":
                     result = workbook.render(db, req, download)
                     if isinstance(result, tuple):
@@ -500,6 +561,9 @@ class Handler(BaseHTTPRequestHandler):
             "/shell.css",
             "/home.css",
             "/home.js",
+            "/volume.js",
+            "/radar.js",
+            "/radar.css",
             "/environment.js",
             "/watch.js",
             "/media.js",
@@ -564,8 +628,38 @@ class Handler(BaseHTTPRequestHandler):
                 extension(), "application/zip", name="Studio-Collector.zip"
             )
         if path == "/quote":
-            return self.send(quote(folder, params["key"][0], "refresh" in params))
+            with closing(open_db(folder)) as db:
+                return self.send(
+                    signals.price(db, folder, params["key"][0], "refresh" in params)
+                )
         with closing(open_db(folder)) as db:
+            if path == "/volume-summary":
+                return self.send(
+                    volume.overview(db, int(params["id"][0]), int(params["offset"][0]))
+                )
+            if path in ("/volume.csv", "/volume.jsonl"):
+                sid = int(params["id"][0])
+                with TemporaryDirectory() as tmp:
+                    out = Path(tmp) / ("batch-" + str(sid) + Path(path).suffix)
+                    if path.endswith(".csv"):
+                        wh.export(db, sid, out)
+                    else:
+                        with out.open("w", encoding="utf8") as f:
+                            for (raw,) in db.execute(
+                                "SELECT raw FROM volume_row WHERE sample_id=? ORDER BY sheet,line",
+                                (sid,),
+                            ):
+                                f.write(raw + "\n")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.send_header(
+                        "Content-Disposition", "attachment; filename=" + out.name
+                    )
+                    self.send_header("Content-Length", str(out.stat().st_size))
+                    self.end_headers()
+                    with out.open("rb") as f:
+                        shutil.copyfileobj(f, self.wfile)
+                    return
             if path == "/original":
                 sid = int(params["id"][0])
                 record = db.execute(
@@ -633,6 +727,8 @@ class StudioServer(ThreadingHTTPServer):
             self.monitor.wake.set()
             self.monitor.thread.join(timeout=2)
         super().server_close()
+        if hasattr(self, "uploads"):
+            self.uploads.cleanup()
 
 
 def serve(folder, port):
@@ -644,6 +740,7 @@ def serve(folder, port):
         if port != 8766 or e.errno != errno.EADDRINUSE:
             raise
         server = StudioServer(("127.0.0.1", 0), Handler)
+    server.uploads = TemporaryDirectory()
     server.folder = folder
     server.review_counts = {}
     server.guided = Guided(folder, open_db)

@@ -212,8 +212,7 @@ def report(db, request, download):
         """SELECT DISTINCT p.name||'/'||i.external_id,c.external_id,c.parent,s.content
        FROM sample b JOIN observation o ON o.sample_id=b.id JOIN revision r ON r.id=o.revision_id
        JOIN item i ON i.id=r.item_id JOIN platform p ON p.id=i.platform_id JOIN comment c ON c.item_id=i.id
-       JOIN comment_snapshot s ON s.comment_id=c.id WHERE b.project_id=? AND
-       s.captured=(SELECT max(captured) FROM comment_snapshot WHERE comment_id=c.id)""",
+       JOIN comment_latest l ON l.comment_id=c.id JOIN comment_snapshot s ON s.comment_id=c.id AND s.captured=l.captured WHERE b.project_id=?""",
         (project,),
     ):
         threads[pid, cid] = (parent, text, "")

@@ -9,7 +9,6 @@ import sqlite3
 
 from . import intake, fieldwork
 
-
 try:
     from studio_similarity import match_posts as native_match
 except ImportError:
@@ -20,7 +19,7 @@ def norm(text):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text).casefold())
 
 
-def python_match(posts):
+def python_match(posts, group_limit=80, pair_limit=80000):
     # Block on rare four-character sequences and exact asset IDs. Bound dense campaigns.
     groups = defaultdict(list)
     grams = []
@@ -42,16 +41,16 @@ def python_match(posts):
     for key, ids in sorted(groups.items(), key=lambda pair: pair[0][0]):
         if len(ids) < 2:
             continue
-        if key.startswith("t") and len(ids) > 80:
+        if key.startswith("t") and len(ids) > group_limit:
             capped = True
             continue
-        if len(ids) > 80:
+        if len(ids) > group_limit:
             capped = True
-        for pair in combinations(ids[:80], 2):
+        for pair in combinations(ids[:group_limit], 2):
             candidates.add(pair)
-            if len(candidates) >= 80000:
+            if len(candidates) >= pair_limit:
                 break
-        if len(candidates) >= 80000:
+        if len(candidates) >= pair_limit:
             capped = True
             break
     matches = []
@@ -64,13 +63,20 @@ def python_match(posts):
     return matches, capped
 
 
-def compare_posts(rows):
+def compare_posts(rows, limits=(80, 80000)):
     posts = [
-        (norm(re.sub(r"#[^#\s]+", "", r["text"]))[:2000], r.get("asset_key") or "")
-        if r.get("author_key") else ("", "")
+        (
+            (norm(re.sub(r"#[^#\s]+", "", r["text"]))[:2000], r.get("asset_key") or "")
+            if r.get("author_key")
+            else ("", "")
+        )
         for r in rows
     ]
-    matches, capped = (native_match or python_match)(posts)
+    matches, capped = (
+        native_match(posts)
+        if native_match and limits == (80, 80000)
+        else python_match(posts, *limits)
+    )
     pairs = []
     repeated = defaultdict(set)
     for i, j, score, asset in matches:
@@ -102,7 +108,7 @@ def terms_for(terms):
     return words
 
 
-def analyze(rows, comments, terms, *, count=None):
+def analyze(rows, comments, terms, *, count=None, limits=(80, 80000)):
     words = terms_for(terms)
 
     def hits(text):
@@ -143,7 +149,7 @@ def analyze(rows, comments, terms, *, count=None):
             channel = "仅评论命中"
         if len(details) < 200:
             details.append([channel, row.get("search_seed", ""), pid, cid, text[:300]])
-    pairs, repeats, capped = compare_posts(rows)
+    pairs, repeats, capped = compare_posts(rows, limits)
     history = []
     for key, posts in authors.items():
         dates = sorted(p["day"] for p in posts if p["day"])
@@ -276,6 +282,12 @@ def split_rows(latest):
 
 
 def report(db, request, download):
+    limits = (
+        int(request.get("group_limit", 80)),
+        int(request.get("pair_limit", 80000)),
+    )
+    if not 2 <= limits[0] <= 500 or not 1 <= limits[1] <= 500000:
+        raise ValueError("分组上限 2–500，候选对上限 1–500000")
     words = terms_for(request["terms"])
     project, latest = project_rows(db, int(request["sid"]), download)
     posts, external = split_rows(latest)
@@ -289,14 +301,13 @@ def report(db, request, download):
     params = (project, project)
     count = None
     clause = ""
-    if not external and min(map(len, words)) >= 3 and sync_index(db):
+    if not external and min(map(len, words)) >= 3 and index_ready(db):
         count = db.execute(scope + "SELECT count(*)" + join, params).fetchone()[0]
         clause = " AND c.id IN (SELECT rowid FROM comment_search WHERE comment_search MATCH ?)"
         params += (" OR ".join('"' + w + '"' for w in words),)
     comments = db.execute(
         scope + "SELECT p.name||'/'||i.external_id,c.external_id,s.content" + join + """
-      JOIN comment_snapshot s ON s.comment_id=c.id
-      WHERE s.captured=(SELECT max(t.captured) FROM comment_snapshot t WHERE t.comment_id=c.id)
+      JOIN comment_latest l ON l.comment_id=c.id JOIN comment_snapshot s ON s.comment_id=c.id AND s.captured=l.captured WHERE 1
       """ + clause + " ORDER BY c.id",
         params,
     )
@@ -304,9 +315,18 @@ def report(db, request, download):
         merged = {(pid, cid): text for pid, cid, text in comments}
         merged.update({key: v[1] for key, v in external.items()})
         comments = [(pid, cid, text) for (pid, cid), text in merged.items()]
-    result = analyze(posts, comments, request["terms"], count=count)
+    result = analyze(posts, comments, request["terms"], count=count, limits=limits)
+    result["limits"] = limits
     result["indexed"] = count is not None
     return result
+
+
+def index_ready(db):
+    return (
+        db.execute("SELECT 1 FROM sqlite_master WHERE name='search_dirty'").fetchone()
+        is not None
+        and not db.execute("SELECT 1 FROM search_dirty LIMIT 1").fetchone()
+    )
 
 
 def sync_index(db):
@@ -328,13 +348,28 @@ def sync_index(db):
             db.execute("INSERT INTO search_dirty SELECT id FROM comment")
             db.execute("""CREATE TRIGGER dirty_comment AFTER INSERT ON comment_snapshot
                BEGIN INSERT OR IGNORE INTO search_dirty VALUES(NEW.comment_id); END""")
-        rows = db.execute(
-            """SELECT d.id,s.content FROM search_dirty d JOIN comment_snapshot s ON s.comment_id=d.id
-             WHERE s.captured=(SELECT max(captured) FROM comment_snapshot WHERE comment_id=d.id)"""
+        from hashlib import sha256
+
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS comment_text_hash(id INTEGER PRIMARY KEY,hash BLOB)"
         )
-        db.executemany(
-            "INSERT OR REPLACE INTO comment_search(rowid,body) VALUES(?,?)",
-            ((i, norm(text)) for i, text in rows),
-        )
+        rows = db.execute("""SELECT d.id,s.content,h.hash FROM search_dirty d
+        JOIN comment_latest l ON l.comment_id=d.id JOIN comment_snapshot s ON s.comment_id=d.id AND s.captured=l.captured
+        LEFT JOIN comment_text_hash h ON h.id=d.id""")
+        while batch := rows.fetchmany(5000):
+            changed = []
+            for cid, text, old in batch:
+                body = norm(text)
+                h = sha256(body.encode()).digest()
+                if h != old:
+                    changed.append((cid, body, h))
+            db.executemany(
+                "INSERT OR REPLACE INTO comment_search(rowid,body) VALUES(?,?)",
+                ((i, b) for i, b, _ in changed),
+            )
+            db.executemany(
+                "INSERT OR REPLACE INTO comment_text_hash VALUES(?,?)",
+                ((i, h) for i, _, h in changed),
+            )
         db.execute("DELETE FROM search_dirty")
     return True

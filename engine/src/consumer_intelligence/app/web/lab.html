@@ -579,7 +579,11 @@
       if (n === 2) $("forecast").prepend(playLink());
     }
     async function load() {
-      let all = await api("samples"),
+      const raw = await api("samples");
+      if(raw.some(r=>r.large) && !$("largeNotice")){
+        const hint=document.createElement("small");hint.id="largeNotice";hint.textContent="大表项目请回首页打开汇总，筛选子集后另建小项目制作报告。";$("sid").after(hint);
+      }
+      let all = raw.filter(r=>!r.large),
         prior = $("sid").selectedOptions[0]?.text || localStorage.lastProject,
         seen = new Set();
       $("sid").hidden = !all.length;
@@ -612,6 +616,7 @@
       } catch (error) {
         if (seq !== request) return;
         if (activeSample) $("sid").value = activeSample;
+        $("error").textContent = studioError(error);
         $("events").value = data.eid || "";
         throw error;
       }

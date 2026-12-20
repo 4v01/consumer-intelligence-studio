@@ -43,6 +43,7 @@ function view(n) {
   );
   if (n === 2) inventory();
   $("search").value = "";
+  $("radar").hidden = n !== 0;
   $("market").hidden = n !== 0;
   $("launch").hidden = n !== 0;
   $("storage").hidden = n !== 2;
@@ -99,7 +100,7 @@ function render() {
           (
             i,
           ) => `<article class="row"><div><div class="tag">BATCH ${i.id}　·　${i.created.slice(0, 10)}</div><h2>${esc(i.name)}</h2><small>${i.count} 条记录　·　${i.manual ? "人工复核 #" + i.manual : i.run ? "回传 #" + i.run : "原始样本"}</small></div>
-<div class="group"><span class="pill">${i.pending != null ? i.pending + " 条待复核" : i.missing + " 条待标注"}</span><button onclick="openReview(${i.id},${i.run || 0})">人工复核</button><button onclick="start(${i.id})">追加批次</button><button class="dark" onclick="detail(${i.id})">打开 →</button></div></article>`,
+<div class="group"><span class="pill">${i.pending != null ? i.pending + " 条待复核" : i.missing + " 条待标注"}</span>${i.large ? "大表汇总" : `<button onclick="openReview(${i.id},${i.run || 0})">人工复核</button>`}<button onclick="start(${i.id})">追加批次</button><button class="dark" onclick="detail(${i.id})">打开 →</button></div></article>`,
         )
         .join("") || "<p>未找到匹配项目</p>") +
       (!page && shown.length > 4
@@ -131,8 +132,8 @@ function start(id) {
   upload = null;
   modal(
     "新建研究批次",
-    `<p>同名项目保留历史批次。每次导入一份完整样本。</p><label>研究项目<input id="name" placeholder="例如 SOINLOVE · 设计偏好" value="${esc(items.find((i) => i.id === id)?.name)}"></label>
-<label class="drop" id="drop">拖入或选择 CSV / XLSX / JSON / JSONL / SQLite · 17 MB 内<input type="file" accept=".csv,.xlsx,.json,.jsonl,.ndjson,.sqlite,.sqlite3,.db" onchange="preview(this.files[0])"></label><div id="preview"></div>`,
+    `<p>同名项目保留历史批次。工作表和大表按变化行增量入库。</p><label>研究项目<input id="name" placeholder="例如 SOINLOVE · 设计偏好" value="${esc(items.find((i) => i.id === id)?.name)}"></label>
+<label class="drop" id="drop">拖入或选择 CSV / XLSX / XLS / JSONL · 2 GiB 内，JSON / SQLite · 17 MB 内<input type="file" accept=".csv,.xls,.xlsx,.json,.jsonl,.ndjson,.sqlite,.sqlite3,.db" onchange="preview(this.files[0])"></label><label><input type="checkbox" id="bigFile"> CSV / JSONL 也用大表模式（超过 10 万行请先勾选）</label><div id="preview"></div>`,
   );
   $("drop").ondragover = (e) => e.preventDefault();
   $("drop").ondrop = (e) => {
@@ -175,6 +176,16 @@ async function preview(f) {
   $("preview").textContent = "正在读取…";
   $("error").textContent = "";
   const ticket = (upload = {});
+  if (
+    /\.xlsx?$/i.test(f.name) ||
+    (($("bigFile").checked || f.size > 16000000) &&
+      /\.(csv|ndjson|jsonl)$/i.test(f.name))
+  )
+    return (await import("/volume.js")).previewFile(
+      f,
+      aliases,
+      () => ticket === upload,
+    );
   const input = {
     ...(await encode(f)),
     format: f.name.split(".").pop().toLowerCase(),
@@ -219,6 +230,8 @@ async function save() {
   detail(id);
 }
 async function detail(id, version) {
+  if (items.find((i) => i.id === id)?.large)
+    return (await import("/volume.js")).summary(id);
   const i = items.find((i) => i.id === id),
     run = version ?? i.run ?? 0;
   modal(
@@ -318,6 +331,7 @@ async function backup() {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 function prices(force = false) {
+  const requests = [];
   for (const [key, name, code, source, unit] of [
     ["au", "国内黄金 · 收盘", "Au99.99", "上海黄金交易所", "元 / 克"],
     ["xau", "国际黄金", "XAU/USD", "Gold API", "美元 / 盎司"],
@@ -331,15 +345,18 @@ function prices(force = false) {
       continue;
     }
     output.textContent = "更新中…";
-    api("quote?key=" + key + (force ? "&refresh=1" : ""))
-      .catch(() => ({}))
-      .then(
-        (v) =>
-          (output.innerHTML = v.price
-            ? `<strong>${v.price.toFixed(key === "fx" ? 4 : 2)} <em>${unit}</em></strong><small><a target="_blank" rel="noreferrer" href="${esc(v.url)}">${source} ↗</a> · ${v.stamp.replace("T", " ").replace("+00:00", " UTC")}${v.offline ? " · 离线缓存" : ""}</small>`
-            : `<strong>—</strong><small>${source} · 暂无行情</small>`),
-      );
+    requests.push(
+      api("quote?key=" + key + (force ? "&refresh=1" : ""))
+        .catch(() => ({}))
+        .then(
+          (v) =>
+            (output.innerHTML = v.price
+              ? `<strong>${v.price.toFixed(key === "fx" ? 4 : 2)} <em>${unit}</em></strong><small><a target="_blank" rel="noreferrer" href="${esc(v.url)}">${source} ↗</a> · ${v.stamp.replace("T", " ").replace("+00:00", " UTC")}${v.offline ? " · 离线缓存" : ""}</small>`
+              : `<strong>—</strong><small>${source} · 暂无行情</small>`),
+        ),
+    );
   }
+  return Promise.all(requests);
 }
 $("date").textContent = new Date().toLocaleDateString("zh-CN", {
   year: "numeric",
@@ -352,7 +369,10 @@ const landing = location.hash;
 view({ "#sources": 3, "#warehouse": 2, "#projects": 1 }[landing] ?? 0);
 load().then(() => resumeTool(false));
 prices();
-$("refreshPrices").onclick = () => prices(true);
+$("refreshPrices").onclick = async () => {
+  await prices(true);
+  if ($("radar").open) await (await import("/radar.js")).draw();
+};
 $("startStudy").onclick = () => start();
 $("startCollect").onclick = collectPanel;
 $("practice").onclick = async (event) => {
@@ -638,9 +658,9 @@ function tool(t, target) {
   if (t === "thread") pulseOpen(target);
   if (t === "network") {
     $("graphProject").replaceChildren(
-      ...[...new Map(items.map((i) => [i.name, i.id]))].map(
-        ([name, id]) => new Option(name, id),
-      ),
+      ...[
+        ...new Map(items.filter((i) => !i.large).map((i) => [i.name, i.id])),
+      ].map(([name, id]) => new Option(name, id)),
     );
     $("graphProject").onchange = () => {
       $("graphKind").value = "auto";
@@ -651,9 +671,9 @@ function tool(t, target) {
   }
   if (t === "insight") {
     $("projectPick").replaceChildren(
-      ...[...new Map(items.map((i) => [i.name, i.id]))].map(
-        ([name, id]) => new Option(name, id),
-      ),
+      ...[
+        ...new Map(items.filter((i) => !i.large).map((i) => [i.name, i.id])),
+      ].map(([name, id]) => new Option(name, id)),
     );
     $("insights").textContent = items.length ? "" : "请先归档作品";
   }
@@ -772,7 +792,12 @@ async function exploreProject() {
     .map((x) => x.trim())
     .filter(Boolean);
   try {
-    const d = await api("research", { sid: $("projectPick").value, terms });
+    const d = await api("research", {
+      sid: $("projectPick").value,
+      group_limit: +$("groupLimit").value,
+      pair_limit: +$("pairLimit").value,
+      terms,
+    });
     const pct = (k, n) => (n ? ((100 * k) / n).toFixed(1) + "%" : "—");
     const labels = [
       "全部命中主帖",
@@ -997,3 +1022,12 @@ async function compare() {
     ) +
     "<p>按发布时间分组，每条评论使用截至回看时间可见的最近快照，未标不进分母。公开可见样本的变化不能证明促销或公关导致，也不能证明跟风。</p>";
 }
+$("indexSync").onclick = async () =>
+  message(
+    (await api("research-index", {}))
+      ? "全文索引已更新"
+      : "当前 SQLite 使用扫描检索",
+  );
+$("radar").ontoggle = async () => {
+  if ($("radar").open) await (await import("/radar.js")).draw();
+};

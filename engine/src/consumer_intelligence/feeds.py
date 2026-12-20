@@ -43,9 +43,9 @@ def parse(raw, request):
         with zipfile.ZipFile(io.BytesIO(raw)) as z:
             if sum(i.file_size for i in z.infolist()) > 64000000:
                 raise ValueError("表格解压后过大")
-        rows = pd.read_excel(io.BytesIO(raw), dtype=str, keep_default_na=False).to_dict(
-            "records"
-        )
+        rows = pd.read_excel(
+            io.BytesIO(raw), engine="openpyxl", dtype=str, keep_default_na=False
+        ).to_dict("records")
     elif fmt in ("json", "jsonl", "ndjson"):
         text = raw.decode("utf-8-sig")
         if fmt == "json":
@@ -116,6 +116,47 @@ def preview(rows):
     )
 
 
+def normalize(row, selected, name, payload_id, n, parents=None):
+    data = {k: value(row.get(col)) for k, col in selected.items()}
+    root = data["external_id"]
+    source = data["source"]
+    if not root or not source:
+        raise ValueError(f"第 {n} 行缺少平台或原帖编号")
+    cid = data.pop("comment_id", "")
+    parent = data.pop("parent_id", "")
+    if parent == "0":
+        parent = ""
+    if parent and (parent == cid or not cid):
+        raise ValueError(f"第 {n} 行回复关系错误")
+    meta = {"input_digest": payload_id, "record_kind": "评论" if cid else "主帖"}
+    for field in ("collection_method", "account_type", "ocr_type"):
+        if detail := data.pop(field, ""):
+            meta[field] = detail[:80]
+    if cid:
+        if parents is not None:
+            parents[(source, root, cid)] = (source, root, parent)
+        data["external_id"] = "comment:" + digest([root, cid])
+        meta.update(root_id=root, comment_id=cid, parent_id=parent)
+    author = data.pop("author_id", "")
+    if author:
+        meta["author_key"] = digest([name.strip(), source, author])[:32]
+    if campaign := data.pop("campaign", ""):
+        meta["campaign"] = campaign
+    if stamp := data.pop("captured_at", ""):
+        try:
+            captured = pd.Timestamp(stamp)
+            if pd.isna(captured):
+                raise ValueError
+            meta["observed_at"] = captured.isoformat()
+        except (ValueError, OverflowError) as exc:
+            raise ValueError(f"第 {n} 行采集时间无效，请填写日期时间或留空") from exc
+    if count := data.pop("engagement", ""):
+        if not count.isdecimal():
+            raise ValueError(f"第 {n} 行互动量应为非负整数")
+        meta["engagement"] = int(count)
+    return data, meta
+
+
 def ingest_rows(db, name, rows, mapping, *, on_ingest=None):
     """Import a JSON-compatible list, including optional comment and parent keys."""
     schema(db)
@@ -138,42 +179,8 @@ def ingest_rows(db, name, rows, mapping, *, on_ingest=None):
     normalized = []
     details = {}
     for n, row in enumerate(rows, 1):
-        data = {k: value(row.get(col)) for k, col in selected.items()}
-        root = data["external_id"]
+        data, meta = normalize(row, selected, name, payload_id, n, parents)
         source = data["source"]
-        if not root or not source:
-            raise ValueError(f"第 {n} 行缺少平台或原帖编号")
-        cid = data.pop("comment_id", "")
-        parent = data.pop("parent_id", "")
-        if parent == "0":
-            parent = ""
-        if parent and (parent == cid or not cid):
-            raise ValueError(f"第 {n} 行回复关系错误")
-        meta = {"input_digest": payload_id, "record_kind": "评论" if cid else "主帖"}
-        for field in ("collection_method", "account_type", "ocr_type"):
-            if detail := data.pop(field, ""):
-                meta[field] = detail[:80]
-        if cid:
-            parents[(source, root, cid)] = (source, root, parent)
-            data["external_id"] = "comment:" + digest([root, cid])
-            meta.update(root_id=root, comment_id=cid, parent_id=parent)
-        author = data.pop("author_id", "")
-        if author:
-            meta["author_key"] = digest([name.strip(), source, author])[:32]
-        if campaign := data.pop("campaign", ""):
-            meta["campaign"] = campaign
-        if stamp := data.pop("captured_at", ""):
-            try:
-                captured = pd.Timestamp(stamp)
-                if pd.isna(captured):
-                    raise ValueError
-                meta["observed_at"] = captured.isoformat()
-            except (ValueError, OverflowError) as exc:
-                raise ValueError(f"第 {n} 行采集时间无效，请填写日期时间或留空") from exc
-        if count := data.pop("engagement", ""):
-            if not count.isdecimal():
-                raise ValueError(f"第 {n} 行互动量应为非负整数")
-            meta["engagement"] = int(count)
         key = (source, data["external_id"])
         encoded = json.dumps(meta, ensure_ascii=False, sort_keys=True)
         if details.setdefault(key, encoded) != encoded:
@@ -189,9 +196,8 @@ def ingest_rows(db, name, rows, mapping, *, on_ingest=None):
             path.add(key)
             key = parents[key]
         done.update(path)
-    with TemporaryDirectory() as folder, db:
-        path = Path(folder) / "feed.csv"
-        pd.DataFrame(normalized).to_csv(path, index=False)
+    with db:
+        path = pd.DataFrame(normalized)
         sid = wh.ingest(
             db, name, path, details=details, allow_undated=True, atomic_group=True
         )

@@ -50,12 +50,20 @@ def connect(path, create=False):
         Path(path).resolve().as_uri() + ("?mode=rwc" if create else "?mode=rw"),
         uri=True,
     )
+    db.execute("PRAGMA busy_timeout=10000")
+    db.execute("PRAGMA journal_mode=WAL")
+    db.execute("PRAGMA synchronous=NORMAL")
+    db.execute("PRAGMA temp_store=MEMORY")
+    db.execute("PRAGMA cache_size=-65536")
     db.execute("PRAGMA foreign_keys=ON")
     if create and not db.execute("SELECT 1 FROM sqlite_master").fetchone():
         db.executescript("BEGIN;" + SCHEMA + "COMMIT;")
     if db.execute("PRAGMA user_version").fetchone()[0] != 1:
         db.close()
         raise ValueError("Unsupported warehouse version")
+    db.execute(
+        "CREATE INDEX IF NOT EXISTS observation_labels ON observation(sample_id,original)"
+    )
     return db
 
 
@@ -83,6 +91,44 @@ def key(db, table, **values):
     return db.execute(f"SELECT id FROM {table} WHERE {where}", params).fetchone()[0]
 
 
+BATCH_COLUMNS = "source TEXT,external TEXT,published TEXT,title TEXT,body TEXT,url TEXT,label TEXT,fp TEXT,meta TEXT"
+
+
+def fingerprint(title, body):
+    return hashlib.sha256((title + "\0" + body).encode()).hexdigest()
+
+
+def publish(db, sample, *, metadata=True, staged=False):
+    """Resolve IDs by indexed joins rather than one SELECT per entity."""
+    table = "incoming.payload" if staged else "batch"
+    src = f" FROM {table} b JOIN platform p ON p.name=b.source"
+    db.execute(
+        f"INSERT OR IGNORE INTO platform(name) SELECT DISTINCT source FROM {table}"
+    )
+    db.execute(
+        "INSERT OR IGNORE INTO item(platform_id,external_id) SELECT p.id,b.external"
+        + src
+    )
+    src += " JOIN item i ON i.platform_id=p.id AND i.external_id=b.external"
+    db.execute(
+        "INSERT OR IGNORE INTO revision(item_id,fingerprint,headline,content) SELECT i.id,b.fp,b.title,b.body"
+        + src
+    )
+    src += " JOIN revision r ON r.item_id=i.id AND r.fingerprint=b.fp"
+    db.execute(
+        "INSERT OR IGNORE INTO observation SELECT ?,r.id,b.published,b.url,nullif(b.label,'')"
+        + src,
+        (sample,),
+    )
+    if metadata:
+        db.execute(
+            "INSERT OR IGNORE INTO note_detail SELECT ?,r.id,b.meta"
+            + src
+            + " WHERE b.meta IS NOT NULL",
+            (sample,),
+        )
+
+
 def ingest(
     db,
     project,
@@ -93,8 +139,12 @@ def ingest(
     allow_undated=False,
     atomic_group=False,
 ):
-    frame = (pd.read_csv if path.suffix.lower() == ".csv" else pd.read_excel)(
-        path, dtype=str, keep_default_na=False
+    frame = (
+        path
+        if isinstance(path, pd.DataFrame)
+        else (pd.read_csv if path.suffix.lower() == ".csv" else pd.read_excel)(
+            path, dtype=str, keep_default_na=False
+        )
     )
     if not project.strip() or frame.empty:
         raise ValueError("Empty project or input")
@@ -136,27 +186,18 @@ def ingest(
             project_id=project_id,
             checksum=digest([records, sorted(details.items())] if details else records),
         )
-        for source, external, date, title, body, url, sentiment in records:
-            platform = key(db, "platform", name=source)
-            item = key(db, "item", platform_id=platform, external_id=external)
-            fp = hashlib.sha256((title + "\0" + body).encode()).hexdigest()
-            rev = key(
-                db,
-                "revision",
-                item_id=item,
-                fingerprint=fp,
-                headline=title,
-                content=body,
+        db.execute("CREATE TEMP TABLE IF NOT EXISTS batch(" + BATCH_COLUMNS + ")")
+        for start in range(0, len(records), 5000):
+            db.execute("DELETE FROM batch")
+            db.executemany(
+                "INSERT INTO batch VALUES(?,?,?,?,?,?,?,?,?)",
+                (
+                    (*r, fingerprint(r[3], r[4]), (details or {}).get(r[:2]))
+                    for r in records[start : start + 5000]
+                ),
             )
-            db.execute(
-                "INSERT INTO observation VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING",
-                (sample, rev, date, url, sentiment or None),
-            )
-            if details and (source, external) in details:
-                db.execute(
-                    "INSERT INTO note_detail VALUES(?,?,?) ON CONFLICT DO NOTHING",
-                    (sample, rev, details[source, external]),
-                )
+            publish(db, sample, metadata=bool(details))
+        db.execute("DELETE FROM batch")
         if capture is not None:
             db.execute(
                 "INSERT INTO capture(sample_id,mode,keyword,received,accepted) VALUES(?,?,?,?,?)",
@@ -204,38 +245,65 @@ def analyze(db, sample, target, provider, spec):
 
 
 def export(db, sample, output, run=None):
-    data = pd.read_sql_query(
-        """SELECT p.name source,i.external_id,o.published pub_time,
-        r.headline,r.content,o.url,o.original sentiment_c,r.fingerprint,x.envelope
+    import csv
+
+    query = """SELECT p.name,i.external_id,o.published,r.headline,r.content,o.url,o.original,r.fingerprint,x.envelope
         FROM observation o JOIN revision r ON r.id=o.revision_id
         JOIN item i ON i.id=r.item_id JOIN platform p ON p.id=i.platform_id
         LEFT JOIN prediction x ON x.revision_id=r.id AND x.analysis_id=?
-        WHERE o.sample_id=? ORDER BY r.id""",
-        db,
-        params=(run, sample),
-    )
-    envelopes = data.pop("envelope")
-    if data.empty:
+        WHERE o.sample_id=? ORDER BY r.id"""
+    if not db.execute(
+        "SELECT 1 FROM observation WHERE sample_id=?", (sample,)
+    ).fetchone():
         raise ValueError("Unknown sample")
-    if run is not None:
-        if (
-            not db.execute(
-                "SELECT 1 FROM analysis WHERE id=? AND sample_id=?", (run, sample)
-            ).fetchone()
-            or envelopes.isna().any()
-        ):
-            raise ValueError("Wrong sample or incomplete analysis")
-        data["original_sentiment_c"] = data.pop("sentiment_c")
-        results = [json.loads(v)["result"] for v in envelopes]
-        for col in ("label", "reason", "evidence_span"):
-            data[col] = [v[col] for v in results]
-        data["sentiment_c"] = data.label.map(
-            {"Positive": 1, "Negative": -1, "Neutral": 0}
-        )
-        data["analysis_id"] = run
-    data["sentiment_c"] = data.sentiment_c.astype("Int64")
-    data.to_csv(output, index=False, encoding="utf-8-sig", mode="x")
-    return {"rows": len(data), "needs_review": int(data.sentiment_c.isna().sum())}
+    if (
+        run is not None
+        and not db.execute(
+            "SELECT 1 FROM analysis WHERE id=? AND sample_id=?", (run, sample)
+        ).fetchone()
+    ):
+        raise ValueError("Wrong sample or incomplete analysis")
+    header = "source external_id pub_time headline content url".split()
+    header += (
+        "sentiment_c fingerprint"
+        if run is None
+        else "fingerprint original_sentiment_c label reason evidence_span sentiment_c analysis_id"
+    ).split()
+    count = missing = 0
+    with Path(output).open("x", encoding="utf-8-sig", newline="") as f:
+        try:
+            writer = csv.writer(f)
+            writer.writerow(header)
+            for *base, old, fp, envelope in db.execute(query, (run, sample)):
+                label = old
+                if run is None:
+                    writer.writerow([*base, old, fp])
+                else:
+                    if not envelope:
+                        raise ValueError("Wrong sample or incomplete analysis")
+                    r = json.loads(envelope)["result"]
+                    label = {"Positive": 1, "Negative": -1, "Neutral": 0}.get(
+                        r["label"]
+                    )
+                    writer.writerow(
+                        [
+                            *base,
+                            fp,
+                            old,
+                            r["label"],
+                            r["reason"],
+                            r["evidence_span"],
+                            label,
+                            run,
+                        ]
+                    )
+                count += 1
+                missing += label is None
+        except BaseException:
+            f.close()
+            Path(output).unlink(missing_ok=True)
+            raise
+    return {"rows": count, "needs_review": missing}
 
 
 def main():

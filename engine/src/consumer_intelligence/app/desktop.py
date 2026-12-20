@@ -41,7 +41,17 @@ def run():
             else:
                 raise RuntimeError("本地数据库未就绪，请检查个人目录空间和权限")
             if "--smoke" in sys.argv:
-                for path in ("/home.js", "/lab", "/echarts.min.js", "/collector.zip"):
+                import python_calamine  # ensure the optional Rust reader is bundled
+
+                for path in (
+                    "/home.js",
+                    "/volume.js",
+                    "/radar.js",
+                    "/radar.css",
+                    "/lab",
+                    "/echarts.min.js",
+                    "/collector.zip",
+                ):
                     with urllib.request.urlopen(url + path, timeout=20) as r:
                         if r.status != 200 or not r.read(1):
                             raise RuntimeError("缺少资源 " + path)

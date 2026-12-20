@@ -1,10 +1,8 @@
 """Collect visible search cards and replay existing platform exports."""
 
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 import json
 import re
-from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 import pandas as pd
 from . import warehouse as wh
@@ -174,21 +172,18 @@ def collect(db, req, archive, *, atomic_group=False):
         )
         if normalized.setdefault((platform, key), row) != row:
             raise ValueError(f"第 {n} 条与同一作品已有内容冲突")
-    with TemporaryDirectory() as tmp:
-        path = Path(tmp) / "cards.csv"
-        pd.DataFrame(normalized.values()).to_csv(path, index=False)
-        name = "iPhone 16 · 双平台历史回放" if mode == "archive" else req["name"]
-        if demo:
-            name = "珠宝 · 双平台合成回放"
-        sid = wh.ingest(
-            db,
-            name,
-            path,
-            capture=(mode, keyword, len(entries)),
-            details=details,
-            atomic_group=atomic_group,
-            allow_undated=mode == "browser" and req.get("allow_undated") is True,
-        )
+    name = "iPhone 16 · 双平台历史回放" if mode == "archive" else req["name"]
+    if demo:
+        name = "珠宝 · 双平台合成回放"
+    sid = wh.ingest(
+        db,
+        name,
+        pd.DataFrame(normalized.values()),
+        capture=(mode, keyword, len(entries)),
+        details=details,
+        atomic_group=atomic_group,
+        allow_undated=mode == "browser" and req.get("allow_undated") is True,
+    )
     return dict(
         id=sid, count=len(normalized), duplicates=len(entries) - len(normalized)
     )
