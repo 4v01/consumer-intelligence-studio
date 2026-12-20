@@ -26,3 +26,9 @@ Public domain paintings via Wikimedia Commons. The viewer frames the reproductio
 | 日出·印象 | [5.jpg](https://commons.wikimedia.org/wiki/File:Monet_-_Impression%2C_Sunrise.jpg) |
 | 阳光下的干草堆 | [78.jpg](https://commons.wikimedia.org/wiki/File:Claude_Monet%2C_Grainstacks_in_the_Sunlight%2C_Morning_Effect%2C_1890%2C_oil_on_canvas_65_x_100_cm.jpg) |
 | 圣阿德雷斯的花园 | [11.jpg](https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Jardin_%C3%A0_Sainte-Adresse.jpg) |
+
+## Paris edition
+
+The Paris deck uses 22 original, locally drawn Canvas scenes in [paris.js](paris.js). Locations are artistic interpretations, not photographic records. The paintings listed above remain available in the alternate Giverny edition. Both editions share the day's cards.
+
+The renderer uses the bundled Three.js meshes and textures with time-based easing and the Web Animations API for short text transitions. [AnimationMixer](https://threejs.org/docs/pages/AnimationMixer.html), [Motion](https://motion.dev/docs/animate) and [Tween.js](https://github.com/tweenjs/tween.js) were reviewed. No extra animation runtime or remote assets are needed.

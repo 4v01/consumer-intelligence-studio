@@ -399,3 +399,11 @@ section:not([hidden]),
 #chartList h3[hidden] {
   display: none;
 }
+#lensPanel {margin-bottom:16px;padding:16px 20px;background:linear-gradient(115deg,#f8f5ff,#eef8f4);border:1px solid #e6def4}
+#lensPanel strong {font-size:17px;color:#473d77;margin-right:8px}
+#lensPanel label {display:flex;align-items:center;gap:6px;margin:0}
+#lensPanel small {display:block;margin-top:8px}
+#lensPanel[hidden]{display:none}
+#lensPanel label {white-space:nowrap}
+#lensPanel input[type=date]{width:160px}
+#lensPanel select {max-width:100%}

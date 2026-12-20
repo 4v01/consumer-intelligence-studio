@@ -483,6 +483,7 @@ function buildPlots() {
   function add(group, title, note, head, rows, opt) {
     list.push({ group, title, note, head, rows, opt });
   }
+  lensPlots(data.lens, add);
   brandCharts(add);
   trackerCharts(add);
   if (data.eid) {
@@ -1213,8 +1214,13 @@ function gallery() {
         " 天"
       : "");
   charts = buildPlots();
-  $("plots").innerHTML =
-    `<div class="workbench"><div style="min-width:0"><div class="plotFilters"><input id="findPlot" type="search" aria-label="搜索图表和营销工具" placeholder="搜索图表 · ROI / 增瀑"><select id="plotGroup" aria-label="按用途筛选"></select><small id="plotCount" role="status"></small></div><aside id="chartList"></aside></div><div style="min-width:0">
+  $("plots").innerHTML = `<article id="lensPanel" class="lensPanel">
+ <div class="row"><strong>研究图谱</strong><select id="lensScope" aria-label="图谱样本范围"><option>全部</option><option>主帖</option><option>评论</option></select>
+ <label>后期起点 <input type="date" id="lensSplit"></label>
+ <label>主题数 <input type="number" id="lensK" value="4" min="2" max="8" style="width:64px"></label>
+ <button id="runLens" class="violet">分析分布与主题</button><select id="lensHistory" aria-label="历史图谱" hidden><option value="">历史图谱</option></select></div>
+ <small id="lensStatus" role="status">全项目去重 · 排除公众号主帖 · 按发布日期切分，留空取日历中点。主题分析仅在本机运行。</small>
+ </article><div class="workbench"><div style="min-width:0"><div class="plotFilters"><input id="findPlot" type="search" aria-label="搜索图表和营销工具" placeholder="搜索图表 · ROI / 增瀑"><select id="plotGroup" aria-label="按用途筛选"></select><small id="plotCount" role="status"></small></div><aside id="chartList"></aside></div><div style="min-width:0">
  <article><div class="row spread"><span class="eyebrow">CHART ATELIER　 /　${charts.length} 张可用图表</span><button onclick="go(3)">调整投放参数 ↗</button></div>
  <h2 id="chartTitle"></h2><label>幻灯片标题<input maxlength="62" id="slideHeadline"></label><small id="context"></small>
  <div id="viz" role="img"></div><p id="insight"></p>
@@ -1299,6 +1305,7 @@ function gallery() {
     };
     $("chartList").append(btn);
   }
+  bindLens();
   const groups = [...new Set(charts.map((c) => c.group))];
   $("plotGroup").replaceChildren(
     new Option("全部图表与工具", ""),
@@ -1380,6 +1387,7 @@ function options(c, motion = false) {
   };
 }
 function context(c) {
+  if (c.group === lensGroup) return lensSource(data.lens);
   if (c.group === "季度追踪")
     return (
       $("sid").selectedOptions[0].text +

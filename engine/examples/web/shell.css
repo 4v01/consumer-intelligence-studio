@@ -2036,3 +2036,5 @@ body dialog.clair {
  .clair .positions button,.clair .spreads button{font-size:12px;padding:5px 3px}
  .clair .spreads button{padding-inline:9px}
 }
+.clair button.edition{background:transparent;color:#ecdab4;border:0;box-shadow:none;font:13px Georgia,"Songti SC",serif;letter-spacing:.11em;padding:8px 12px;margin:8px 0 0}
+.clair button.edition:hover{background:#f4d99514}

@@ -18,6 +18,7 @@ from consumer_intelligence import (
     feeds,
     discovery,
     campaign,
+    lens,
     drafts,
     coverage,
     brand,
@@ -376,6 +377,8 @@ class Handler(BaseHTTPRequestHandler):
                             **self.server.monitor.control(req.get("action")),
                         )
                     )
+                if path == "/lens":
+                    return self.send(lens.report(db, req, download))
                 if path == "/campaign":
                     return self.send(campaign.handle(db, req, download))
                 if path == "/query":
@@ -441,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         if path.startswith("/atelier/"):
             asset = path.removeprefix("/atelier/")
-            if asset in {"cards.js", "draw.js"} or (
+            if asset in {"cards.js", "draw.js", "paris.js"} or (
                 asset.endswith(".jpg") and asset[:-4].isascii() and asset[:-4].isdigit()
             ):
                 file = ROOT / "examples/web/atelier" / asset
@@ -454,6 +457,7 @@ class Handler(BaseHTTPRequestHandler):
             "/echarts.min.js",
             "/jszip.min.js",
             "/pptxgen.min.js",
+            "/lens.js",
             "/studio.js",
             "/studio.css",
             "/shell.css",

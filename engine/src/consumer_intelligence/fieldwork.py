@@ -272,7 +272,7 @@ def timeline(db, req):
 
 
 TABLES = set(
-    "platform project item revision sample observation capture external_review human_review analysis comment pulse_member pulse_review comment_snapshot note_detail field_test capture_history comment_date_raw".split()
+    "platform project item revision sample observation capture external_review human_review analysis comment pulse_member pulse_review comment_snapshot note_detail field_test capture_history comment_date_raw lens_run lens_input lens_cell".split()
 )
 FUNCTIONS = set(
     "count sum avg min max total round abs nullif coalesce length lower upper substr date strftime json_extract row_number lag lead".split()

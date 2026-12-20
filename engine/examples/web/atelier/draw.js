@@ -1,5 +1,10 @@
 import { cards, readings } from "./cards.js";
 
+import { paintParis, places } from "./paris.js";
+let paris = true;
+try {
+  paris = localStorage.getItem("studio.clair.art") !== "monet";
+} catch {}
 const tau = Math.PI * 2;
 const key = "studio.clair.v1";
 const numerals =
@@ -143,7 +148,7 @@ async function front({ index, reversed }) {
   const [id, , title] = cards[index];
   const c = canvas(600, 1000);
   const img = new Image();
-  img.src = "/atelier/" + id + ".jpg";
+  if (!paris) img.src = "/atelier/" + id + ".jpg";
   frame(c, 4, 34);
   c.clip();
   c.fillStyle = "#fff2d6";
@@ -152,15 +157,17 @@ async function front({ index, reversed }) {
   c.beginPath();
   c.roundRect(30, 32, 540, 815, [245, 245, 8, 8]);
   c.clip();
-  try {
-    await img.decode();
-    const scale = Math.max(540 / img.width, 815 / img.height);
-    const w = img.width * scale,
-      h = img.height * scale;
-    c.drawImage(img, 300 - w / 2, 440 - h / 2, w, h);
-  } catch {
-    c.drawImage(back(), 0, -60);
-  }
+  if (paris) paintParis(c, index);
+  else
+    try {
+      await img.decode();
+      const scale = Math.max(540 / img.width, 815 / img.height);
+      const w = img.width * scale,
+        h = img.height * scale;
+      c.drawImage(img, 300 - w / 2, 440 - h / 2, w, h);
+    } catch {
+      c.drawImage(back(), 0, -60);
+    }
   c.restore();
   gild(c);
   c.lineWidth = 7;
@@ -241,15 +248,47 @@ async function scene(stage, reverse) {
         chosen ? t * Math.PI : 0,
         -x * 0.105 * rest,
       );
-      m.scale.setScalar(chosen ? 1 + 0.24 * t : Math.max(0.001, 1 - 2 * t));
+      m.scale.setScalar(
+        chosen
+          ? 1 + 0.24 * t + 0.05 * Math.sin(t * Math.PI)
+          : Math.max(0.001, 1 - 2 * t),
+      );
+      if (!chosen) {
+        m.position.y -= t * 5;
+        m.rotation.z += x * t * 0.32;
+      }
       m.visible = chosen || t < 0.5;
     });
     renderer.render(world, camera);
   }
-  paint();
+  function deal() {
+    const start = performance.now();
+    function frame(now) {
+      meshes.forEach((m, i) => {
+        const u = T.MathUtils.smootherstep(now - start - i * 75, 0, 610);
+        const x = i - 1;
+        m.position.set(
+          x * 5.25 * u,
+          -0.32 * x * x * u - 1.35 * (1 - u),
+          i * 0.12 * (1 - u) + 0.57 * Math.sin(u * Math.PI),
+        );
+        m.rotation.set(
+          -0.24 * (1 - u),
+          0.25 * (1 - u),
+          -0.105 * x * u - (1 - u) * 0.18,
+        );
+        m.scale.setScalar(0.86 + 0.14 * u);
+      });
+      renderer.render(world, camera);
+      if (now - start < 760) raf = requestAnimationFrame(frame);
+    }
+    frame(start);
+  }
   return {
+    deal,
     hover(slot) {
-      if (face) return;
+      if (face || faces.length) return;
+      cancelAnimationFrame(raf);
       paint();
       if (slot < 0) return;
       meshes[slot].position.y += 0.2;
@@ -258,18 +297,20 @@ async function scene(stage, reverse) {
       renderer.render(world, camera);
     },
     turn(slot, image, animate, done) {
+      cancelAnimationFrame(raf);
       face = material(image);
       meshes[slot].material[5] = face;
       const start = performance.now();
       function step(now) {
         const t = animate ? Math.min(1, (now - start) / 1050) : 1;
-        paint(slot, t * t * (3 - 2 * t));
+        paint(slot, T.MathUtils.smootherstep(t, 0, 1));
         if (t < 1) raf = requestAnimationFrame(step);
         else done();
       }
       step(start);
     },
     spread(images, animate, done) {
+      cancelAnimationFrame(raf);
       images.forEach((image, i) => {
         faces[i] = material(image);
         meshes[i].material[5] = faces[i];
@@ -280,8 +321,16 @@ async function scene(stage, reverse) {
           const u = animate
             ? Math.min(1, Math.max(0, (now - start - i * 185) / 680))
             : 1;
-          m.rotation.set(0, Math.PI * u * u * (3 - 2 * u), 0);
-          m.position.set((i - 1) * 5.25, 0, Math.sin(Math.PI * u));
+          m.rotation.set(
+            -0.18 * Math.sin(u * Math.PI),
+            Math.PI * T.MathUtils.smootherstep(u, 0, 1),
+            -0.105 * (i - 1) * (1 - u),
+          );
+          m.position.set(
+            (i - 1) * 5.25,
+            0.32 * Math.sin(Math.PI * u) - 0.32 * Math.abs(i - 1) * (1 - u),
+            1.35 * Math.sin(Math.PI * u),
+          );
           m.scale.setScalar(1);
         });
         renderer.render(world, camera);
@@ -311,13 +360,14 @@ export async function draw(mode = 0) {
   box.className = "clair";
   box.setAttribute("aria-labelledby", "clairTitle");
   box.innerHTML = `<button class="auRevoir" aria-label="关闭塔罗">×</button>
-    <div class="jour">LE TAROT <b>✧</b> DE GIVERNY</div>
+    <div class="jour">LE TAROT <b>✧</b> ${paris ? "DE PARIS" : "DE GIVERNY"}</div>
     <div class="spreads"></div>
     <h2 id="clairTitle">今天，哪一张在等你？</h2>
     <div class="tableau"></div>
     <div class="positions"></div>
     <div class="verse" aria-live="polite">想着一件小事，选一张牌。</div>
-    <div class="sign"></div>`;
+    <div class="sign"></div>
+    <button class="edition">${paris ? "换看莫奈原画" : "换看巴黎手绘"}　↻</button>`;
   document.body.append(box);
   const stage = box.querySelector(".tableau"),
     verse = box.querySelector(".verse"),
@@ -325,6 +375,14 @@ export async function draw(mode = 0) {
   sign.textContent = today().replaceAll("-", "  ·  ") + "　✧　每日一签";
   box.querySelector("button").onclick = () => box.close();
   let view, next;
+  box.querySelector(".edition").onclick = () => {
+    paris = !paris;
+    try {
+      localStorage.setItem("studio.clair.art", paris ? "paris" : "monet");
+    } catch {}
+    next = mode;
+    box.close();
+  };
   const title = box.querySelector("h2"),
     positions = box.querySelector(".positions");
   spreads.forEach(([name], i) => {
@@ -433,9 +491,16 @@ export async function draw(mode = 0) {
           ? prompt +
             theme +
             ([0, 1, 4].includes((mode - 1) * 3 + i) ? "？" : "。")
-          : text;
+          : paris
+            ? places[index][1]
+            : text;
       sign.textContent =
-        prefix + direction + "　✧　Claude Monet · " + art + "　" + day;
+        prefix +
+        direction +
+        "　✧　" +
+        (paris ? places[index][0] : "Claude Monet · " + art) +
+        "　" +
+        day;
       Array.from(positions.children).forEach((b, j) =>
         b.setAttribute("aria-pressed", String(i === j)),
       );
@@ -468,6 +533,19 @@ export async function draw(mode = 0) {
           stage.append(hit);
         });
       focus(0);
+      if (view && !previous) {
+        verse.animate(
+          [
+            { opacity: 0, transform: "translateY(8px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 460, easing: "ease-out" },
+        );
+        dust.canvas.animate(
+          [{ opacity: 0.4 }, { opacity: 1, offset: 0.45 }, { opacity: 0.65 }],
+          { duration: 800 },
+        );
+      }
       if (!previous && mode)
         positions.firstChild.focus({ preventScroll: true });
     }
@@ -477,6 +555,7 @@ export async function draw(mode = 0) {
   }
   const prior = saved(today(), storage, mode);
   if (prior) return reveal(1, prior);
+  view?.deal();
   [-1, 0, 1].forEach((x, i) => {
     if (!view) paper(reverse, x);
     const button = document.createElement("button");
