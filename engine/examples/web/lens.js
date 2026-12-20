@@ -208,6 +208,156 @@ function lensPlots(report, add) {
         ),
       );
   }
+  const edges = report.association
+    .filter(([a, b, n]) => a < b && n >= 2)
+    .sort((a, b) => b[3] - a[3] || b[2] - a[2])
+    .slice(0, 24);
+  if (edges.length) {
+    const names = new Set(edges.flatMap((r) => r.slice(0, 2)));
+    const nodes = report.association.filter(
+      ([a, b]) => a === b && names.has(a),
+    );
+    const max = Math.max(...nodes.map((r) => r[2]));
+    plot(
+      "语义网络 · 关键词共现",
+      "节点大小表示出现篇数，连线粗细表示 Jaccard 相似度。保留至少共同出现两次的前 24 对，连接不代表因果。",
+      ["词 A", "词 B", "共同篇数", "Jaccard"],
+      edges,
+      {
+        series: [
+          {
+            type: "graph",
+            layout: "none",
+            left: "16%",
+            right: "16%",
+            top: "14%",
+            bottom: "14%",
+            emphasis: { focus: "adjacency" },
+            label: { show: true, position: "bottom", color: "#163847" },
+            data: nodes.map(([name, , value], i) => {
+              const angle = (i * 2 * Math.PI) / nodes.length;
+              return {
+                name,
+                value,
+                x: Math.cos(angle),
+                y: nodes.length === 2 ? i : Math.sin(angle),
+                symbolSize: 14 + 28 * Math.sqrt(value / max),
+                itemStyle: { color: palette[i % palette.length] },
+              };
+            }),
+            links: edges.map(([source, target, n, value]) => ({
+              source,
+              target,
+              value,
+              lineStyle: {
+                width: 1 + 5 * value,
+                opacity: 0.48,
+                color: "#458c89",
+              },
+            })),
+          },
+        ],
+      },
+    );
+  }
+  if (t?.river?.length >= 2) {
+    const labels = t.rows.map((r) => r[0]);
+    const opt = cart(
+      t.river.map((r) => r[0]),
+      labels.map((name, i) => ({
+        ...line(
+          name,
+          t.river.map((r) => r[i + 2]),
+        ),
+        stack: "主题",
+        areaStyle: { opacity: 0.85 },
+        showSymbol: false,
+        lineStyle: { width: 1 },
+      })),
+    );
+    opt.xAxis.boundaryGap = false;
+    opt.yAxis = { ...axis, max: 100 };
+    plot(
+      "主题演化河流图",
+      "同一 LDA 模型的主题权重占比，纵轴为 %。按有记录的日期、月份或年份等距排列，未观测时段跳过。底表列出各期样本量。",
+      ["期间", "有效篇数", ...labels],
+      t.river,
+      opt,
+    );
+  }
+  if (report.points?.length) {
+    plot(
+      "UMAP · 文本邻域",
+      "本地 TF-IDF 余弦距离投影，最多抽取 400 条。颜色区分前后期，坐标无业务单位。近邻供探索，不能据此认定人群或因果关系。",
+      ["点号", "期间", "X", "Y", "词语片段"],
+      report.points,
+      {
+        legend: {},
+        grid,
+        xAxis: { ...axis, scale: true },
+        yAxis: { ...axis, scale: true },
+        series: keys.map((name) => ({
+          type: "scatter",
+          name,
+          symbolSize: 9,
+          data: report.points
+            .filter((r) => r[1] === name)
+            .map((r) => ({ name: r[4], value: r.slice(2, 4) })),
+        })),
+      },
+    );
+  }
+  const d = report.diagnostics;
+  if (d) {
+    if (d.shap.length)
+      plot(
+        "SHAP · 负面识别特征",
+        "本地逻辑回归，人工复核 " +
+          d.n +
+          " 条，负面 " +
+          d.negative +
+          " 条。按平均绝对 SHAP 排序，单位为对数几率。底表系数正值表示词权重增加推高负面评分。",
+        ["词", "平均绝对 SHAP", "模型系数"],
+        d.shap,
+        cart(
+          d.shap.map((r) => r[0]),
+          [
+            bar(
+              "平均绝对 SHAP",
+              d.shap.map((r) => r[1]),
+            ),
+          ],
+          true,
+        ),
+      );
+    const opt = cart(
+      d.bins.map((r) => r[0]),
+      [
+        bar(
+          "实际负面率 %",
+          d.bins.map((r) => r[3]),
+        ),
+        line(
+          "平均预测概率 %",
+          d.bins.map((r) => r[2]),
+        ),
+      ],
+    );
+    opt.yAxis = { ...axis, max: 100 };
+    plot(
+      "置信度校准 · 负面概率",
+      "本地模型分组五折留出，人工复核 " +
+        d.n +
+        " 条，ECE " +
+        d.ece +
+        " pp，Brier " +
+        d.brier +
+        "。仅列非空概率区间，人工选样可能偏置。无法评价外部模型。",
+      ["预测区间", "样本数", "平均预测 %", "实际负面 %"],
+      d.bins,
+      opt,
+    );
+  }
 }
 function lensSource(r) {
   return (
@@ -246,6 +396,7 @@ function bindLens() {
     });
   const r = data.lens;
   if (r) {
+    $("lensMap").checked = !!r.project_map;
     $("lensScope").value = r.scope;
     $("lensSplit").value = r.split;
     $("lensK").value = r.k;
@@ -260,9 +411,15 @@ function bindLens() {
       r.excluded +
       (r.mix.some((row) => row[2] < 20) ? " · 已判样本偏少，仅作探索" : "") +
       (r.topics ? "" : " · LDA 有效文本或词汇不足") +
-      (r.edits.length ? "" : " · 缺少人工复核对");
+      (r.edits.length ? "" : " · 缺少人工复核对") +
+      (r.map_reason ? " · " + r.map_reason : "") +
+      (r.diagnostics || r.manual == null
+        ? ""
+        : " · SHAP 与校准需至少 30 条有效人工标签（当前 " +
+          r.manual +
+          "），负面和非负面各需 5 组不同文本");
   }
-  for (const id of ["lensScope", "lensSplit", "lensK"])
+  for (const id of ["lensMap", "lensScope", "lensSplit", "lensK"])
     $(id).onchange = () => {
       $("lensStatus").textContent =
         "设置已调整，请点击分析。原有图表仍按上次运行口径展示。";
@@ -275,6 +432,7 @@ function bindLens() {
       "lensScope",
       "lensSplit",
       "lensK",
+      "lensMap",
       "runLens",
       "lensHistory",
     ])
@@ -291,6 +449,7 @@ function bindLens() {
               sid: $("sid").value,
               scope: $("lensScope").value,
               split: $("lensSplit").value,
+              project_map: $("lensMap").checked,
               topics: Number($("lensK").value),
             },
       );
@@ -308,6 +467,7 @@ function bindLens() {
           "lensScope",
           "lensSplit",
           "lensK",
+          "lensMap",
           "runLens",
           "lensHistory",
         ])

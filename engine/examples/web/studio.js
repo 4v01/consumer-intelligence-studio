@@ -1218,6 +1218,7 @@ function gallery() {
  <div class="row"><strong>研究图谱</strong><select id="lensScope" aria-label="图谱样本范围"><option>全部</option><option>主帖</option><option>评论</option></select>
  <label>后期起点 <input type="date" id="lensSplit"></label>
  <label>主题数 <input type="number" id="lensK" value="4" min="2" max="8" style="width:64px"></label>
+ <label><input type="checkbox" id="lensMap"> UMAP 投影（首次较慢）</label>
  <button id="runLens" class="violet">分析分布与主题</button><select id="lensHistory" aria-label="历史图谱" hidden><option value="">历史图谱</option></select></div>
  <small id="lensStatus" role="status">全项目去重 · 排除公众号主帖 · 按发布日期切分，留空取日历中点。主题分析仅在本机运行。</small>
  </article><div class="workbench"><div style="min-width:0"><div class="plotFilters"><input id="findPlot" type="search" aria-label="搜索图表和营销工具" placeholder="搜索图表 · ROI / 增瀑"><select id="plotGroup" aria-label="按用途筛选"></select><small id="plotCount" role="status"></small></div><aside id="chartList"></aside></div><div style="min-width:0">

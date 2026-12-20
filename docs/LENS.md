@@ -39,4 +39,16 @@ GROUP BY period, platform, kind, verdict
 | [Ni 等，EACL 2026，Human Annotator Disagreement](https://aclanthology.org/2026.eacl-long.3/) · [Ivey 等，EMNLP 2025，NUTMEG](https://aclanthology.org/2025.emnlp-main.144/) | 借鉴保留分歧的思路。当前数据是前后改判，不等同于多标注员独立评分 |
 | [Lin，1991，Divergence Measures Based on the Shannon Entropy](https://doi.org/10.1109/18.61115) · [Gallagher 等，Generalized Word Shift Graphs](https://arxiv.org/abs/2008.02250) | 等权 JSD、词项贡献和方向 |
 | [Blei、Ng 与 Jordan，2003，Latent Dirichlet Allocation](https://www.jmlr.org/papers/v3/blei03a.html) | 使用 scikit-learn 在项目语料中探索软主题，固定随机种子 42 |
-| [BERTopic，2022](https://arxiv.org/abs/2203.05794) · [Guo 等，2017，On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html) | 作为方法对照。未下载嵌入模型。当前标签没有一致的预测概率与独立真值，暂不生成校准曲线 |
+| [BERTopic，2022](https://arxiv.org/abs/2203.05794) · [Guo 等，2017，On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html) | 作为方法对照。未下载嵌入模型。外部标签没有一致的预测概率与独立真值，校准图仅评估下述本地模型 |
+
+## 研究图谱第二版 · 五张进阶图
+
+[模拟报告第 12–16 页](https://github.com/4v01/consumer-intelligence-studio/blob/demo/outputs/delivery/Studio-Lens-ML.pdf)展示完整结果。上次分析的快照保留原图。升级后重新分析即可生成第二版，所有结果跟随研究编号保存，图表可加入 Deck，底表可导出。
+
+- **语义网络**用同一条文本中的词语共现近似关联。以原有 Jaccard 表去掉自连和重复边，保留共现至少两篇的前 24 对。节点大小表示包含该词的篇数。环形布局只为阅读，间距没有语义。
+- **主题演化河流图**展示同一组 LDA 主题的百分比堆积面积。按观测日展示，超过 36 个观测日则按月，超过 36 个观测月则按年。缺测期间跳过，样本数见底表。绝对声量请另看趋势图。
+- **[UMAP](https://arxiv.org/abs/1802.03426)** 为可选组件。Mac 首次使用先运行工作台，再双击根目录的 Install-UMAP.command 安装并重启。在其他系统的 engine 虚拟环境可执行 `python -m pip install -e '.[projection]'`。勾选 UMAP 投影后点击分析。首次需等待本机编译，至少 30 条有效文本与 10 种不同词袋。固定种子抽取最多 400 条，以 TF-IDF 和余弦距离降至二维，邻居数为 12。散点的词语片段可能包含敏感信息，外发前检查。投影不可跨运行按坐标比较。
+- **[线性 SHAP](https://arxiv.org/abs/1705.07874)** 对人工已复核文本训练 TF-IDF 逻辑回归，负面为 1，中性与正面为 0。全训练集作背景，按独立干预定义直接计算每个词的贡献 βⱼ(xⱼ−平均 xⱼ)，总和加基线等于预测对数几率。按平均绝对贡献显示前 12 词，方向见底表系数。词语间可能相关，不能据此推断因果。
+- **负面概率校准**使用同一类模型重新做分组五折交叉验证。相同分词词袋放在同一折，每折仅用训练部分拟合词表和模型。每 20 个百分点一档，按留出概率分组，用样本数加权计算平均绝对校准误差 ECE，Brier 为预测概率与二元标签的均方误差。只做诊断，不改写模型概率或原始标签。
+
+后两张图要求至少 30 条非空已复核文本，负面与非负面各至少 5 个不同词袋，且每折可训练。类别过少、词项贡献为零时会缺图。模型只反映复核子集，无法推断未复核总体或衡量外部 GPT。分析沿用项目范围，营销内容需先复核排除。

@@ -3,13 +3,14 @@
 from collections import Counter
 from datetime import date
 from hashlib import sha256
+from importlib.util import find_spec
 from math import log2
 import json
 import re
 
-from . import campaign
+from . import campaign, lens_ml
 
-VERSION = "lens-1"
+VERSION = "lens-2"
 LABELS = ["-1", "0", "1"]
 NAMES = ["负面", "中性", "正面"]
 
@@ -152,7 +153,12 @@ def topics(docs, meta, k):
                     *[round(float(v) * 100, 2) for v in weights[idx].mean(axis=0)],
                 ]
             )
-    return dict(rows=rows, base=list(map(len, groups)), by_label=by_label)
+    return dict(
+        rows=rows,
+        base=list(map(len, groups)),
+        by_label=by_label,
+        river=lens_ml.river(meta, valid, weights),
+    )
 
 
 def breakdown(cells):
@@ -187,7 +193,8 @@ def breakdown(cells):
     return result
 
 
-def compare(rows, split, k):
+def compare(rows, split, k, project_map=False):
+    manual, labels = [], []
     cells = Counter()
     review = Counter()
     docs, meta = [], []
@@ -206,7 +213,10 @@ def compare(rows, split, k):
         verdicts[i][v] += 1
         docs.append(tokens(r["text"]))
         words[i].update(docs[-1])
-        meta.append((i, v))
+        meta.append((i, v, r["day"]))
+        if r.get("reviewer") and v in LABELS and docs[-1]:
+            manual.append(docs[-1])
+            labels.append(v == "-1")
     if not all(sources):
         raise ValueError(
             "前后期都需要至少一条有日期、未排除的记录，请调整切分日或范围。"
@@ -264,7 +274,13 @@ def compare(rows, split, k):
         if review
         else []
     )
+    points, reason = lens_ml.projection(docs, meta) if project_map else ([], "")
     report = dict(
+        points=points,
+        map_reason=reason,
+        project_map=project_map,
+        diagnostics=lens_ml.diagnostics(manual, labels),
+        manual=len(labels),
         breakdown=breakdown(cells),
         mix=mix,
         shifts=shifts,
@@ -332,8 +348,22 @@ def report(db, req, download):
         if req.get("split")
         else date.fromordinal((lo.toordinal() + hi.toordinal() + 1) // 2)
     )
+    project_map = req.get("project_map") is True
     h = sha256()
-    h.update(json.dumps([VERSION, scope, k, str(split), inputs, len(pool)]).encode())
+    h.update(
+        json.dumps(
+            [
+                VERSION,
+                project_map,
+                project_map and find_spec("umap") is not None,
+                scope,
+                k,
+                str(split),
+                inputs,
+                len(pool),
+            ]
+        ).encode()
+    )
     for r in rows:
         h.update(
             json.dumps(
@@ -362,7 +392,7 @@ def report(db, req, download):
     hit = cached()
     if hit:
         return hit
-    result, cells = compare(rows, split, k)
+    result, cells = compare(rows, split, k, project_map)
     result.update(
         start=str(lo),
         end=str(hi),

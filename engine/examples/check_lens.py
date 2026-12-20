@@ -105,7 +105,7 @@ with TemporaryDirectory() as tmp, serve(
     p.get_by_text("研究 #1", exact=False).first.wait_for()
     p.locator("#lensPanel").scroll_into_view_if_needed()
     p.screenshot(path=out / "lens.png")
-    assert p.locator("#chartList button:visible").count() == 9
+    assert p.locator("#chartList button:visible").count() == 11
     assert "仅作探索" in p.inner_text("#lensStatus")
     for btn in p.locator("#chartList button:visible").all():
         btn.click()
@@ -116,20 +116,25 @@ with TemporaryDirectory() as tmp, serve(
     from pptx import Presentation
 
     deck = Presentation(out / "lens.pptx")
-    assert len(deck.slides) == 9
+    assert len(deck.slides) == 11
     assert all(
         not any(s.shape_type == 13 for s in slide.shapes) for slide in deck.slides
     )
     sid = paired_sample(Path(tmp))
+    import importlib.util
+
+    with_map = importlib.util.find_spec("umap") is not None
     p.reload()
     p.locator(f'#sid option[value="{sid}"]').wait_for(state="attached")
     p.select_option("#sid", str(sid))
     p.wait_for_function("activeSample===document.querySelector('#sid').value")
     p.get_by_text("图表与报告", exact=True).click()
     p.fill("#lensSplit", "2025-08-20")
+    if with_map:
+        p.check("#lensMap")
     p.click("#runLens")
-    p.get_by_text("负面率变化拆解", exact=True).first.wait_for(timeout=15000)
-    assert p.locator("#chartList button:visible").count() == 11
+    p.get_by_text("负面率变化拆解", exact=True).first.wait_for(timeout=90000)
+    assert p.locator("#chartList button:visible").count() == 15 + int(with_map)
     for btn in p.locator("#chartList button:visible").all():
         btn.click()
         p.click("#pin")
@@ -137,7 +142,7 @@ with TemporaryDirectory() as tmp, serve(
         p.click("#ppt")
     dl.value.save_as(out / "lens-paired.pptx")
     deck = Presentation(out / "lens-paired.pptx")
-    assert len(deck.slides) == 11
+    assert len(deck.slides) == 15 + int(with_map)
     assert all(
         not any(s.shape_type == 13 for s in slide.shapes) for slide in deck.slides
     )

@@ -56,7 +56,7 @@ git clone --depth 1 --single-branch --branch main https://github.com/4v01/consum
 
 ## 研究工具箱
 
-[研究图谱与论文依据](docs/LENS.md) · [11 页可编辑模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c5d4a14731cb377203c985cb3562dc0092d80d0e/delivery/Studio-Lens.pptx) · [PDF 预览](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c5d4a14731cb377203c985cb3562dc0092d80d0e/delivery/Studio-Lens.pdf)
+[研究图谱与论文依据](docs/LENS.md) · [16 页可编辑模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c02dc6b3a697bf03057aa763d25176f6657830b0/delivery/Studio-Lens-ML.pptx) · [PDF 预览](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c02dc6b3a697bf03057aa763d25176f6657830b0/delivery/Studio-Lens-ML.pdf)
 
 | 要回答的问题 | 工具和方法 | 示例 |
 |---|---|---|

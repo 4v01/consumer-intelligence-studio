@@ -442,6 +442,8 @@ class Handler(BaseHTTPRequestHandler):
                 (ROOT / "examples/web/home.html").read_bytes(),
                 "text/html; charset=utf-8",
             )
+        if path == "/lake.jpg":
+            return self.send((ROOT / "examples/web/lake.jpg").read_bytes(), "image/jpeg")
         if path.startswith("/atelier/"):
             asset = path.removeprefix("/atelier/")
             if asset in {"cards.js", "draw.js", "paris.js"} or (

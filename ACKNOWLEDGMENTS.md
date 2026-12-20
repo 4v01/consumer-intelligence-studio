@@ -4,6 +4,8 @@
 
 | 用途 | 项目与许可 |
 |---|---|
+| 首页湖景 | [Unsplash 原图](https://images.unsplash.com/photo-1470770841072-f978cf4d019e) · [Unsplash License](https://unsplash.com/license) |
+| 可选文本投影 | [UMAP](https://github.com/lmcinnes/umap) · BSD 3-Clause |
 | 可视化 | [Apache ECharts](https://github.com/apache/echarts) · [Apache 2.0](engine/third_party/ECharts-LICENSE.txt) · [NOTICE](engine/third_party/ECharts-NOTICE.txt) |
 | 本地三维渲染与艺术素材 | [Three.js r170](https://github.com/mrdoob/three.js/tree/r170) · [MIT](engine/third_party/Three-LICENSE.txt) · [Claude Monet 公版绘画与图源](engine/examples/web/atelier/CREDITS.md) |
 | 相似文案比对 | [本仓库 Rust 模块](engine/native) · [PyO3](https://github.com/PyO3/pyo3) · MIT 或 Apache 2.0 |
