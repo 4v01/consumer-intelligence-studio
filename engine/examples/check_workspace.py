@@ -36,6 +36,7 @@ def check(folder, server):
         with page.expect_download() as dl:
             page.get_by_text("下载 ZIP ↓").click()
         with zipfile.ZipFile(dl.value.path()) as z:
+            assert b"(04_Example.csv)" in z.read("README.md") and z.read("04_Example.csv")
             data = pd.read_csv(io.BytesIO(z.read("01_Data.csv")))
             assert len(data) == 2 and "external_id" not in data
             output = pd.read_csv(io.BytesIO(z.read("03_Output_Template.csv")))

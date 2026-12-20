@@ -1,4 +1,4 @@
-"""Two simulated public search pages, the real historical workbook, and review delivery."""
+"""Two simulated public search pages, synthetic archive data, and review delivery."""
 
 import json
 import shutil

@@ -182,7 +182,7 @@ def package(data):
         )
         z.writestr("03_Output_Template.csv", csv(pd.DataFrame(columns=FIELDS)))
         z.writestr("04_Example.csv", (SAMPLES / "soinlove_demo.csv").read_bytes())
-        z.writestr("README.md", guide)
+        z.writestr("README.md", guide.replace("../samples/soinlove_demo.csv", "04_Example.csv"))
     return stream.getvalue()
 
 

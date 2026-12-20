@@ -1,4 +1,4 @@
-// Shared by Quick Delivery and the historical Studio. Inlined for offline use.
+// Quick Delivery filters, CSV projection and exchange validation. Inlined for offline use.
 const sessionView = {
   response: null,
   lastRequest: null,

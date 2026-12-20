@@ -6,29 +6,63 @@ from consumer_intelligence.quick_delivery import raw_snapshot
 from consumer_intelligence.exchange import analyze_request
 ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'examples/web'
 
-def render_quick(data,workspace=None):
-    css=':root{'+''.join(f'--{k}:{v}{"px" if k=="radius" else ""};' for k,v in json.loads((WEB/'tokens.json').read_text(encoding='utf8')).items())+'}'+(WEB/'theme.css').read_text(encoding='utf8')+(WEB/'classic.css').read_text(encoding='utf8')
-    payload=json.dumps(data,ensure_ascii=False).replace('<','\\u003c').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
-    template = ((WEB/'classic.html').read_text(encoding='utf8').replace('__THEME__',css).replace('__JS__',(WEB/'analysis-contract.js').read_text(encoding='utf8')+'\n'+(WEB/'review.js').read_text(encoding='utf8')+'\n'+(WEB/'classic.js').read_text(encoding='utf8'))
-        .replace('CONSUMER INTELLIGENCE / 2024.09.22–24','CONSUMER INTELLIGENCE / QUICK DELIVERY')
-        .replace('iPhone 16 · TU Intelligence Dashboard','Quick Delivery · 原始情感分析')
-        .replace('原始情感与复验情感可切换 · 问题证据为定向分析','仅使用源文件 sentiment_c · 未运行模型或问题编码')
-        .replace('数据：AC Quiz ·','数据：当前导入的原始文件 ·'))
 
+def render_quick(data, workspace=None):
+    """Inline scripts and a small explicit view model, keeping data separate."""
+    quick = WEB / "quick"
+    tokens = json.loads((WEB / "tokens.json").read_text(encoding="utf8"))
+    css = (
+        ":root{"
+        + "".join(
+            f"--{k}:{v}{'px' if k == 'radius' else ''};" for k, v in tokens.items()
+        )
+        + "}"
+    )
+    css += (WEB / "theme.css").read_text(encoding="utf8")
+    css += (quick / "dashboard.css").read_text(encoding="utf8")
+    scripts = "\n".join(
+        (quick / name).read_text(encoding="utf8")
+        for name in ("analysis-contract.js", "review.js", "dashboard.js")
+    )
+    sid, run, manual = map(int, workspace) if workspace else (0, 0, 0)
+    endpoint = "/api/analyze"
     if workspace:
-        sid,run,manual=workspace
-        template=template.replace("fetch('/api/analyze'",f"fetch('/api/analyze?id={sid}&run={run}&v={manual}'")
-        if manual:
-            template=(template.replace('TI 原始','人工复核').replace('TI · sentiment_c','复核 · sentiment_c')
-                .replace('原始情感','复核情感').replace('当前导入的原始文件',f'批次 {sid} · 人工复核 #{manual}')
-                .replace('原始数据快速交付','复核数据快速交付').replace('仅使用源文件 sentiment_c · 未运行模型或问题编码',f'人工复核 #{manual} · 排除项不计入分母'))
-        elif run:
-            template=(template.replace('TI 原始','GPT 回传').replace('TI · sentiment_c','GPT · sentiment_c')
-                .replace('原始情感','回传情感').replace('当前导入的原始文件',f'批次 {sid} · GPT 回传 #{run}')
-                .replace('原始数据快速交付','回传数据快速交付').replace('仅使用源文件 sentiment_c · 未运行模型或问题编码',f'GPT 回传 #{run} · 三分类 · 未运行问题编码'))
-    return template.replace('__DATA__',payload)
+        endpoint += f"?id={sid}&run={run}&v={manual}"
+    if manual:
+        label, basis, source = "复核", "人工复核", f"批次 {sid} · 人工复核 #{manual}"
+        note = "人工复核结果 · 排除项不计入分母"
+    elif run:
+        label, basis, source = "回传", "GPT 回传", f"批次 {sid} · GPT 回传 #{run}"
+        note = "GPT 回传结果 · 三分类 · 未运行问题编码"
+    else:
+        label, basis, source = "原始", "原始", "当前导入的原始文件"
+        note = "仅使用源文件 sentiment_c · 未运行模型或问题编码"
+    view = dict(label=label, basis=basis, endpoint=endpoint, note=note)
+    payload = (
+        json.dumps(data, ensure_ascii=False)
+        .replace("<", "\\u003c")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    return (
+        (quick / "dashboard.html")
+        .read_text(encoding="utf8")
+        .replace("__THEME__", css)
+        .replace("__SOURCE__", source)
+        .replace("__LABEL__", label)
+        .replace("__NOTE__", note)
+        .replace(
+            "__JS__",
+            "const quickView = "
+            + json.dumps(view, ensure_ascii=False)
+            + ";\n"
+            + scripts,
+        )
+        .replace("__DATA__", payload)
+    )
 
-def build_deck(data,target,post_ids=None,review_run=None,manual=0):
+
+def build_deck(data, target, post_ids=None, review_run=None, manual=0):
     """Generic raw-only report. Native editable charts; no cached case conclusions."""
     from pptx import Presentation
     from pptx.util import Inches,Pt
@@ -68,6 +102,7 @@ def build_deck(data,target,post_ids=None,review_run=None,manual=0):
     shown=daylist[-14:];chart(8.58,3.03,4.27,3.28,XL_CHART_TYPE.COLUMN_CLUSTERED,shown,[('Buzz',[dates[d] for d in shown])],['0066CC']);label('最近最多 14 个观测日期',8.6,6.35,4.05,.17,9,'62626B')
     label(('仅为复核标签与帖子计数，' if manual else '仅为回传标签与帖子计数，' if review_run else '仅为原始标签与帖子计数，')+'不代表真实产品故障率、用户比例或市场总体。',.35,6.87,12.5,.23,11,'1D1D1F',True);label('Source: '+data.get('source_file','input')+(f' · Human review #{manual}' if manual else ' · GPT review' if review_run else ' · Raw-only')+' / sentiment_c · 未生成 TU 标签。',.35,7.20,12.6,.14,8,'62626B')
     target=Path(target);target.parent.mkdir(parents=True,exist_ok=True);p.save(target)
+
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('--sheet',default='0');p.add_argument('--mapping',type=Path);p.add_argument('--out',type=Path,default=ROOT.parent/'delivery/Quick_Delivery.html');p.add_argument('--deck',type=Path);p.add_argument('--request',type=Path);p.add_argument('--response',type=Path);a=p.parse_args()

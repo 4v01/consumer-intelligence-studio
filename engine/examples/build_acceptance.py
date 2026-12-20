@@ -2,10 +2,11 @@
 
 from base64 import b64encode
 from pathlib import Path
+from build_kit import build as build_kit, KIT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/acceptance"
-DEST = ROOT.parent / "delivery"
+DEST = KIT.parent
 
 
 def encoded(blob):
@@ -62,6 +63,7 @@ if(n===4&&!f.srcdoc)f.srcdoc=new TextDecoder().decode(Uint8Array.from(atob("'''
 }
 selectTab(0)</script></html>"""
     )
+    build_kit()
     (DEST / "Studio_Acceptance.html").write_text(page, encoding="utf8")
 
 

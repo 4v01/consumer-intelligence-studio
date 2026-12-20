@@ -10,6 +10,23 @@
 
 [下载当前版本 ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[开始使用](docs/HOME.md)　·　[浏览八页模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pdf)　·　[下载可编辑 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pptx?raw=true)
 
+## 选择需要的内容
+
+| 目的 | 入口 | 包含内容 |
+| --- | --- | --- |
+| 开始研究 | [main](https://github.com/4v01/consumer-intelligence-studio/tree/main) · [启动说明](docs/HOME.md) | 本地工作台、离线依赖、当前分析与报告工具 |
+| 练习导入 | [samples](samples/) | 七组模拟输入，按任务附操作指南 |
+| 查看成品 | [demo/outputs](https://github.com/4v01/consumer-intelligence-studio/tree/demo/outputs) · [下载演示包](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/demo/outputs.zip) | 报告、工作簿、截图和离线验收页 |
+| 复查历史实现 | [legacy/ti-tu](https://github.com/4v01/consumer-intelligence-studio/tree/legacy/ti-tu) | TI/TU 案例脚本、v3 组装器和回归测试，私有输入不随附 |
+
+开发者可查看[代码与验收入口](engine/examples/README.md)。首次拉取只需当前版本时，可以使用以下命令。
+
+```bash
+git clone --depth 1 --single-branch --branch main https://github.com/4v01/consumer-intelligence-studio.git
+```
+
+## 演示精选
+
 [七表联动测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.xlsx?raw=true)　·　[六页演示 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.pptx?raw=true)　·　[产品剪影词云](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Shape.png)
 
 [MKT 工具与计算口径](docs/MARKETING.md)　·　[下载 Sizing 工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sizing.xlsx?raw=true)　·　[词云与规模测算 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-MKT.pptx?raw=true)

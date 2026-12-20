@@ -1,4 +1,4 @@
-"""Build a fully offline MV3 kit. Prepare dependencies with npm ci in examples/ocr."""
+"""Build a fully offline MV3 kit. Prefer local npm assets and fall back to bundled OCR."""
 
 from io import BytesIO
 from pathlib import Path
@@ -46,10 +46,6 @@ def extension():
 
 
 def build():
-    if not MODULES.exists():
-        raise RuntimeError(
-            "Run npm ci --ignore-scripts in examples/ocr before building"
-        )
     KIT.parent.mkdir(exist_ok=True)
     with ZipFile(BytesIO(extension())) as ext, ZipFile(KIT, "w", ZIP_DEFLATED) as kit:
         for name in ext.namelist():

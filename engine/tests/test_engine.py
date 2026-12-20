@@ -46,12 +46,6 @@ def test_export_and_tu_guard(tmp_path):
     assert json.loads((tmp_path/'out/summary.json').read_text())['total']==1
     with pytest.raises(ValueError): ReportExporter().export(replace(d,mode='TU'),tmp_path/'tu',p)
 
-def test_ti_regression():
-    p=Path(__file__).parents[1]; source=p/'case/source/AC Quiz(1).xlsx'
-    if not source.exists(): pytest.skip('Original source workbook not distributed')
-    d=Pipeline([MentionExtractor(),AnnotationClassifier(p/'config/ti_annotations.json')]).run(Reader().read(source));s=Analytics(d).summary()
-    assert (s['total'],s['sentiment'],s['coded'],s['safety'],s['overlap'])==(1000,{-1:540,0:215,1:245},99,92,5)
-
 def test_compare_and_supervised():
     d=Dataset((post(2,text='触控屏幕失灵无法操作'),post(3,text='购买价格过高')))
     class Stub(SentimentProvider):

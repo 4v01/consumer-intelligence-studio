@@ -31,3 +31,15 @@ def test_safe_failure_history(tmp_path):
         m.run_once()
     assert len(m.recent) == 10
     assert "OperationalError" in m.last and "/private" not in str(m.recent)
+
+
+def test_crawler_keys_distinguish_post_and_checkpoint():
+    from consumer_intelligence.crawler import job
+    from consumer_intelligence.monitor import task_key
+
+    url = "https://www.xiaohongshu.com/explore/"
+    a = job("项目", url + "a" * 24, "comments")
+    b = job("项目", url + "b" * 24, "comments")
+    assert task_key(a) != task_key(b)
+    assert task_key(a) != task_key(dict(a, start="next"))
+    assert task_key(a) == task_key(dict(a, depth=3))

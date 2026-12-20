@@ -1,3 +1,0 @@
-# Preserve the bytes checked by the frozen report manifests on every OS.
-engine/case/report/catalog.json text eol=lf
-engine/examples/build_report_assets.py text eol=lf

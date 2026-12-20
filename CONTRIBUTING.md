@@ -13,6 +13,6 @@ python -m pip install -e '.[test,report,browser]'
 python -m pytest -q tests
 ```
 
-安装系统 Chromium 后可运行 `python examples/check_tracker.py` 与 `python examples/check_pulse.py`。两项均使用临时数据目录。旧版案例回归测试需要未分发的研究样本，缺失时跳过。请勿为运行它们而上传真实案例。
+安装系统 Chromium 后可运行 `python examples/check_tracker.py` 与 `python examples/check_pulse.py`。两项均使用临时数据目录。历史案例回归测试保留在 legacy/ti-tu，缺少私有输入时会跳过。请勿为运行它们而上传真实案例。
 
 公开可读不等同于授予开源许可。仓库尚未对原创部分指定统一开源许可证。第三方组件按各自许可使用，详见[致谢](ACKNOWLEDGMENTS.md)。
