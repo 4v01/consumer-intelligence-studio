@@ -1,5 +1,7 @@
 # Consumer Intelligence Studio
 
+> **历史归档 · TI / TU**　日常使用请回到 [main](https://github.com/4v01/consumer-intelligence-studio/tree/main)。此分支保留旧案例流程、v3 报告组装器和原生 PPT 导出。历史工作簿与私有母版不随代码分发。可在 engine 下运行 `python -m pytest tests/test_native_contract.py` 验证合成样本导出。
+
 ![Consumer Intelligence Studio](docs/studio.svg)
 
 **在本机完成社媒研究，从一条评论追溯到可复核的 Excel 和可编辑的 PowerPoint。**
