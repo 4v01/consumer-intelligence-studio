@@ -1,5 +1,7 @@
 # 第一次使用 Studio
 
+**1.23.1 新增图解**　[自己判断、交给 GPT 或 Gemini、用本机模型，应该点哪里？](docs/SENTIMENT.md) 旧教学包里的整批回传仍可使用。
+
 **第一次打开，请先[下载完整教学包（ZIP，约 5.7 MB）](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Studio-Lessons.zip)。** 里面有 22 页图解、可放大截图的离线网页、练习表、两份参考答案和评论变化练习。软件需要另装，教学包里没有安装程序。
 
 1. 在 Mac 上点屏幕下方的蓝白笑脸，打开「访达」→「下载」。双击 Studio-Lessons.zip。Windows 请右键点击，选择「全部解压」。
