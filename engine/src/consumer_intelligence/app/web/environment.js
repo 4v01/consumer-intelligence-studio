@@ -41,6 +41,31 @@ function display(data) {
     card.textContent = name;
     detail.textContent = data[key] ? yes : no;
     card.append(detail);
+    if (!data[key] && key !== "sqlite") {
+      const how = document.createElement("button");
+      how.textContent = key === "searxng" ? "去配置" : "如何启用";
+      how.onclick = () => {
+        if (key === "searxng") {
+          byId("sxBase").focus();
+          return;
+        }
+        const help = byId("pluginHelp");
+        const [code, extra] = {
+          playwright: [1, "browser"],
+          umap: [2, "projection"],
+          ahocorasick_rs: [3, "fast"],
+          sentence_transformers: [4, "embedding"],
+        }[key];
+        help.textContent =
+          name +
+          " · Mac 源码版双击 Studio-Tools.command，输入 " +
+          code +
+          " 并重启。其他源码环境在 engine 虚拟环境运行 python -m pip install -e '.[" +
+          extra +
+          "]'。桌面打包版不能直接加载源码环境的插件。";
+      };
+      card.append(how);
+    }
     cards.append(card);
   }
 }
@@ -93,13 +118,17 @@ byId("sxFind").onclick = () =>
     reset();
     if (byId("sxBase").value.trim()) throw Error("请先保存实例地址");
     status.textContent = "正在查询实例…";
-    const rows = await request({
+    const { results: rows, unavailable } = await request({
       action: "search",
       category: byId("sxCategory").value,
       query: byId("sxQuery").value,
     });
     show(rows);
-    status.textContent = "已连接 · " + rows.length + " 条候选，尚未写入。";
+    status.textContent =
+      "已连接 · " +
+      rows.length +
+      " 条候选，尚未写入。" +
+      (unavailable ? unavailable + " 个上游引擎未响应，覆盖可能不完整。" : "");
   });
 byId("sxQuery").oninput = byId("sxCategory").onchange = () => {
   reset();

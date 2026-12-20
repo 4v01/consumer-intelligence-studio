@@ -10,10 +10,23 @@ import urllib.request
 
 
 def run():
+    import os
+
+    for stream in ("stdout", "stderr"):
+        if getattr(sys, stream) is None:
+            setattr(sys, stream, open(os.devnull, "w"))
     from consumer_intelligence.app.workspace import serve
     import webview
 
-    with serve(Path.home() / ".consumer-studio", 8766) as server:
+    from tempfile import TemporaryDirectory
+    from contextlib import nullcontext
+
+    folder = (
+        TemporaryDirectory()
+        if "--smoke" in sys.argv
+        else nullcontext(Path.home() / ".consumer-studio")
+    )
+    with folder as root, serve(Path(root), 8766) as server:
         url = f"http://127.0.0.1:{server.server_port}"
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -28,14 +41,24 @@ def run():
             else:
                 raise RuntimeError("本地数据库未就绪，请检查个人目录空间和权限")
             if "--smoke" in sys.argv:
-                with urllib.request.urlopen(url + "/home.js", timeout=5) as r:
-                    assert r.status == 200
+                for path in ("/home.js", "/lab", "/echarts.min.js", "/collector.zip"):
+                    with urllib.request.urlopen(url + path, timeout=20) as r:
+                        if r.status != 200 or not r.read(1):
+                            raise RuntimeError("缺少资源 " + path)
+                request = urllib.request.Request(
+                    url + "/upload",
+                    data=b'{"demo":"tracker"}',
+                    headers={"Content-Type": "application/json", "Origin": url},
+                )
+                with urllib.request.urlopen(request, timeout=30) as r:
+                    if not json.load(r)["sid"]:
+                        raise RuntimeError("模拟季报导入失败")
                 return
             webview.settings["ALLOW_DOWNLOADS"] = True
             webview.create_window(
                 "Consumer Intelligence Studio", url, width=1280, height=840
             )
-            webview.start()
+            webview.start(private_mode=False)
         finally:
             server.shutdown()
 

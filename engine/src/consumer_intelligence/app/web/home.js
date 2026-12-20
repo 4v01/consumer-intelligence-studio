@@ -355,6 +355,18 @@ prices();
 $("refreshPrices").onclick = () => prices(true);
 $("startStudy").onclick = () => start();
 $("startCollect").onclick = collectPanel;
+$("practice").onclick = async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const sample = await api("upload", { demo: "tracker" });
+    localStorage.lastProject = sample.name;
+    sessionStorage.practiceSid = sample.sid;
+    location.assign("/lab#charts");
+  } finally {
+    button.disabled = false;
+  }
+};
 function collectPanel() {
   modal(
     "采集 · 小红书与抖音",

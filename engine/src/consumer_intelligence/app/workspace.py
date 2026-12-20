@@ -288,6 +288,13 @@ def download(db, sid, kind, run, version=0):
 
 
 def upload(db, request):
+    if request.get("demo") == "tracker":
+        name = "珠宝季报 · 344 条模拟数据"
+        rows = feeds.parse(
+            (SAMPLES / "tracker-demo.jsonl").read_bytes(), {"format": "jsonl"}
+        )
+        mapping = {k: k for k in sorted(feeds.FIELDS) if any(k in r for r in rows)}
+        return dict(name=name, sid=feeds.ingest_rows(db, name, rows, mapping))
     if request.get("demo"):
         return wh.ingest(db, "SOINLOVE · 模拟研究", SAMPLES / "soinlove_demo.csv")
     raw = io.BytesIO(base64.b64decode(request["file"], validate=True))
@@ -355,7 +362,10 @@ class Handler(BaseHTTPRequestHandler):
                 if req.get("action") == "search":
                     return self.send(
                         searxng.search(
-                            health.configured(folder), req["query"], req["category"]
+                            health.configured(folder),
+                            req["query"],
+                            req["category"],
+                            diagnostics=True,
                         )
                     )
                 if req.get("action") == "enqueue":

@@ -1110,6 +1110,16 @@
         }[location.hash] ??
           0),
     );
-    load().then(() => resumeTool(true));
+    load().then(() => {
+      const sid=sessionStorage.practiceSid;
+      sessionStorage.removeItem("practiceSid");
+      if(sid && sid===$("sid").value && tab===5){
+        $("plotGroup").value="季度追踪";
+        $("plotGroup").onchange();
+        $("chartList").querySelector("button:not([hidden])")?.click();
+        notifyStudio("模拟季报 · 先核对 2026 Q2 的 86 篇主帖，再点「单图 PPTX」试导出。");
+      }
+      resumeTool(true);
+    });
   </script>
 </html>

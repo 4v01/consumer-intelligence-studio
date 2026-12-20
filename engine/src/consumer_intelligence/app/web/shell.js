@@ -838,8 +838,10 @@ function openAssembly(pages, save, library = {}) {
     q("#asmHint").textContent =
       style.parts.find((x) => x[0] === p?.chapter)?.[2] ||
       "请核对本页章节和证据";
-    caption.style.background =
-      delivery.theme(p).tint || style.tint || "#eaf8f2";
+    caption.style.setProperty(
+      "--caption-tint",
+      delivery.theme(p).tint || style.tint || "#eaf8f2",
+    );
     q(".asmPage img").style.gridRow = !p?.kind && style.lead ? "5" : "auto";
     q("#asmSource").style.gridRow = !p?.kind && style.footnote ? "5" : "auto";
     box.style.setProperty(

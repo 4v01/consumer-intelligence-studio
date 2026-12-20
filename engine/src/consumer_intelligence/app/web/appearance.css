@@ -276,3 +276,86 @@ body #toast {
 [data-mode="dark"] #healthSummary {
   color: #98dec8;
 }
+[data-mode="dark"]
+  body
+  dialog.assembly
+  :is(header, footer, .asmPage, .researchBar, #asmStory, #asmAdvice, #asmMeta),
+[data-mode="dark"]
+  body
+  :is(#workbook, #marketTools)
+  :is(
+    .wbbody,
+    .wbbar,
+    .wbmain,
+    aside,
+    .wbgrid,
+    .wbline,
+    .mtTop,
+    .mtBody,
+    section
+  ) {
+  background: #172732;
+  color: #dbe9f2;
+  border-color: #374e5f;
+}
+[data-mode="dark"]
+  body
+  dialog:is(.assembly, #workbook, #marketTools)
+  :is(
+    input:not([type="color"]),
+    select,
+    textarea,
+    button:not(:hover, :disabled, #asmSave, #asmBuild, #wbSave),
+    th
+  ) {
+  background: #243947;
+  color: #edf6fa;
+  border-color: #415969;
+}
+[data-mode="dark"]
+  body
+  dialog:is(.assembly, #workbook, #marketTools)
+  :is(small, label, .tag, .eyebrow) {
+  color: #c2d9e7;
+}
+[data-mode="dark"] body dialog.assembly .asmPage textarea {
+  background: #1a4141;
+}
+[data-mode="dark"] body dialog.assembly button:disabled {
+  opacity: 0.55;
+}
+[data-mode="dark"] body :is(.lensPanel strong, #chartList h3, #lensStatus) {
+  color: #b2dfdb;
+}
+[data-mode="dark"] body dialog:is(#workbook, #marketTools) {
+  background: #111f28;
+  color: #d8e8ef;
+}
+.assembly .asmPage > textarea {
+  background: var(--caption-tint, #eaf8f2);
+}
+[data-mode="dark"] body dialog.assembly .asmPage > textarea {
+  background: #18403f;
+  color: #e5f6ef;
+}
+[data-mode="dark"]
+  body
+  dialog.assembly
+  :is(#asmTheme, #asmBrand, #asmPart, #asmStyle, #asmCharts, #asmQuestion) {
+  color: #f1f6fc;
+  background: #243947;
+}
+[data-mode="dark"] body :is(#workbook, #marketTools) :is(strong, h2, h3, b) {
+  color: #b8e7dd;
+}
+#pluginCards button {
+  display: block;
+  margin-top: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+#pluginHelp:not(:empty) {
+  padding: 12px 16px;
+  border-left: 3px solid #59ad94;
+  background: #81b5c317;
+}

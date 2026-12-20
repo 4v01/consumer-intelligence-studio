@@ -41,6 +41,8 @@ def normalize(row):
     if u.scheme not in ("https", "http") or not u.hostname or u.username is not None:
         return
     host = u.hostname.lower()
+    if ":" in host:
+        host = f"[{host}]"
     port = u.port
     if port and port != (443 if u.scheme == "https" else 80):
         host += f":{port}"
@@ -78,7 +80,7 @@ def normalize(row):
     )
 
 
-def search(base, query, category="general"):
+def search(base, query, category="general", *, diagnostics=False):
     if not 1 <= len(query.strip()) <= 200 or category not in ("general", "news"):
         raise ValueError("请输入 1–200 字关键词，选择网页或新闻")
     url = (
@@ -91,7 +93,9 @@ def search(base, query, category="general"):
             raw = res.read(2_000_001)
         if len(raw) > 2_000_000:
             raise ValueError
-        rows = json.loads(raw)["results"]
+        payload = json.loads(raw)
+        rows = payload["results"]
+        unavailable = len(payload.get("unresponsive_engines") or [])
         if not isinstance(rows, list):
             raise ValueError
     except HTTPError as exc:
@@ -110,4 +114,7 @@ def search(base, query, category="general"):
             continue
         if hit:
             unique.setdefault((hit["source"], hit["external_id"]), hit)
-    return list(unique.values())[:30]
+    hits = list(unique.values())[:30]
+    if diagnostics:
+        return dict(results=hits, unavailable=unavailable)
+    return hits
