@@ -1,8 +1,29 @@
-# 第一次做季报
+# 第一次使用 Studio
+
+**第一次打开，请先[下载完整教学包（ZIP，约 5.7 MB）](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Studio-Lessons.zip)。** 里面有 22 页图解、可放大截图的离线网页、练习表、两份参考答案和评论变化练习。软件需要另装，教学包里没有安装程序。
+
+1. 在 Mac 上点屏幕下方的蓝白笑脸，打开「访达」→「下载」。双击 Studio-Lessons.zip。Windows 请右键点击，选择「全部解压」。
+2. 打开解压出来的文件夹，先读 **00-先看我.txt**。双击 **Studio-Guide.pdf** 逐页看，或双击 **Start-Here.html** 在浏览器选章节。点图放大，再点一次收起。
+3. 还没有软件，从第 02 节开始。已看到湖景首页，从第 05 节开始。第一课只用 **Practice.xlsx**，第 10 节做出一页 PPT 就可以收工。
+
+**不想下载整包？** [直接在线读图文教程](docs/FIRST_DAY.md)　·　[单独下载 PDF](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Studio-Guide.pdf)　·　[只取 5 条练习表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Practice.xlsx)
+
+| 今天要完成的事 | 打开教程里的哪一节 | 做完会看到什么 |
+|---|---|---|
+| 安装、找到文件、第一次打开 | 02–05 | 湖景首页与练习表 |
+| 导入两张表、判断反话、出第一份报告 | 06–10 | 5 条评论，2 条负面，[参考 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Practice-Report.pptx) |
+| 导入公司文件或从季度大表抽样 | 11–12 | 能追溯来源批次的独立项目 |
+| 做季度图、多页报告与 Excel | 13–15 | 344 篇模拟主帖，[参考工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Practice-Tracker.xlsx) |
+| 选择 GPT 入口、看风向、记下研究假设 | 16–18 | 能回查的版本、快照和研究卡片 |
+| 备份、退出、排查报错 | 19–21 | 找回上次进度，知道如何安全求助 |
+
+---
+
+## 熟悉以后用这张速查表
 
 先用模拟数据跑一页，再决定哪些组件值得安装。已有公司评论表，或想记下一个关于金价、天气的假设，可直接看[多表导入与研究看板](docs/VOLUME_RADAR.md)。
 
-## 打开工作台
+### 打开工作台
 
 - **Mac 源码版**　下载并完整解压 [main ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)，安装 [Python 3.12](https://www.python.org/downloads/macos/)，双击根目录的 `Start-Studio.command`。首次联网准备基础依赖需要一点时间。浏览器自动打开后保留启动窗口，用完按 Control+C。
 - **桌面测试版**　在 [Desktop builds](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/desktop.yml) 选成功的运行记录，登录 GitHub 后到 Artifacts 下载对应系统的压缩包。Mac 解压后打开 DMG，把 Studio 拖到应用程序。Windows 解压两层，在 Studio 文件夹内运行 Studio.exe，保留旁边的依赖目录。测试构件有保留期限，未做正式签名、公证或公司设备兼容认证。系统拦截时改用源码版或联系 IT，不要关闭系统防护。

@@ -9,7 +9,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-46637A)
 ![Local First](https://img.shields.io/badge/Local--First-176C59)
 
-[第一次使用](USER.md)　·　[下载源码](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[桌面测试构建](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/desktop.yml)　·　[模拟报告 PDF](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Lens-ML.pdf)
+[第一次使用](USER.md)　·　[图解教学包与练习](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/e394c92ba4b29d39d561307ca484c07ab29925f9/tutorial/Studio-Lessons.zip)　·　[下载源码](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[桌面测试构建](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/desktop.yml)　·　[模拟报告 PDF](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Lens-ML.pdf)
 
 ![湖畔首页，含模拟季报入口和本机连接状态](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/hero.png)
 
