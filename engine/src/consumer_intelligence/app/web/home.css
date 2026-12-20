@@ -372,3 +372,8 @@ dialog {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.sentWays button {display:grid;gap:.45rem;text-align:left;padding:16px;white-space:normal}
+.sentWays small {color:inherit;opacity:.88}
+#sentStats,#sentTip,#sentETA {font-size:14px;line-height:1.7}
+#sentPick,#sentCSV{max-width:100%}
+#sentModel[hidden],#sentFiles[hidden]{display:none}

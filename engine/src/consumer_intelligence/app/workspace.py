@@ -1,7 +1,7 @@
 """Local Studio home and research exchange."""
 
 import errno
-from . import health, discover
+from . import health, discover, sentiment
 from .. import searxng, volume, signals
 import uuid, re, shutil
 import argparse, base64, io, json, zipfile
@@ -38,14 +38,14 @@ from .build_quick_delivery import build_deck, render_quick
 
 from .paths import ROOT, DOCS, SAMPLES, WEB
 
-FIELDS = "row_id source pub_time relevance content_type label sentiment_c positive_quote negative_quote reason aspects motives motive_quote switch_from switch_to switch_stage duplicate_of review".split()
+FIELDS = sentiment.FIELDS
 # New warehouse metadata must never enter the external review package by default.
 PACKAGE_FIELDS = (
     "row_id source pub_time headline content record_kind cover_text cover_method "
     "account_signal source_signal source_evidence source_hold auto_isolate "
     "signal_note signal_evidence semantic_hold"
 ).split()
-CODES = {"Positive": "1", "Negative": "-1", "Neutral": "0", "Mixed": "", "Unclear": ""}
+CODES = sentiment.CODES
 
 
 def open_db(folder):
@@ -57,6 +57,7 @@ def open_db(folder):
     fieldwork.schema(db)
     feeds.schema(db)
     campaign.schema(db)
+    sentiment.schema(db)
     volume.schema(db)
     signals.schema(db)
     excel_review.schema(db)
@@ -129,7 +130,18 @@ def samples(db, cache=None):
             "SELECT project FROM volume_import WHERE sample_id IS NOT NULL GROUP BY project HAVING sum(total)>50000"
         )
     }
+    providers = dict(db.execute("SELECT run,provider FROM sentiment_run"))
     for item in items:
+        if item["versions"]:
+            item["providers"] = {
+                v: providers[int(v)]
+                for v in item["versions"].split(",")
+                if int(v) in providers
+            }
+            if item["run"] in providers:
+                item["target"] = db.execute(
+                    "SELECT target FROM sentiment_run WHERE run=?", (item["run"],)
+                ).fetchone()[0]
         if item["name"] in big:
             item.update(large=True, consumer_negative=item["negative"])
             continue
@@ -191,7 +203,7 @@ def package(data):
         )
         z.writestr(
             "02_Prompt.txt",
-            guide.split("```text")[1].split("```")[0]
+            guide.split("```text")[1].split("```")[0].replace("{{TARGET}}", "SOINLOVE")
             + "\n严格保留 row_id。review 仅填 1（待复核）或 0。relevance 仅填相关、无关、不确定。",
         )
         z.writestr("03_Output_Template.csv", csv(pd.DataFrame(columns=FIELDS)))
@@ -291,10 +303,17 @@ def download(db, sid, kind, run, version=0):
         snapshot = raw_snapshot(path)
         if kind == "snapshot":
             return snapshot
+        via = (
+            "情感复验"
+            if db.execute("SELECT 1 FROM sentiment_run WHERE run=?", (run,)).fetchone()
+            else "GPT 回传"
+        )
         if kind == "dashboard":
-            return render_quick(snapshot, workspace=(sid, run, version)).encode()
+            return render_quick(
+                snapshot, workspace=(sid, run, version), via=via
+            ).encode()
         deck = path.with_suffix(".pptx")
-        build_deck(snapshot, deck, review_run=run, manual=version)
+        build_deck(snapshot, deck, review_run=run, manual=version, via=via)
         return deck.read_bytes()
 
 
@@ -317,10 +336,16 @@ def upload(db, request):
         sid = request["sid"]
         pending = validate(records(db, sid), frame)
         with db:
-            db.execute(
+            db.execute("BEGIN IMMEDIATE")
+            current = db.execute(
+                "SELECT coalesce(max(id),0) FROM external_review WHERE sample_id=?",
+                (sid,),
+            ).fetchone()[0]
+            new = db.execute(
                 "INSERT INTO external_review(sample_id,results,pending) VALUES(?,?,?)",
                 (sid, frame[FIELDS].to_json(orient="records"), pending),
-            )
+            ).lastrowid
+            sentiment.inherit_manual(db, sid, current, new)
         return sid
     if "mapping" not in request:
         return feeds.preview(parsed)
@@ -413,6 +438,15 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/guided":
                 return self.send(self.server.guided.control(req))
             with closing(open_db(folder)) as db:
+                if path == "/sentiment":
+                    result = sentiment.handle(
+                        db, folder, req, download, records, validate
+                    )
+                    if isinstance(result, tuple):
+                        return self.send(
+                            result[0], "application/octet-stream", name=result[1]
+                        )
+                    return self.send(result)
                 if path == "/signals":
                     return self.send(signals.handle(db, folder, req))
                 if path == "/research-index":
@@ -561,6 +595,7 @@ class Handler(BaseHTTPRequestHandler):
             "/shell.css",
             "/home.css",
             "/home.js",
+            "/sentiment.js",
             "/volume.js",
             "/radar.js",
             "/radar.css",

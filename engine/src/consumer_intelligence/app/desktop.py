@@ -42,9 +42,14 @@ def run():
                 raise RuntimeError("本地数据库未就绪，请检查个人目录空间和权限")
             if "--smoke" in sys.argv:
                 import python_calamine  # ensure the optional Rust reader is bundled
+                from consumer_intelligence.app.paths import ROOT
+                from consumer_intelligence.prompt_registry import PromptSpec
+
+                PromptSpec.load(ROOT / "config/prompts/sentiment.v1.2.json")
 
                 for path in (
                     "/home.js",
+                    "/sentiment.js",
                     "/volume.js",
                     "/radar.js",
                     "/radar.css",

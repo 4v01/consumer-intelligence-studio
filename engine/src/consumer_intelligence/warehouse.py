@@ -324,6 +324,10 @@ def main():
     model.add_argument("model")
     model.add_argument("revision")
     model.add_argument("--local", action="store_true")
+    model.add_argument(
+        "--base-url",
+        help="OpenAI-compatible /v1 endpoint. Use --local for loopback without credentials.",
+    )
     out = commands.add_parser("export")
     out.add_argument("sample", type=int)
     out.add_argument("output", type=Path)
@@ -348,7 +352,9 @@ def main():
                 )
         elif a.action == "analyze":
             spec = PromptSpec.load("config/prompts/sentiment.v1.2.json")
-            provider = openai_provider(a.model, a.revision, local=a.local)
+            provider = openai_provider(
+                a.model, a.revision, local=a.local, base_url=a.base_url
+            )
             print("run", analyze(db, a.sample, a.target, provider, spec))
         elif a.action == "export":
             print(export(db, a.sample, a.output, a.run))

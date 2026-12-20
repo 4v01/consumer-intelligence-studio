@@ -11,6 +11,7 @@ class StudioBuild(build_py):
         target = Path(self.build_lib) / "consumer_intelligence/app/bundle"
         for glob in (
             "third_party/*",
+            "config/prompts/sentiment.v1.2.json",
             "examples/collector/*.js",
             "examples/collector/*.html",
             "examples/collector/manifest.json",

@@ -66,7 +66,7 @@ function render() {
     const desc = latest.manual
       ? "人工复核 #" + latest.manual + " · 待复核 " + latest.pending + " 条"
       : latest.run
-        ? "GPT 回传 · 负面 " +
+        ? "分析版本 · 负面 " +
           latest.consumer_negative +
           " 条，待复核 " +
           latest.pending +
@@ -237,6 +237,7 @@ async function detail(id, version) {
   modal(
     i.name,
     `<p>批次 #${id} · ${i.count} 条 · 此批次的原始记录始终保留 ${i.archive ? '<a href="/original?id=' + id + '">原字段与映射 JSON ↓</a> <button onclick="openPivot(' + id + ')">自定义字段统计</button>' : ""}</p>
+<article><b>情感分析</b><p>只处理未决和有风险的记录，保留最新版本的人工判断。</p><button id="routeSentiment" class="dark">选择分析方式</button></article>
 <article><b>01　导出 GPT 分析包</b><p>解压后核对 01 数据，去除敏感内容。仅将允许上传的数据、02 提示词和 03 模板交给 GPT。分析其他品牌时请先替换 SOINLOVE。</p><a href="/package?id=${id}">下载 ZIP ↓</a></article>
 <article><b>02　回传与校验</b><p>选择按模板生成的 CSV。保留行号，review 填 0 或 1。系统核对证据和标签，成功后创建新版本。</p><input aria-label="回传 CSV" type="file" accept=".csv" onchange="review(${id},this)"></article>
 <article><b>03　复核与交付</b><p><select aria-label="结果版本" onchange="detail(${id},+this.value)"><option value="0">原始标签</option>${(
@@ -246,12 +247,14 @@ async function detail(id, version) {
       .filter(Boolean)
       .map(
         (v) =>
-          `<option value="${v}" ${+v === run ? "selected" : ""}>GPT 回传 #${v}</option>`,
+          `<option value="${v}" ${+v === run ? "selected" : ""}>${esc(i.providers?.[v] || "GPT 回传")} #${v}</option>`,
       )
       .join(
         "",
       )}</select></p><div class="group"><button onclick="openReview(${id},${run})">人工复核</button><span id="report" class="group"></span></div><p id="notice" role="status">正在核对版本…</p></article>`,
   );
+  $("routeSentiment").onclick = async () =>
+    (await import("/sentiment.js")).startReview(i);
   const notice = $("notice");
   try {
     const status = await api("review-status", { sid: id, run });
@@ -572,7 +575,7 @@ async function openReview(sid, run, prior) {
   const pending = q.rows.findIndex((r) => r.verdict === "pending");
   modal(
     "人工复核 · 批次 #" + sid,
-    `<div class="row"><small>${run ? "GPT #" + run : "原始标签"}　/　共 ${q.rows.length} 条　/　待复核 ${q.rows.filter((r) => r.verdict === "pending").length} 条　/　排除 ${q.rows.filter((r) => r.verdict === "exclude").length} 条</small><label>复核人<input id="who" value="${esc(operator)}" placeholder="请署名" oninput="operator=this.value"></label></div>
+    `<div class="row"><small>${run ? "分析 #" + run : "原始标签"}　/　共 ${q.rows.length} 条　/　待复核 ${q.rows.filter((r) => r.verdict === "pending").length} 条　/　排除 ${q.rows.filter((r) => r.verdict === "exclude").length} 条</small><label>复核人<input id="who" value="${esc(operator)}" placeholder="请署名" oninput="operator=this.value"></label></div>
  <article><b>消费者口径</b>　已纳入 ${q.rows.filter((r) => !["pending", "exclude"].includes(r.verdict)).length} 条　·　来源待核 ${q.rows.filter((r) => r.source_hold && r.verdict === "pending").length} 条　·　账号隔离 ${q.rows.filter((r) => r.auto_isolate && r.verdict === "exclude").length} 条
  <p>品牌同名和疑似门店账号默认隔离，可在下方改判。活动话题、推广措辞只提示复核。未见线索不代表已核实消费者身份。</p>
  <div class="group">${q.rows
@@ -610,7 +613,7 @@ function focusRow(index) {
  <p>${esc(r.record_kind || "主帖")}　<b>${esc(r.source_signal)}</b>　${esc(r.source_evidence || "")}　${r.auto_isolate ? "" : esc(r.account_signal || "无账号信息")}</p>
  ${r.signal_note ? `<p><b>语义与经营线索</b>　${esc(r.signal_note)}<br>命中　${esc(r.signal_evidence)}</p>` : ""}
  <div class="quote" id="quote">${esc([r.headline, r.content].filter(Boolean).join("\n"))}</div>
- <small>原始 · ${words[r.original]}　${r.label ? "GPT · " + esc(r.label) + "　" + esc(r.reason) : ""}</small>
+ <small>原始 · ${words[r.original]}　${r.label ? "分析 · " + esc(r.label) + "　" + esc(r.reason) : ""}</small>
  ${r.label ? `<p>模型证据　${esc([r.positive_quote, r.negative_quote].filter(Boolean).join(" / ") || "无")}</p>` : ""}
  <div class="group"><button onclick="focusRow(${index - 1})" ${index === 0 ? "disabled" : ""}>上一条</button><small>${index + 1} / ${desk.rows.length}</small><button onclick="focusRow(${index + 1})" ${index === desk.rows.length - 1 ? "disabled" : ""}>下一条</button><button onclick="jump()">下一条待复核</button></div></article>
  <div class="group" style="margin-bottom:12px">${["1", "0", "-1", "exclude", "pending"].map((v) => `<label class="vote"><input type="radio" name="vote" value="${v}" ${v === r.verdict ? "checked" : ""}>${words[v]}</label>`).join("")}</div>
@@ -827,7 +830,7 @@ async function exploreProject() {
       )
       .join("")}</div>
         <article><h2>营销影响敏感性</h2>
-        <p>仅统计主帖文字中命中品牌词的作品。仅在评论出现的线索另行核对。前三行用同一批原始或 GPT 标签比较筛选影响，最后一行按当前复核状态计算。百分比分母为有三分类标签的作品数。</p>
+        <p>仅统计主帖文字中命中品牌词的作品。仅在评论出现的线索另行核对。前三行用同一批原始或分析标签比较筛选影响，最后一行按当前复核状态计算。百分比分母为有三分类标签的作品数。</p>
         ${table(["范围", "作品", "已标注", "正面", "中性", "负面"], matrix)}
         <small>第三行同时剔除活动话题等弱线索，可能误伤普通消费者。仅用于观察统计对筛选口径的敏感程度。</small></article>
         <article><h2>评论里的新增线索</h2><p>共 ${d.unknown} 篇缺少可对照的主帖文字。使用项目内作品对应的全库最新评论快照（${d.indexed ? "本地全文索引" : "逐条匹配"}），每条评论仅计一次。评论提及不代表主帖作者评价了品牌。</p>
