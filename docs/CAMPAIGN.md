@@ -27,7 +27,7 @@
 
 默认关闭。在「后台采集」点击立即扫描或开启每 15 分钟扫描。工作台服务运行时可以关闭网页。停止服务或电脑休眠会暂停，开启状态保存在本地，下次启动继续。点击「刷新任务与项目」加载新增项目。每个来源每轮读取一次，失败留待下一轮，不会修改原文件。
 
-- 将已写完的 UTF-8 CSV、JSON、JSONL 或 XLSX 移入默认目录 ~/.consumer-studio/inbox/。例如「七夕__20250820.jsonl」归到「七夕」。标准列至少有 source、external_id 和 content 或 headline。时间用 pub_time。评论沿用原帖编号并填 comment_id，可选 parent_id。作者用 author_id。更多说明见 [字段约定](DISCOVERY.md)。单文件最多 16 MB、10 万行。同项目相同格式、映射与文件内容会跳过。
+- 将已写完的 UTF-8 CSV、JSON、JSONL 或 XLSX 移入默认目录 ~/.consumer-studio/inbox/。例如「七夕__20250820.jsonl」归到「七夕」。标准列至少有 source、external_id 和 content 或 headline。时间用 pub_time。评论沿用原帖编号并填 comment_id，可选 parent_id。作者用 author_id。更多说明见 [字段约定](DISCOVERY.md)。普通 JSON 和远程响应仍受 16 MB 与普通解析限制。收件箱内 Excel 和大型 CSV / JSONL 使用[分块导入](VOLUME_RADAR.md)，只自动映射标准字段。同项目相同格式、映射与文件内容会跳过。
 - 若有授权的 HTTPS JSON 导出接口，可在默认目录 ~/.consumer-studio/sources.json 保存如下配置。接口返回数组或含 rows、data 数组的对象。标准字段可省略 mapping。token_env 填工作台启动环境中的令牌变量名，无需鉴权时删除该项。仅使用本人核验的来源和配置，不把令牌放进 URL、仓库或数据文件。请求不跟随重定向。接口需自行提供完整快照或增量批次，暂不翻页。
 - 定时功能只接入已有数据流。小红书或抖音网页登录、内容搜索和详情采集仍需相应授权途径。公司数据应留在许可的设备与环境内。
 

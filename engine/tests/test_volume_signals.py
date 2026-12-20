@@ -143,3 +143,97 @@ def test_latest(db):
     assert db.execute(
         "select count(*) from comment_latest where captured like '2026-01-03%'"
     ).fetchone() == (5001,)
+
+
+def test_quote_cache_and_card_reference(db, tmp_path, monkeypatch):
+    def price(*args):
+        return dict(
+            url="https://example.org", stamp="2026-01-01", time=1767225600, price=10
+        )
+
+    monkeypatch.setattr(signals.market, "quote", price)
+    for _ in range(2):
+        signals.price(db, tmp_path, "au", True)
+    signals.handle(db, tmp_path, dict(action="offline", value=True))
+    monkeypatch.setattr(signals.market, "quote", lambda *_: pytest.fail("offline"))
+    assert signals.price(db, tmp_path, "au", True)["price"] == 10
+    assert db.execute("SELECT count(*) FROM signal_snapshot").fetchone() == (1,)
+    with db:
+        ref = signals.save(db, "gamma", "gold", [{"title": "A"}, {"title": "B"}])
+    req = dict(action="add", title="第二个议题", signal_ref=ref, signal_item=1)
+    signals.handle(db, tmp_path, req)
+    with db:
+        signals.save(db, "gamma", "gold", [{"title": "新一轮"}])
+    data = signals.handle(db, tmp_path, {})
+    card = data["cards"][0]
+    saved = next(x for x in data["signals"] if x["id"] == card["signal_ref"])
+    assert saved["items"][card["signal_item"]]["title"] == "B"
+    with pytest.raises(ValueError, match="议题"):
+        signals.handle(db, tmp_path, dict(req, signal_item=2))
+    with pytest.raises(ValueError, match="批次"):
+        signals.handle(db, tmp_path, dict(req, sample_id=999))
+    assert db.execute("SELECT count(*) FROM board_card").fetchone() == (1,)
+
+
+def test_monitor_multisheet_and_fallback(tmp_path, db, monkeypatch):
+    import sys
+    from consumer_intelligence import monitor
+
+    monkeypatch.setitem(sys.modules, "python_calamine", None)
+    inbox = tmp_path / "inbox"
+    inbox.mkdir()
+    with xlsxwriter.Workbook(inbox / "季度__模拟.xlsx") as b:
+        for i in range(3):
+            sh = b.add_worksheet()
+            sh.write_row(0, 0, ["source", "external_id", "comment_id", "content"])
+            sh.write_row(1, 0, ["平台", "a", str(i), "模拟"])
+        sh.hide()
+    for _ in range(2):
+        monitor.scan(db, tmp_path)
+    assert len(samples(db)) == 1 and samples(db)[0]["count"] == 2
+    assert db.execute("SELECT count(*) FROM task_run").fetchone() == (1,)
+
+
+def test_publish_failure_no_partial_sample(tmp_path, db):
+    f = tmp_path / "data.csv"
+    f.write_text("source,external_id,content\ns,1,ok\ns,2,abc", encoding="utf8")
+    import sqlite3
+
+    db.execute(
+        """CREATE TEMP TRIGGER failure BEFORE INSERT ON volume_row WHEN NEW.line=3
+       BEGIN SELECT RAISE(ABORT,'full'); END"""
+    )
+    with pytest.raises(sqlite3.IntegrityError):
+        volume.ingest(db, f, "模拟")
+    for table in (
+        "sample",
+        "item",
+        "observation",
+        "revision",
+        "task_record",
+        "volume_import",
+        "volume_row",
+    ):
+        assert not db.execute(f"SELECT 1 FROM {table}").fetchone()
+    db.execute("DROP TRIGGER failure")
+    assert volume.ingest(db, f, "模拟")["added"] == 2
+
+
+def test_cycle_and_hidden_rejected(db, tmp_path):
+    f = tmp_path / "data.csv"
+    f.write_text(
+        "source,external_id,comment_id,parent_id,content\ns,1,a,b,x\ns,1,b,a,y",
+        encoding="utf8",
+    )
+    with pytest.raises(ValueError, match="循环"):
+        volume.ingest(db, f, "模拟")
+    with pytest.raises(ValueError, match="可见"):
+        volume.ingest(db, f, "模拟", {"隐藏表": {}})
+    assert not samples(db)
+
+
+def test_configurable_similarity_limits():
+    posts = [("重复的模拟内容" * 5, "image")] * 4
+    matches, capped = research.python_match(posts, group_limit=2, pair_limit=1)
+    assert capped and len(matches) == 1
+    assert len(research.python_match(posts, group_limit=4, pair_limit=50)[0]) == 6

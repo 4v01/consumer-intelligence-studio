@@ -8,7 +8,7 @@ python -m pip install -e ".[api,report]"
 
 ## 1. 准备一份小样本
 
-用 UTF-8 CSV 或 Excel 第一张表。把以下模拟内容另存为 demo.csv。长 ID 在 Excel 中必须设为文本，否则可能丢失精度。
+用 UTF-8 CSV 或选择 Excel 工作表。多表操作见[季度数据指南](VOLUME_RADAR.md)。把以下模拟内容另存为 demo.csv。长 ID 在 Excel 中必须设为文本，否则可能丢失精度。
 
 ```csv
 source,external_id,pub_time,content,sentiment_c

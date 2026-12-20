@@ -34,6 +34,12 @@
 | [![七表复核](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Excel-Audit.png)](docs/EXCEL.md) | [![产品剪影词云](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Shape.png)](docs/MARKETING.md) |
 | [七表联动审计 Excel](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Excel-Demo.xlsx) · [选列界面](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/workbook.png) | [剪影与营销图表 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Editable-MKT.pptx) · [市场规模测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Plan.xlsx) |
 
+## 季度数据与研究假设
+
+[合并工作表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/5ab5241880fffc2c95f9950c23f9b89e8a1d79c6/docs/assets/volume.png)　→　[按月汇总与抽样](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/5ab5241880fffc2c95f9950c23f9b89e8a1d79c6/docs/assets/summary.png)　→　[关联研究卡片](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/5ab5241880fffc2c95f9950c23f9b89e8a1d79c6/docs/assets/radar.png)
+
+[操作指南与合成数据压测](docs/VOLUME_RADAR.md)覆盖了百万行入库和汇总。复核和报告使用单独抽取的小样本。外部行情、天气和预测市场仅用于提出假设。
+
 ## 快速开始
 
 1. **打开工作台**　Mac 安装 [Python 3.12](https://www.python.org/downloads/macos/)，完整解压源码，双击 `Start-Studio.command`。首次准备基础依赖需要联网。[Windows 和桌面测试版说明](USER.md)
@@ -54,6 +60,8 @@ Mac 源码版可双击 `Studio-Tools.command`。其他环境按需选择对应�
 
 | 组件 | 用途 |
 | --- | --- |
+| sheets | Rust Excel 读取器，支持 XLS，桌面构建已包含 |
+| lake | 可选 DuckDB 月分区实验，限 Python 接口 |
 | browser | 登录采集需要 Playwright 与 Chrome 或 Chromium |
 | projection | 本地 UMAP 文本投影 |
 | fast | 可选 Rust 词典匹配，未安装时使用 Python |
@@ -66,6 +74,8 @@ Mac 源码版可双击 `Studio-Tools.command`。其他环境按需选择对应�
 
 ```mermaid
 flowchart LR
+  M[行情 / 天气 / 预测市场] --> B[独立快照与假设看板]
+  S -->|转研究卡片| B
   S[SearXNG 预览] -->|选择作品| C[平台采集]
   S -->|选择网页摘要| L[独立线索项目]
   C --> N[归一化与去重]
