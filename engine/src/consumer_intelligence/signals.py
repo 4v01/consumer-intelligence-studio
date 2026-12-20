@@ -27,8 +27,15 @@ def schema(db):
         """CREATE TABLE IF NOT EXISTS signal_snapshot(id INTEGER PRIMARY KEY,kind TEXT,lookup TEXT,observed TEXT,payload TEXT,UNIQUE(kind,lookup,observed))"""
     )
     db.execute(
-        """CREATE TABLE IF NOT EXISTS board_card(id INTEGER PRIMARY KEY,title TEXT NOT NULL,stage INTEGER CHECK(stage BETWEEN 0 AND 3),project_id INTEGER REFERENCES project,sample_id INTEGER REFERENCES sample,signal_ref INTEGER REFERENCES signal_snapshot,report_path TEXT,note TEXT,updated TEXT DEFAULT CURRENT_TIMESTAMP)"""
+        """CREATE TABLE IF NOT EXISTS board_card(id INTEGER PRIMARY KEY,title TEXT NOT NULL,stage INTEGER CHECK(stage BETWEEN 0 AND 3),project_id INTEGER REFERENCES project,sample_id INTEGER REFERENCES sample,signal_ref INTEGER REFERENCES signal_snapshot,report_path TEXT,note TEXT,signal_item INTEGER NOT NULL DEFAULT 0,updated TEXT DEFAULT CURRENT_TIMESTAMP)"""
     )
+
+    if not any(
+        r[1] == "signal_item" for r in db.execute("PRAGMA table_info(board_card)")
+    ):
+        db.execute(
+            "ALTER TABLE board_card ADD COLUMN signal_item INTEGER NOT NULL DEFAULT 0"
+        )
 
 
 def offline(db):
@@ -208,13 +215,13 @@ def cards(db, req):
         pid = r[0]
     if pid and not db.execute("SELECT 1 FROM project WHERE id=?", (pid,)).fetchone():
         raise ValueError("项目不存在")
-    if (
-        ref
-        and not db.execute(
-            "SELECT 1 FROM signal_snapshot WHERE id=?", (ref,)
+    item = int(req.get("signal_item", 0)) if ref else 0
+    if ref:
+        hit = db.execute(
+            "SELECT payload FROM signal_snapshot WHERE id=?", (ref,)
         ).fetchone()
-    ):
-        raise ValueError("快照不存在")
+        if not hit or not 0 <= item < len(json.loads(hit[0])):
+            raise ValueError("快照或议题不存在")
     args = (
         title,
         stage,
@@ -223,16 +230,17 @@ def cards(db, req):
         ref,
         req.get("report_path", ""),
         req.get("note", ""),
+        item,
     )
     if action == "edit":
         if not db.execute(
-            "UPDATE board_card SET title=?,stage=?,project_id=?,sample_id=?,signal_ref=?,report_path=?,note=?,updated=CURRENT_TIMESTAMP WHERE id=?",
+            "UPDATE board_card SET title=?,stage=?,project_id=?,sample_id=?,signal_ref=?,report_path=?,note=?,signal_item=?,updated=CURRENT_TIMESTAMP WHERE id=?",
             (*args, int(req["id"])),
         ).rowcount:
             raise ValueError("卡片不存在")
     else:
         db.execute(
-            "INSERT INTO board_card(title,stage,project_id,sample_id,signal_ref,report_path,note) VALUES(?,?,?,?,?,?,?)",
+            "INSERT INTO board_card(title,stage,project_id,sample_id,signal_ref,report_path,note,signal_item) VALUES(?,?,?,?,?,?,?,?)",
             args,
         )
 

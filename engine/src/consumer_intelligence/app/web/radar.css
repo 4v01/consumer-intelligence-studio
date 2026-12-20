@@ -76,3 +76,75 @@
     grid-template-columns: 1fr;
   }
 }
+#radar {
+  --paper: #111c24;
+  --text: #eff7fa;
+  --subtext: #bcced9;
+  --tint: #20333f;
+  --sea: #9fe1d2;
+  background: var(--paper);
+  color: var(--text);
+}
+[data-mode="light"] #radar {
+  --paper: #fff;
+  --text: #182f40;
+  --subtext: #405866;
+  --tint: #ebf2f5;
+  --sea: #136955;
+}
+#radar #board :is(section, article, h3, b, strong, summary) {
+  color: var(--text);
+}
+#radar #board :is(p, small) {
+  color: var(--subtext);
+}
+#radar #board :is(select, input, button) {
+  background: var(--tint);
+  color: var(--text);
+  border: 1px solid #839eae45;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+#radar #board :is(button:hover, button.dark) {
+  background: var(--sea);
+  color: var(--paper);
+}
+#radar #board button:disabled {
+  opacity: 0.6;
+}
+#radar #board a {
+  display: inline-block;
+  background: transparent;
+  padding: 0 8px 0 0;
+  border: 0;
+  color: var(--sea);
+  font-size: 13px;
+  box-shadow: none;
+}
+#radar #board .lanes a {
+  display: block;
+}
+#radar #board article {
+  box-shadow: none;
+  animation: none;
+}
+#radar #board .lanes article {
+  background: var(--paper);
+}
+#radar #board .lanes section {
+  min-height: 135px;
+}
+#radar #board .observations details {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+#radar #board .observations h3 {
+  margin: 10px 0;
+}
+#radar #board .lanes select {
+  margin-right: 5px;
+}
+#radar #board #notice:empty {
+  display: none;
+}

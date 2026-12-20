@@ -14,10 +14,12 @@ function editor(d, c = {}) {
     stage: lanes.map((v, i) => [i, v]),
     project_id: d.projects,
     sample_id: items.map((i) => [i.id, "#" + i.id + " " + i.name]),
-    signal_ref: d.signals.map((s) => [
-      s.id,
-      "#" + s.id + " " + s.key + " · " + s.stamp.slice(0, 16),
-    ]),
+    signal_ref: d.signals.flatMap((s) =>
+      s.items.map((v, i) => [
+        s.id + "-" + i,
+        "#" + s.id + " " + v.title + " · " + new Date(s.stamp).toLocaleString(),
+      ]),
+    ),
   };
   modal(
     "研究卡片",
@@ -42,10 +44,13 @@ function editor(d, c = {}) {
   );
   for (const k of Object.keys(fields))
     $("bc" + k).value = c[k] ?? (k === "stage" ? 0 : "");
+  if (c.signal_ref)
+    $("bcsignal_ref").value = c.signal_ref + "-" + c.signal_item;
   $("saveCard").onclick = async () => {
     const body = Object.fromEntries(
       Object.keys(fields).map((k) => [k, $("bc" + k).value]),
     );
+    [body.signal_ref, body.signal_item] = body.signal_ref.split("-");
     await draw({ ...body, id: c.id, action: c.id ? "edit" : "add" });
     closeModal();
   };
@@ -53,7 +58,9 @@ function editor(d, c = {}) {
 export async function draw(req = { action: "list" }) {
   const d = await api("signals", req);
   const board = $("board");
-  const vals = d.signals.flatMap((s) => s.items.map((x) => ({ ...x, s })));
+  const vals = d.signals.flatMap((s) =>
+    s.items.map((x, i) => ({ ...x, s, i })),
+  );
   const group = lanes
     .map(
       (name, i) =>
@@ -82,6 +89,8 @@ export async function draw(req = { action: "list" }) {
               (c.signal_ref
                 ? '<a href="#snap' +
                   c.signal_ref +
+                  "-" +
+                  c.signal_item +
                   '">查看快照 #' +
                   c.signal_ref +
                   "</a>"
@@ -112,7 +121,7 @@ export async function draw(req = { action: "list" }) {
       .map(
         (v, i) =>
           "<article " +
-          (i === 0 || vals[i - 1].s !== v.s ? 'id="snap' + v.s.id + '"' : "") +
+          ('id="snap' + v.s.id + "-" + v.i + '"') +
           "><small>#" +
           v.s.id +
           " · " +
@@ -166,6 +175,7 @@ export async function draw(req = { action: "list" }) {
         action: "add",
         title: v.title,
         signal_ref: v.s.id,
+        signal_item: v.i,
         note: v.detail,
       });
     };

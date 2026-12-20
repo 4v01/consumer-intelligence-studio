@@ -60,6 +60,7 @@ with TemporaryDirectory() as tmp, serve(Path(tmp), 0) as srv, sync_playwright() 
     assert "批次 #1" in p.inner_text(".lanes")
     out = ROOT / "build"
     out.mkdir(exist_ok=True)
+    p.wait_for_timeout(450)
     p.locator("#radar").screenshot(path=out / "radar.png")
     assert not errors, errors
     browser.close()

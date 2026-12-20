@@ -267,13 +267,14 @@ def scan(db, folder, errors=None, *, breakdown=None):
             )
 
         try:
+            raw = None
             if file_path and (
                 fmt in ("xlsx", "xls")
                 or (
                     fmt in ("csv", "jsonl", "ndjson")
                     and (
                         file_path.stat().st_size > MAX
-                        or reader().count(b"\n") >= feeds.LIMIT
+                        or (raw := reader()).count(b"\n") >= feeds.LIMIT
                     )
                 )
             ):
@@ -281,9 +282,11 @@ def scan(db, folder, errors=None, *, breakdown=None):
 
                 r = volume.ingest(db, file_path, job["project"])
                 counts["new_batches" if r["added"] else "unchanged_inputs"] += 1
+                if not r["added"]:
+                    return
                 with db:
                     log(
-                        "入库 #" + str(r["sid"]) if r["added"] else "未变化",
+                        "入库 #" + str(r["sid"]),
                         (
                             r["total"],
                             r["posts"],
@@ -294,7 +297,8 @@ def scan(db, folder, errors=None, *, breakdown=None):
                         ),
                     )
                 return
-            raw = reader()
+            if raw is None:
+                raw = reader()
             if len(raw) > MAX:
                 raise ValueError("oversize")
             project = job["project"].strip()
