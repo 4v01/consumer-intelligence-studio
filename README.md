@@ -1,79 +1,91 @@
+<div align="center">
+
 # Consumer Intelligence Studio
 
-![Consumer Intelligence Studio](docs/studio.svg)
+从一条评论追溯到可审计的 Excel 与可编辑的 PPTX，给社媒研究者的本地工作台。
 
-**在本机完成社媒研究，从一条评论追溯到可复核的 Excel 和可编辑的 PowerPoint。**
+[![CI](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
+[![Version](https://img.shields.io/badge/Studio-1.22.0-295863)](engine/pyproject.toml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-46637A)
+![Local First](https://img.shields.io/badge/Local--First-176C59)
 
-[![Public checks](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-403257)
-![Studio 1.21.1](https://img.shields.io/badge/Studio-1.21.1-913E60)
+[第一次使用](USER.md)　·　[下载源码](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[桌面测试构建](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/desktop.yml)　·　[模拟报告 PDF](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Lens-ML.pdf)
 
-[下载当前版本 ZIP](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip)　·　[开始使用](docs/HOME.md)　·　[浏览八页模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pdf)　·　[下载可编辑 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pptx?raw=true)
+![湖畔首页，含模拟季报入口和本机连接状态](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/hero.png)
 
-## 选择需要的内容
+[亮色模式](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/light.png)　·　[研究流程动图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/workflow.gif)　·　[全部演示资产](https://github.com/4v01/consumer-intelligence-studio/tree/demo/outputs)
 
-| 目的 | 入口 | 包含内容 |
-| --- | --- | --- |
-| 开始研究 | [main](https://github.com/4v01/consumer-intelligence-studio/tree/main) · [启动说明](docs/HOME.md) | 本地工作台、离线依赖、当前分析与报告工具 |
-| 练习导入 | [samples](samples/) | 七组模拟输入，按任务附操作指南 |
-| 查看成品 | [demo/outputs](https://github.com/4v01/consumer-intelligence-studio/tree/demo/outputs) · [下载演示包](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/demo/outputs.zip) | 报告、工作簿、截图和离线验收页 |
-| 复查历史实现 | [legacy/ti-tu](https://github.com/4v01/consumer-intelligence-studio/tree/legacy/ti-tu) | TI/TU 案例脚本、v3 组装器和回归测试，私有输入不随附 |
+</div>
 
-开发者可查看[代码与验收入口](engine/examples/README.md)。首次拉取只需当前版本时，可以使用以下命令。
+## 为什么用它
+
+- **保留原始证据**　复采同一篇帖子时记录版本和评论快照。可以回看当时可见的高赞评论，区分新增讨论和旧评论升温。
+- **检查结论是否站得住**　对照平台结构、情感覆盖与营销来源。人工修正保留原结果、理由和复核版本。
+- **让交付物继续可用**　把图表、结论和来源放进项目草稿。常规图表可在 PowerPoint 编辑数据，复杂图形可逐项调整或保留原图。Excel 可逐列追溯规则。
+
+## 效果预览
+
+以下使用合成示例数据。点击图片查看对应工作流。
+
+| 研究与复核 | 报告与交付 |
+|:---:|:---:|
+| [![季度追踪](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/lesson.png)](docs/TRACKER.md) | [![可编辑报告组装](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/assembly.png)](docs/ASSEMBLY.md) |
+| [16 页研究图谱 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Lens-ML.pptx) · [方法与论文](docs/LENS.md) | [可编辑分析页 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Editable.pptx) · [散点和气泡图数据版](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Coordinates.pptx) |
+| [![七表复核](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Excel-Audit.png)](docs/EXCEL.md) | [![产品剪影词云](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Shape.png)](docs/MARKETING.md) |
+| [七表联动审计 Excel](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Excel-Demo.xlsx) · [选列界面](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/docs/assets/workbook.png) | [剪影与营销图表 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Editable-MKT.pptx) · [市场规模测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/d04ffc109df6857d9194f9d82af330bb72e4f60f/delivery/Studio-Plan.xlsx) |
+
+## 快速开始
+
+1. **打开工作台**　Mac 安装 [Python 3.12](https://www.python.org/downloads/macos/)，完整解压源码，双击 `Start-Studio.command`。首次准备基础依赖需要联网。[Windows 和桌面测试版说明](USER.md)
+2. **体验模拟季报**　点首页同名按钮，自动导入 [tracker-demo.jsonl](samples/tracker-demo.jsonl) 的 344 条合成主帖。无需登录、接入爬虫或提供 API 密钥。
+3. **核对后导出**　2026 Q2 主帖 86 篇，上年同期 58 篇，同比增长 48.3%。点「单图 PPTX」，或加入 Deck 后打开「组装报告」。[试做一次增量复采](docs/TRACKER.md)
+
+<details>
+<summary>命令行安装与可选组件</summary>
+
+在 Python 虚拟环境执行以下命令。安装后可以从任意目录启动。使用 `--port 0` 可自动选端口。
 
 ```bash
-git clone --depth 1 --single-branch --branch main https://github.com/4v01/consumer-intelligence-studio.git
+python -m pip install "./engine[report]"
+consumer-studio --open
 ```
 
-## 演示精选
+Mac 源码版可双击 `Studio-Tools.command`。其他环境按需选择对应的安装扩展。
 
-[30 页可编辑分析图表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Editable.pptx)　·　[散点与气泡图数据版](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Coordinates.pptx)　·　[可编辑词云与测算矩阵](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Editable-MKT.pptx)
+| 组件 | 用途 |
+| --- | --- |
+| browser | 登录采集需要 Playwright 与 Chrome 或 Chromium |
+| projection | 本地 UMAP 文本投影 |
+| fast | 可选 Rust 词典匹配，未安装时使用 Python |
+| embedding | 句向量组件，模型需另备 |
+| [SearXNG](docs/SEARXNG.md) | 自备支持 JSON 的实例，在「环境与连接」配置，默认关闭 |
 
-在「图表与报告」里点「单图 PPTX」即可下载当前图表。组装多页时，可以按页保留原图。[查看各类图表的编辑方式](docs/ASSEMBLY.md)
+</details>
 
-[七表联动测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.xlsx?raw=true)　·　[六页演示 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.pptx?raw=true)　·　[产品剪影词云](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Shape.png)
+## 架构与数据流
 
-[MKT 工具与计算口径](docs/MARKETING.md)　·　[下载 Sizing 工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sizing.xlsx?raw=true)　·　[词云与规模测算 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-MKT.pptx?raw=true)
+```mermaid
+flowchart LR
+  S[SearXNG 预览] -->|选择作品| C[平台采集]
+  S -->|选择网页摘要| L[独立线索项目]
+  C --> N[归一化与去重]
+  I[文件与数据库导入] --> N
+  L --> N
+  N --> W[(本机 SQLite)]
+  W --> R[人工复核与研究工具箱]
+  R --> E[审计 Excel]
+  R --> P[可编辑 PPTX]
+```
 
-[逐行修正样例](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Review.xlsx?raw=true)　·　[分类树](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Review-Tree.png)　·　[公式追踪](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Review-Trace.png)
+[采集与导入](docs/COLLECT.md) · [评论研究](docs/COMMENT_STUDY.md) · [活动研究](docs/CAMPAIGN.md) · [营销工具](docs/MARKETING.md) · [数据仓库](docs/WAREHOUSE.md) · [工程审查](docs/ARCHITECTURE.md) · [演示素材](docs/SHOWCASE.md)
 
-[Excel 组装与复核](docs/EXCEL.md)　·　[下载七表联动样例](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Demo.xlsx?raw=true)　·　[查看规则冲突截图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Audit.png)
+## 路线图与边界
 
-## 先试一个研究问题
+下一步优先验证真实授权下的字段覆盖和增量采集，补足跨平台桌面交互验收，并逐步拆分图表编辑器。当前桌面构件来自 GitHub Actions，有保留期限，尚未正式签名发行。
 
-> 本季声量增长由哪些平台驱动？
+- 这是单人本机工具。行情按点击刷新。搜索、外部模型和授权采集可能联网，使用前确认数据权限。搜索摘要不能替代原文或代表全网声量。
+- 五平台详情与评论适配依赖独立的 Crawler 服务和相应授权。不同平台的可见范围受登录、排序与折叠影响。
+- 主分支放运行代码和必要资源，演示输出放在独立分支。[历史实现](https://github.com/4v01/consumer-intelligence-studio/tree/legacy/ti-tu)与旧提交不作为当前示例分发。
+- **公开可见不代表授予统一开源许可。** 示例使用合成数据，第三方代码、媒体及服务分别遵循其原有条款。
 
-用[合成样本](samples/tracker-demo.jsonl)跑一次季报。两个平台的去重主帖从 58 篇增加到 86 篇，其中小红书增加 15 篇，抖音增加 13 篇。这个拆分可以解释样本增量，不能推断销售变化或活动效果。
-
-| 从问题到证据 | 从证据到汇报 |
-|:---:|:---:|
-| [![项目组装器](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.png)](docs/ASSEMBLY.md) | [![原生柱线组合图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Combo.png)](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pdf) |
-| 检查缺图、引用和待补指标 | 在 PowerPoint 中编辑图表数据 |
-
-1. **启动**　下载 ZIP 后完整解压。Mac 安装 [Python 3.12](https://www.python.org/downloads/macos/) 后双击 `Start-Studio.command`，首次运行需要联网安装依赖。其他系统见[启动指南](docs/HOME.md)。
-2. **导入**　打开「后台采集」，把 `samples/tracker-demo.jsonl` 复制到页面显示的收件箱，点「立即扫描」和「刷新任务与项目」。无需平台账号或模型密钥。
-3. **组装**　选择导入的项目，在「图表与报告 → 组装报告」输入上面的问题，选择配色，点「自动编排」。展开「跨页核对」检查依据，补齐行动建议后保存或导出。
-
-## 研究工具箱
-
-[研究图谱与论文依据](docs/LENS.md) · [16 页可编辑模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c02dc6b3a697bf03057aa763d25176f6657830b0/delivery/Studio-Lens-ML.pptx) · [PDF 预览](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/c02dc6b3a697bf03057aa763d25176f6657830b0/delivery/Studio-Lens-ML.pdf)
-
-| 要回答的问题 | 工具和方法 | 示例 |
-|---|---|---|
-| 高赞观点变了吗？ | [排名迁移、首见队列与事件窗口](docs/COMMENT_STUDY.md) | [模拟评论报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Comments.pptx?raw=true) |
-| 营销内容影响多大？ | [来源复核与多口径比较](docs/HOME.md) | [复核界面](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Source-Review.png) |
-| 促销前后的变化有多异常？ | [活动研究、星期基线与对照词](docs/CAMPAIGN.md) | [事件研究](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Campaign.png) |
-| 品牌在哪一步流失用户？ | [问卷、人群、预警与营销试算](docs/ATELIER.md) | [模拟问卷](samples/brand-demo.csv) |
-| 哪些数据能用于季度对比？ | [季度追踪与任务质量](docs/TRACKER.md) | [季度图表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Tracker.png) |
-| 如何保留公司导出的扩展字段？ | [导入、映射与关联探索](docs/DISCOVERY.md) | [字段示例](samples/partner-demo.jsonl) |
-
-[数据仓库](docs/WAREHOUSE.md)　·　[评论历史回填](docs/ASSEMBLY.md)　·　[珠宝研究备忘录](docs/SOINLOVE_RESEARCH.md)　·　[GPT 复核提示词](docs/CSV_REVIEW.md)
-
-## 采集与数据边界
-
-- [浏览器引导登录](docs/LOGIN.md)和[扩展试采](docs/FIELD_TEST.md)的能力按平台不同。可见内容受登录、排序、折叠与页面结构影响。
-- [后台适配](docs/ASSEMBLY.md)支持小红书、抖音、微博、B 站和快手。外部 Crawler 需独立部署和授权。已验证模拟响应和本机路由，真实账号召回率、稳定性及历史覆盖率仍待验证。
-- 项目资料默认保存在本机。外部模型和联网服务按所选配置传输数据。请只处理有权使用的数据，分享前检查备注和内嵌工作簿。
-- 当前版本使用合成演示数据。历史提交曾包含单独案例，勿转发旧版材料。品牌配色为独立试拟方案。公开可读不代表已授予统一开源许可。
-
-[安全与隐私](SECURITY.md)　·　[参与维护](CONTRIBUTING.md)　·　[第三方许可与致谢](ACKNOWLEDGMENTS.md)
+[安全与隐私](SECURITY.md) · [贡献指南](CONTRIBUTING.md) · [致谢与第三方许可](ACKNOWLEDGMENTS.md)

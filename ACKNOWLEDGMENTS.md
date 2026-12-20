@@ -18,3 +18,5 @@
 | 外部采集适配 | [ShilongLee/Crawler](https://github.com/ShilongLee/Crawler) · [上游非商业许可](https://github.com/ShilongLee/Crawler/blob/main/LICENSE)。此仓库只提供接口适配，外部服务未打包。请按实际用途独立核对授权。 |
 
 报告结构参考 [Bain、BCG 和 McKinsey 的公开研究](docs/ATELIER.md#公开报告参考)。品牌名、平台名和商标属于各自权利人。模拟数据、试拟配色和页面设计不代表任何品牌的真实业绩、官方视觉规范或合作背书。
+
+搜索发现通过 HTTP 对接 [SearXNG](https://github.com/searxng/searxng)，工作台不分发该服务。桌面构建使用 [PyInstaller](https://pyinstaller.org/en/stable/license.html) 和 [pywebview](https://github.com/r0x0r/pywebview)。分发前需独立核对各组件、系统 WebView 和随附依赖的许可。
