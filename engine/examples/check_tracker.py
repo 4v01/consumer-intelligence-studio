@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import json, threading, shutil
 from playwright.sync_api import sync_playwright
 from pptx import Presentation
-from workspace import serve, ROOT, DOCS
+from workspace import serve, ROOT, SAMPLES
 
 out = ROOT / "build"
 out.mkdir(exist_ok=True)
@@ -20,7 +20,7 @@ with TemporaryDirectory() as tmp, serve(
     p.on("pageerror", lambda e: errors.append(str(e)))
     p.goto(f"http://127.0.0.1:{server.server_port}/lab#jobs")
     path = Path(tmp) / "inbox" / "珠宝季报 · 模拟样本__01.jsonl"
-    shutil.copy(DOCS / "tracker-demo.jsonl", path)
+    shutil.copy(SAMPLES / "tracker-demo.jsonl", path)
     p.click("#run")
     p.locator("#jobHistory tr").nth(1).wait_for()
     rows = [json.loads(line) for line in path.read_text().splitlines()]

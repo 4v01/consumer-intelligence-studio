@@ -7,13 +7,13 @@ from tempfile import TemporaryDirectory
 import threading
 
 from playwright.sync_api import expect, sync_playwright
-from workspace import DOCS, open_db, serve, wh
+from workspace import SAMPLES, open_db, serve, wh
 
 
 with TemporaryDirectory() as tmp, serve(Path(tmp), 0) as server, sync_playwright() as pw:
     with closing(open_db(Path(tmp))) as db:
         for name in ["甲", "乙"]:
-            wh.ingest(db, name, DOCS / "soinlove_demo.csv")
+            wh.ingest(db, name, SAMPLES / "soinlove_demo.csv")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page()

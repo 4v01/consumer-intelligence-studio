@@ -28,9 +28,6 @@ node_modules/
 # Private legacy report inputs and outputs
 /engine/case/
 /engine/examples/templates/TU_reference.pptx
-/delivery/Quick_Delivery.*
-/delivery/TU_*
-/delivery/Studio-Composer.png
 # Raw collection exports and analysis deliverables
 studio-*.json
 quality-*.json
@@ -42,3 +39,6 @@ quality-*.json
 *.pdf
 *.zip
 /engine/native/target/
+
+# Local builds and exported reports
+/delivery/

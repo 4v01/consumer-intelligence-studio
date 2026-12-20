@@ -1,6 +1,6 @@
 # 评论研究 · 从五条高赞到活动前后变化
 
-[排名图](../delivery/Studio-Pulse.png) · [事件分析](../delivery/Studio-Comment-Event.png) · [模拟报告](../delivery/Studio-Comments.pptx) · [模拟数据](../delivery/Studio-Comment-Demo.zip)
+[排名图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Pulse.png) · [事件分析](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Comment-Event.png) · [模拟报告](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Comments.pptx) · [模拟数据](../samples/Studio-Comment-Demo.zip)
 
 ## 复现实验
 

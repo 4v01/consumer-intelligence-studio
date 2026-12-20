@@ -13,13 +13,13 @@
 [季度追踪、任务质量与草稿恢复](TRACKER.md) · 按 ⌘ K 或 Ctrl K 快速跳转。
 [来源中心、平台覆盖与工作台导航](COVERAGE.md)
 
-[图表、问卷、预警和媒体识别](ATELIER.md) · [模拟问卷模板](brand-demo.csv)
+[图表、问卷、预警和媒体识别](ATELIER.md) · [模拟问卷模板](../samples/brand-demo.csv)
 
-[活动研究 · MKT 与后台接入](CAMPAIGN.md) · [公众号模拟样本](campaign-demo.jsonl)
+[活动研究 · MKT 与后台接入](CAMPAIGN.md) · [公众号模拟样本](../samples/campaign-demo.jsonl)
 
-[新版导入、关联探索和金价试算指南](DISCOVERY.md) · [五行模拟样本](partner-demo.jsonl)
+[新版导入、关联探索和金价试算指南](DISCOVERY.md) · [五行模拟样本](../samples/partner-demo.jsonl)
 
-[采集与人工复核说明](COLLECT.md) · [离线验收页](../delivery/Studio_Acceptance.html)
+[采集与人工复核说明](COLLECT.md) · [离线验收页](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio_Acceptance.html)
 
 ## 在 Mac 上启动
 

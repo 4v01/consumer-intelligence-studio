@@ -4,15 +4,15 @@
 
 [Excel 报告、逐列复核与 GPT 选列导出](EXCEL.md)
 
-[六页增长诊断示例 · 模拟数据](../delivery/Studio-Growth.pptx?raw=true) · [工作台启动指南](HOME.md)
+[六页增长诊断示例 · 模拟数据](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Growth.pptx?raw=true) · [工作台启动指南](HOME.md)
 
 ## 从一个问题开始
 
 在本地工作台选中研究项目，打开「图表与报告 → 组装报告」。空草稿也能直接输入问题。展开问题下方的建议，可看到分析方法、能直接加入的图、已选快照和待补项。点击「自动编排」，检查章节和内容后保存。识别由本地关键词规则完成，无需模型或外部 API。
 
-[八页季报 PPTX · 模拟数据](../delivery/Studio-Briefing.pptx?raw=true) · [检查证据缺口](../delivery/Studio-Gaps.png)
+[八页季报 PPTX · 模拟数据](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pptx?raw=true) · [检查证据缺口](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Gaps.png)
 
-![研究问题与管理层摘要](../delivery/Studio-Briefing.png)
+![研究问题与管理层摘要](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.png)
 
 | 示例问题 | 建议分析 | 首先核对 |
 | --- | --- | --- |
@@ -28,13 +28,13 @@
 
 选择「插入页」旁的类型可以独立新增。管理层摘要、双栏对照、证据卡片和行动建议可逐栏改写。瀑布图第一行是期初值，后续每行是带正负号的变动量，各行名称和数值之间用空格隔开。期末由系统计算。修改数值后请重新填写资料来源和结论。五类页面导出为可编辑的 PowerPoint 文字与形状，瀑布图由形状绘制。普通分析图的可编辑范围见下文。
 
-![按平台拆解同比变化](../delivery/Studio-Bridge.png)
+![按平台拆解同比变化](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Bridge.png)
 
 自动归因只使用项目最新样本季度和去年同季的去重主帖。两季都已结束、平台集合一致、每个平台两期均有三个月样本且增减总额可核对时才自动生成。绝对变动最大的五个平台单列，其余合计。样例中 58 + 15 + 13 = 86 篇。该计算只描述样本变化，无法证明某个营销动作导致增长。
 
 ## 在同一个项目里组装图页
 
-![六页模拟季报](../delivery/Studio-Assembly.png)
+![六页模拟季报](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Assembly.png)
 
 1. 在「图表与报告」选择项目，加入要展示的图页，点击「组装报告」。也可从「评论研究」点击「加入项目并组装」，将当前图预放到同名项目草稿末尾。
 2. 选择模板，点击「套用并排序」。系统按图页标题的关键词建议章节，保持同章节原顺序。逐页核对章节、标题和结论，尤其是归到「补充证据」的页面。模板不会生成缺失的证据，也不会自动写结论。
@@ -57,13 +57,13 @@
 
 展开「跨页核对」，勾选支撑当前结论的其他页。自动编排会建立摘要、分析图、证据和行动页的初始引用。调整顺序后引用页码重算，删除依据页会提示失效。核对只检查结构，不判断论点是否成立。标题行标明引用页码，备注保留引用页标题和待核对项。
 
-[浏览八页 PDF](../delivery/Studio-Briefing.pdf) · [下载 PPTX](../delivery/Studio-Briefing.pptx?raw=true)
+[浏览八页 PDF](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pdf) · [下载 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Briefing.pptx?raw=true)
 
 新加入且结构兼容的柱形、条形、折线、堆积和双轴柱线图可以在 PowerPoint 中「编辑数据」。每图限 80 个类别、8 个序列。带事件标注的图、复杂图以及没有结构化数据的旧草稿仍使用图片。可逐页选择「保留原图」。瀑布归因依然使用可编辑形状。分享前检查内嵌 Excel、来源和备注。
 
 ## 跟踪同一篇作品
 
-![后台采集登记表](../delivery/Studio-Crawler.png)
+![后台采集登记表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Crawler.png)
 
 首次部署需要有人在同一台电脑上独立配置并授权 [ShilongLee/Crawler 9fa158a](https://github.com/ShilongLee/Crawler/tree/9fa158ae946135961cbff83a8512ba273264c2a6)。请核对其[非商业许可](https://github.com/ShilongLee/Crawler/blob/main/LICENSE)、平台规则和本机日志留存。使用该项目自己的虚拟环境，在其根目录运行以下命令，仅监听本机。
 
@@ -89,11 +89,11 @@ Studio 不分发这个服务，也不会把引导登录的浏览器会话同步�
 
 ### 评论深度与历史补采
 
-![采集范围设置](../delivery/Studio-Depth.png)
+![采集范围设置](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Depth.png)
 
 - 第一页起的任务可定时复采。最多读 5 页主评论，B 站每页请求 10 条，其他平台 20 条。可选前 1–5 楼，每楼最多再请求 3 页回复，每页 10 条。保留内嵌回复并按 ID 去重。按上游返回顺序选楼，记录根评论关联，未解析任意深度的对话树。
 - 每轮最多调用 20 次本机评论及回复接口。上游可能为一次请求访问多页。短页、空页、重复页或达到上限会停止相应分支。超出 500 条、16 MB 或接口报错时不写入半轮快照。先用小范围测试，确认平台规则和账号状态。
 - 从第 2–91 页起可单独登记深页补采，成功后暂停。登记相同起始页可更新范围。页码按请求偏移换算，平台排序会变化，不保证穷尽或连续。补采的观测时间是本次抓取时间。评论研究默认排除深页窗口，可勾选纳入核查。
-- 如有公司保存的历史数据，下载[两期模拟快照](观察演示__历史.json)，按相同结构准备「项目名__历史.json」，放入后台采集收件箱后立即扫描。每份文件限一篇作品，1–100 个时点，每个时点 1–500 行，整份文件最多 16 MB。保留实际 captured_at，发布时间未知填写空字符串，点赞未知填 null。时点按时间排序，重复导入跳过已有记录，冲突整份回滚。演示项目包含虚构编号，请勿用于网络采集。
+- 如有公司保存的历史数据，下载[两期模拟快照](../samples/观察演示__历史.json)，按相同结构准备「项目名__历史.json」，放入后台采集收件箱后立即扫描。每份文件限一篇作品，1–100 个时点，每个时点 1–500 行，整份文件最多 16 MB。保留实际 captured_at，发布时间未知填写空字符串，点赞未知填 null。时点按时间排序，重复导入跳过已有记录，冲突整份回滚。演示项目包含虚构编号，请勿用于网络采集。
 
 1.16 验证保留上游 FastAPI 路由，模拟远端作品和评论响应。5 个平台各 21 条主评论、12 条回复，两轮共 330 条观测。尚无真实账号覆盖率和稳定性结论。

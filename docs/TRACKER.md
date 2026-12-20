@@ -1,10 +1,10 @@
 # 从复采到季度报告
 
-[季度工作台](../delivery/Studio-Tracker.png) · [增量任务记录](../delivery/Studio-Tasks.png) · [六页模拟季报](../delivery/Studio-Quarterly.pptx)
+[季度工作台](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Tracker.png) · [增量任务记录](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Tasks.png) · [六页模拟季报](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Quarterly.pptx)
 
 ## 首次验收
 
-1. 启动[本地工作台](HOME.md)，按 ⌘ K 或 Ctrl K 搜索「后台采集」。把 [18 个月的模拟数据](tracker-demo.jsonl) 复制到页面显示的 inbox，命名为「珠宝季报__01.jsonl」。示例与实际业务无关。
+1. 启动[本地工作台](HOME.md)，按 ⌘ K 或 Ctrl K 搜索「后台采集」。把 [18 个月的模拟数据](../samples/tracker-demo.jsonl) 复制到页面显示的 inbox，命名为「珠宝季报__01.jsonl」。示例与实际业务无关。
 2. 点「立即扫描」，应见 344 条新增主帖。原样再扫不会增加批次。改一行 engagement 后保存并重扫，应显示变更 1、未变 343。文件写完再移入，避免扫描未完成文件。
 3. 刷新项目，选择「珠宝季报」，快速跳转搜索「季报」。2026 Q2 为 86 篇，去年同期 58 篇，同比增长 48.3%。无须建立事件。真实项目请先核对各平台、各月覆盖。
 4. 改标题和结论，加入 Deck，等待「已保存」。上移或移除会更新本机数据库。刷新后检查标题、页序和演讲者备注。每项目一份当前草稿，同项目跨事件共用。无项目时另存独立试算。版本号用于防止旧窗口覆盖，不提供历史回滚。若提示冲突，先导出当前窗口再刷新。

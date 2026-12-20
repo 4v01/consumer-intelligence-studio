@@ -2,13 +2,13 @@
 
 [MKT 工具 · 词云、分群测算与 Benchmark](MARKETING.md)
 
-[下载七张表的模拟工作簿](../delivery/Studio-Excel-Demo.xlsx?raw=true) · [查看规则冲突](../delivery/Studio-Excel-Audit.png) · [返回报告组装](ASSEMBLY.md)
+[下载七张表的模拟工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Demo.xlsx?raw=true) · [查看规则冲突](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Audit.png) · [返回报告组装](ASSEMBLY.md)
 
 ## 先看一次人工修正
 
-[下载含人工修正的合成样例](../delivery/Studio-Excel-Review.xlsx?raw=true) · [打开单行公式追踪截图](../delivery/Studio-Review-Trace.png)
+[下载含人工修正的合成样例](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel-Review.xlsx?raw=true) · [打开单行公式追踪截图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Review-Trace.png)
 
-![最终分类树与原判](../delivery/Studio-Review-Tree.png)
+![最终分类树与原判](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Review-Tree.png)
 
 这份样例故意把高互动下限设成 0，常规上限设成 100。344 条主帖中有 66 条同时命中两列。将明细第 5 行的 24 次互动人工归入常规后，原判仍有 66 条冲突。最终分类为高互动 278、常规 1、待复核 65，合计 344。遇到系统性重叠应修正规则，避免逐条手改。
 
@@ -26,7 +26,7 @@
 3. 还原 D5。把「明细」D5 的 24 改成 100，确认该行从常规移入高互动，总量增加 76。再清空它，核对页会提示指标不完整。试填 0，记录应重新归入常规。
 4. 在「总览」A8 改目标。差异率按差额除以目标绝对值计算，零目标或未填时留空。只对有可加性的指标求和，比例、人均值及累计时点快照请先判断分母和重复计数。
 
-![前端逐列复核](../delivery/Studio-Excel.png)
+![前端逐列复核](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Excel.png)
 
 ## 从工作台生成
 

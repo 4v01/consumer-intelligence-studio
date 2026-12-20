@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 import threading, shutil
 from playwright.sync_api import sync_playwright
-from workspace import serve, ROOT, DOCS
+from workspace import serve, ROOT, SAMPLES
 
 out = ROOT / "build"
 out.mkdir(exist_ok=True)
@@ -25,7 +25,7 @@ with TemporaryDirectory() as tmp, serve(
     p.get_by_text("后台采集", exact=True).click()
     inbox = Path(tmp) / "inbox"
     inbox.mkdir(exist_ok=True)
-    shutil.copy(DOCS / "campaign-demo.jsonl", inbox / "七夕 · 模拟调研__01.jsonl")
+    shutil.copy(SAMPLES / "campaign-demo.jsonl", inbox / "七夕 · 模拟调研__01.jsonl")
     p.click("#run")
     p.get_by_text("新增 1", exact=False).wait_for()
     p.click("#refresh")

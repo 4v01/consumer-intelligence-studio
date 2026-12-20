@@ -4,7 +4,7 @@ import shutil, threading
 from tempfile import TemporaryDirectory
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from workspace import ROOT, DOCS, serve
+from workspace import ROOT, SAMPLES, serve
 
 out = ROOT / "build"
 out.mkdir(exist_ok=True)
@@ -20,7 +20,7 @@ with TemporaryDirectory() as tmp, serve(
     p.goto(f"http://127.0.0.1:{server.server_port}/")
     p.locator('button[onclick="start()"]').first.click()
     p.fill("#name", "七夕 · 多平台模拟数据")
-    p.locator("#drop input").set_input_files(DOCS / "partner-demo.jsonl")
+    p.locator("#drop input").set_input_files(SAMPLES / "partner-demo.jsonl")
     p.get_by_text("确认入库", exact=True).click()
     p.get_by_text("自定义字段统计", exact=True).click()
     p.select_option("#dimension", "区域")

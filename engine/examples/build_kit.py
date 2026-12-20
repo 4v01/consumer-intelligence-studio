@@ -7,6 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 BASE = Path(__file__).resolve().parent
 ROOT = BASE.parents[1]
 MODULES = BASE / "ocr/node_modules"
+OCR_BUNDLE = BASE.parent / "third_party/ocr.zip"
 KIT = ROOT / "delivery/Studio-Field-Test.zip"
 
 
@@ -38,7 +39,7 @@ def extension():
                 z.write(path, "ocr/" + name)
             z.write(BASE / "ocr/NOTICE.txt", "ocr/NOTICE.txt")
         else:
-            with ZipFile(KIT) as kit:
+            with ZipFile(OCR_BUNDLE) as kit:
                 for name in [n for n, _ in assets()] + ["NOTICE.txt"]:
                     z.writestr("ocr/" + name, kit.read("collector/ocr/" + name))
     return buf.getvalue()
@@ -49,6 +50,7 @@ def build():
         raise RuntimeError(
             "Run npm ci --ignore-scripts in examples/ocr before building"
         )
+    KIT.parent.mkdir(exist_ok=True)
     with ZipFile(BytesIO(extension())) as ext, ZipFile(KIT, "w", ZIP_DEFLATED) as kit:
         for name in ext.namelist():
             kit.writestr("collector/" + name, ext.read(name))

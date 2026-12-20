@@ -4,11 +4,11 @@
 
 ## 三分钟验收
 
-1. 下载 [139 行模拟数据](campaign-demo.jsonl)，在首页新建项目并导入，或走下方后台入口。选择一个全新项目，保留标准字段映射。
+1. 下载 [139 行模拟数据](../samples/campaign-demo.jsonl)，在首页新建项目并导入，或走下方后台入口。选择一个全新项目，保留标准字段映射。
 2. 在活动研究中选择该项目，点击「登记事件」。在下拉框选择「七夕星愿系列」，确认北京时间 2025 年 8 月 20 日 10 时。目标词填 SOINLOVE，对照词填其他品牌，窗口选 7 天。
-3. 保存后核对 [复盘页](../delivery/Studio-Campaign.png)。前七天有 18 条提及，从公告日开始七天有 50 条，其中 2 条含销售招揽。严格口径应有 48 条。实际研究可为预告、正式开售、折扣调整分别建档。
-4. 在 [来源复核](../delivery/Studio-Campaign-Review.png) 查找「欢迎到店」，逐条确认营销或自然，或将经核验的作者加入项目名单。核对口径变化后可撤销。
-5. 打开 [投放试算](../delivery/Studio-MKT.png)。示例假设下增量贡献扣除投放后为 16,656 元。修改增量占比，比较相同成交数据下的贡献变化。
+3. 保存后核对 [复盘页](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Campaign.png)。前七天有 18 条提及，从公告日开始七天有 50 条，其中 2 条含销售招揽。严格口径应有 48 条。实际研究可为预告、正式开售、折扣调整分别建档。
+4. 在 [来源复核](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Campaign-Review.png) 查找「欢迎到店」，逐条确认营销或自然，或将经核验的作者加入项目名单。核对口径变化后可撤销。
+5. 打开 [投放试算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-MKT.png)。示例假设下增量贡献扣除投放后为 16,656 元。修改增量占比，比较相同成交数据下的贡献变化。
 
 ## 事件口径
 

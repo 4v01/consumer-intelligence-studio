@@ -1,6 +1,6 @@
 # 第一次采集
 
-[下载完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip) · [采集面板截图](../delivery/Studio-Guided.png)
+[下载完整项目](https://github.com/4v01/consumer-intelligence-studio/archive/refs/heads/main.zip) · [采集面板截图](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Guided.png)
 
 ## Mac 上打开
 
@@ -8,7 +8,7 @@
 2. 首次启动会联网安装工作台所需的组件，优先使用「应用程序」中的 Chrome，找不到时下载 Chromium。等浏览器打开首页，保留启动窗口即可。无需输入命令。
 3. 点首页 **采集**，填写项目名。之后复采请保持同名。
 
-![采集面板](../delivery/Studio-Guided.png)
+![采集面板](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Guided.png)
 
 ## 两种任务
 

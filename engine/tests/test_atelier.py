@@ -6,7 +6,7 @@ from consumer_intelligence import brand, campaign
 
 def test_survey():
     data = brand.read(
-        (Path(__file__).parents[2] / "docs" / "brand-demo.csv").read_bytes(), "csv"
+        (Path(__file__).parents[2] / "samples" / "brand-demo.csv").read_bytes(), "csv"
     )
     assert len(data) == 440
     assert data[0][2:5] == ["总体", "第一提及", 1000]

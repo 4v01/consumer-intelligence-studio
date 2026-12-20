@@ -1,8 +1,8 @@
 # 采集与复核验收
 
-[试采核对、评论风向和只读 SQL](FIELD_TEST.md) · [扩展 1.7](../delivery/Studio-Field-Test.zip) 支持小红书批量任务、旧编号回补、保留空标题、离线封面识别、小红书详情补采与可见评论。新版尚待登录态实测。下方离线验收页是旧版快照。
+[试采核对、评论风向和只读 SQL](FIELD_TEST.md) · [扩展 1.7](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Field-Test.zip) 支持小红书批量任务、旧编号回补、保留空标题、离线封面识别、小红书详情补采与可见评论。新版尚待登录态实测。下方离线验收页是旧版快照。
 
-[打开离线验收页](../delivery/Studio_Acceptance.html)。前四页是实际界面快照，第五页可筛选两条模拟记录。把平台从全部切到抖音，模拟负面占比应从 50% 变为 100%。这两个比例只用于检查计算。
+[打开离线验收页](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio_Acceptance.html)。前四页是实际界面快照，第五页可筛选两条模拟记录。把平台从全部切到抖音，模拟负面占比应从 50% 变为 100%。这两个比例只用于检查计算。
 
 ## 现场测试的边界
 

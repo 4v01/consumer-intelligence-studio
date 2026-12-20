@@ -1,6 +1,6 @@
 # Studio 1.14 · 从平台覆盖到交付
 
-[来源中心快照](../delivery/Studio-Sources.png) · [工作台](../delivery/Studio-Home.png) · [手机布局](../delivery/Studio-Mobile.png)
+[来源中心快照](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sources.png) · [工作台](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Home.png) · [手机布局](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Mobile.png)
 
 ## 先辨认三个数字
 

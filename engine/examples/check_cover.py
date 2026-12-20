@@ -8,13 +8,14 @@ from tempfile import TemporaryDirectory
 import threading
 from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
-from build_kit import KIT
+from io import BytesIO
+from build_kit import extension
 
 
 def run():
-    with TemporaryDirectory() as tmp, ZipFile(KIT) as kit, sync_playwright() as pw:
+    with TemporaryDirectory() as tmp, ZipFile(BytesIO(extension())) as kit, sync_playwright() as pw:
         kit.extractall(tmp)
-        ext = Path(tmp) / "collector"
+        ext = Path(tmp)
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         page = browser.new_page()
         page.set_default_timeout(5000)

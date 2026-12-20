@@ -34,6 +34,7 @@ from build_quick_delivery import build_deck, render_quick
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT.parent / "docs"
+SAMPLES = ROOT.parent / "samples"
 FIELDS = "row_id source pub_time relevance content_type label sentiment_c positive_quote negative_quote reason aspects motives motive_quote switch_from switch_to switch_stage duplicate_of review".split()
 # New warehouse metadata must never enter the external review package by default.
 PACKAGE_FIELDS = (
@@ -180,7 +181,7 @@ def package(data):
             + "\n严格保留 row_id。review 仅填 1（待复核）或 0。relevance 仅填相关、无关、不确定。",
         )
         z.writestr("03_Output_Template.csv", csv(pd.DataFrame(columns=FIELDS)))
-        z.writestr("04_Example.csv", (DOCS / "soinlove_demo.csv").read_bytes())
+        z.writestr("04_Example.csv", (SAMPLES / "soinlove_demo.csv").read_bytes())
         z.writestr("README.md", guide)
     return stream.getvalue()
 
@@ -283,7 +284,7 @@ def download(db, sid, kind, run, version=0):
 
 def upload(db, request):
     if request.get("demo"):
-        return wh.ingest(db, "SOINLOVE · 模拟研究", DOCS / "soinlove_demo.csv")
+        return wh.ingest(db, "SOINLOVE · 模拟研究", SAMPLES / "soinlove_demo.csv")
     raw = io.BytesIO(base64.b64decode(request["file"], validate=True))
     parsed = feeds.parse(raw.getvalue(), request)
     if isinstance(parsed, dict):
@@ -351,7 +352,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(result)
                 if path == "/brand":
                     raw = (
-                        (DOCS / "brand-demo.csv").read_bytes()
+                        (SAMPLES / "brand-demo.csv").read_bytes()
                         if req.get("demo")
                         else base64.b64decode(req["file"], validate=True)
                     )
@@ -477,7 +478,7 @@ class Handler(BaseHTTPRequestHandler):
             )
         if path == "/brand-demo.csv":
             return self.send(
-                (DOCS / "brand-demo.csv").read_bytes(),
+                (SAMPLES / "brand-demo.csv").read_bytes(),
                 "text/csv",
                 name="brand-demo.csv",
             )
@@ -488,9 +489,9 @@ class Handler(BaseHTTPRequestHandler):
             "chi_sim.traineddata.gz",
             "eng.traineddata.gz",
         }:
-            from build_kit import KIT
+            from build_kit import OCR_BUNDLE
 
-            with zipfile.ZipFile(KIT) as kit:
+            with zipfile.ZipFile(OCR_BUNDLE) as kit:
                 return self.send(
                     kit.read("collector" + path),
                     (

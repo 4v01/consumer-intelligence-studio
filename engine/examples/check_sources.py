@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 import shutil, threading, json
 from playwright.sync_api import sync_playwright
-from workspace import ROOT, DOCS, serve, open_db, feeds, upload
+from workspace import ROOT, SAMPLES, serve, open_db, feeds, upload
 
 out = ROOT / "build"
 out.mkdir(exist_ok=True)
@@ -15,7 +15,7 @@ with TemporaryDirectory() as tmp, serve(
     with closing(open_db(Path(tmp))) as db:
         upload(db, {"demo": True})
         raw = feeds.parse(
-            (DOCS / "campaign-demo.jsonl").read_bytes(), dict(format="jsonl")
+            (SAMPLES / "campaign-demo.jsonl").read_bytes(), dict(format="jsonl")
         )
         for i, r in enumerate(raw):
             if r["source"] == "样例社区":

@@ -1,14 +1,14 @@
 # 从分析底表到 MKT 工具
 
-[下载四表联动工作簿](../delivery/Studio-Sizing.xlsx?raw=true) · [下载两页演示 PPT](../delivery/Studio-MKT.pptx?raw=true) · [报告组装](ASSEMBLY.md)
+[下载四表联动工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sizing.xlsx?raw=true) · [下载两页演示 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-MKT.pptx?raw=true) · [报告组装](ASSEMBLY.md)
 
 在「图表与报告 → 组装报告 → 插入图表 → MKT 工具」选择词云或市场规模测算。点「应用到 Deck」后仍是草稿，点「保存到项目」持久化。下次选中该页，点「编辑工具页」恢复参数和画布。
 
 ## 从两侧核对年度规模
 
-[下载七表联动 Excel](../delivery/Studio-Plan.xlsx?raw=true) · [下载六页演示 PPT](../delivery/Studio-Plan.pptx?raw=true)
+[下载七表联动 Excel](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.xlsx?raw=true) · [下载六页演示 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.pptx?raw=true)
 
-![双向测算与敏感性](../delivery/Studio-Plan.png)
+![双向测算与敏感性](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.png)
 
 在「市场规模测算」打开「双向测算与三情景」，可随时返回分群输入页。示例全为模拟数据，用于检验计算。
 
@@ -24,7 +24,7 @@
 
 ## 产品剪影词云
 
-![透明蝴蝶吊坠模拟剪影](../delivery/Studio-Shape.png)
+![透明蝴蝶吊坠模拟剪影](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Shape.png)
 
 在「MKT 工具 → 词云」生成词条后选择心形、钻石，或导入 16 MB 内的透明 PNG、JPEG、WebP。透明背景或纯色高对比底图效果最佳。复杂照片请先去背景。自动提取不理想时，切换透明背景、浅底深物或深底浅物，调整阈值后点「应用轮廓」。
 
@@ -34,7 +34,7 @@
 
 ## 同一个人群基数，两套假设
 
-![市场测算](../delivery/Studio-Sizing.png)
+![市场测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sizing.png)
 
 模拟案例假定 10 万名目标消费者，按**主要购买场景**将每人归入一个细分。日常自购占 50%，其中 18% 购买，每年平均下单 1.5 次，客单价 1,300 元。对应 50,000 人、9,000 名购买者、13,500 单、1,755 万元。三个场景的年度预测合计 3,658.5 万元，基准 3,062.4 万元，差额 596.1 万元。这里的 benchmark 是示例假设，没有使用真实行业数据。
 
@@ -59,7 +59,7 @@
 
 ## 词云
 
-![词云编辑](../delivery/Studio-Cloud.png)
+![词云编辑](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Cloud.png)
 
 - 项目主帖、导入评论、评论观测或粘贴文本可在本机自动分词。项目可切换每篇文档内去重，观测以采集时点为单位。默认过滤单字和纯数字，英文转小写，显示前 80 个词。领域专名或单字请改用「词与权重」，每行填写一个词和正权重，例如「金价 85」。
 - 导入原编辑器导出的工程 JSON，或带有 project-data JSON 数据块的 HTML。只解析数据，不执行脚本。工程上限 3 MB、300 词。旧画布按比例适配，字体取决于本机。导入后检查重叠提示，需要时再重新排布。

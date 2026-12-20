@@ -1,7 +1,7 @@
 # 同一篇帖子的评论风向
 
 [新版五项评论研究与本机接口试验](COMMENT_STUDY.md)
-[复采快照](../delivery/Studio-Pulse.png) · [工具搜索](../delivery/Studio-Tools.png)
+[复采快照](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Pulse.png) · [工具搜索](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Tools.png)
 
 在数据仓库打开「高级 → 评论风向」，或按 ⌘ K / Ctrl K 输入「高风」。选项目、作品、两个采集时点，点击比较。下方活动前后分析仍按评论发表时间分组，沿用全库作品历史。
 

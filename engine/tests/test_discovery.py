@@ -25,7 +25,7 @@ def test_signals():
 def test_partner(tmp_path):
     with closing(home.open_db(tmp_path)) as db:
         rows = feeds.parse(
-            (home.DOCS / "partner-demo.jsonl").read_bytes(), dict(format="jsonl")
+            (home.SAMPLES / "partner-demo.jsonl").read_bytes(), dict(format="jsonl")
         )
         mapping = dict(
             source="平台",
