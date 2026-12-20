@@ -462,6 +462,7 @@ class Handler(BaseHTTPRequestHandler):
             "/market-plan.js",
             "/silhouette.js",
             "/cloud-editor.js",
+            "/ppt-graphics.js",
             "/delivery.js",
             "/briefing.js",
             "/shell.js",

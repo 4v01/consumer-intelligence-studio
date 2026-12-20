@@ -106,7 +106,6 @@ const delivery = (() => {
         s.markLine ||
         s.markArea ||
         s.markPoint ||
-        s.areaStyle ||
         s.step ||
         (s.stack && s.type !== "bar") ||
         s.itemStyle?.opacity === 0 ||
@@ -115,19 +114,22 @@ const delivery = (() => {
       )
         return;
       series.push({
-        type: s.type,
+        type: s.areaStyle ? "area" : s.type,
         name: String(s.name),
         values: s.data.slice(),
         stack: s.stack || "",
         right: s.yAxisIndex === 1,
       });
     }
+
     const bars = series.filter((s) => s.type === "bar"),
       mixed = bars.length && bars.length !== series.length;
     if (
       new Set(bars.map((s) => s.stack)).size > 1 ||
       (mixed &&
-        (horizontal || series.some((s) => s.right !== (s.type === "line")))) ||
+        (horizontal ||
+          (series.some((s) => s.right) &&
+            series.some((s) => s.right !== (s.type === "line"))))) ||
       (!mixed && series.some((s) => s.right))
     )
       return;
@@ -226,12 +228,25 @@ const delivery = (() => {
         ],
         options,
       );
+    } else if (new Set(series.map((s) => s.type)).size > 1) {
+      slide.addChart(
+        series.map((s, i) => ({
+          type: deck.ChartType[s.type],
+          data: [data(s)],
+          options: { chartColors: [t.colors[i % t.colors.length]] },
+        })),
+        options,
+      );
     } else
       slide.addChart(deck.ChartType[series[0].type], series.map(data), options);
   }
   // PptxGenJS 4 emits empty numeric cache entries. Keep blank cells as gaps.
   async function write(deck, fileName, pages) {
+    const coordinates = pages.filter(
+      (p) => p.xy && !p.asImage && (p.useXY || !p.graphics),
+    );
     if (
+      !coordinates.length &&
       !pages.some(
         (p) =>
           p.native &&
@@ -243,8 +258,13 @@ const delivery = (() => {
     const zip = await JSZip.loadAsync(
       await deck.write({ outputType: "arraybuffer" }),
     );
-    for (const file of zip.file(/^ppt\/charts\/chart\d+\.xml$/)) {
-      const xml = await file.async("string");
+    const charts = zip
+      .file(/^ppt\/charts\/chart\d+\.xml$/)
+      .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+    for (const file of charts) {
+      let xml = await file.async("string");
+      if (/<c:(scatter|bubble)Chart>/.test(xml))
+        xml = pptGraphics.pointLabels(xml, coordinates.shift()?.xy.names);
       zip.file(
         file.name,
         xml.replace(/<c:pt idx="\d+"><c:v><\/c:v><\/c:pt>/g, ""),

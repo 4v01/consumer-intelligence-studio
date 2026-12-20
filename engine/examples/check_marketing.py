@@ -161,6 +161,8 @@ with TemporaryDirectory() as tmp, serve(
     dl.value.save_as(out / "plan.pptx")
     report = Presentation(out / "plan.pptx")
     assert len(report.slides) == 6
+    assert any(x.has_table for x in report.slides[1].shapes)
+    assert any(getattr(x, "text", "") == "金饰" for x in report.slides[-1].shapes)
     assert (
         sum(shape.has_chart for slide in report.slides for shape in slide.shapes) == 3
     )

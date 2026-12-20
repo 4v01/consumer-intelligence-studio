@@ -714,6 +714,9 @@ function renderStudy(d, filters, tab) {
         title,
         chartName: title,
         table: { columns: head, rows },
+        graphics: series.some((s) => s.markLine)
+          ? pptGraphics.capture(pulsePlot)
+          : undefined,
         native: delivery.nativeSpec({
           series,
           xAxis: horizontal ? value : cat,

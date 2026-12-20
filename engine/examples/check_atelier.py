@@ -53,6 +53,11 @@ with TemporaryDirectory() as tmp, serve(
             p.locator("#viz").screenshot(path=str(out / (b.inner_text() + ".png")))
         if b.inner_text() == "品牌机会象限":
             p.fill("#slideHeadline", "月桂认知领先，考虑率仍有提升空间")
+            p.select_option("#pptMode", "xy")
+            with p.expect_download() as bubble:
+                p.click("#singlePpt")
+            bubble.value.save_as(out / "bubble.pptx")
+            p.select_option("#pptMode", "graphics")
             p.evaluate("document.activeElement.blur();window.scrollTo(0,0)")
             p.screenshot(path=str(out / "quadrant.png"))
         headline = {
@@ -74,6 +79,9 @@ with TemporaryDirectory() as tmp, serve(
         if b.inner_text() == "来源筛选桑基图":
             p.wait_for_timeout(550)
             p.screenshot(path=str(out / "charts.png"))
+            with p.expect_download() as one:
+                p.click("#singlePpt")
+            one.value.save_as(out / "flow.pptx")
             for kind in ["svg", "png", "csv"]:
                 with p.expect_download() as d:
                     p.click("#" + kind)
@@ -86,6 +94,20 @@ with TemporaryDirectory() as tmp, serve(
     deck = Presentation(out / "sample.pptx")
     assert len(deck.slides) == p.locator("#chartList button").count() >= 26
     assert "第一提及" in deck.slides[0].notes_slide.notes_text_frame.text
+    assert len(Presentation(out / "flow.pptx").slides) == 1
+    assert any(x.has_chart for x in Presentation(out / "bubble.pptx").slides[0].shapes)
+    assert all(
+        not any(x.shape_type == 13 for x in slide.shapes) for slide in deck.slides
+    )
+    assert p.evaluate("carton.every(c=>c.native || c.graphics?.length)")
+    with p.expect_download() as xy:
+        p.evaluate(
+            """async()=>exportChartPages(carton.filter(c=>c.xy).map(c=>({...c,useXY:true})), "coordinates.pptx")"""
+        )
+    xy.value.save_as(out / "coordinates.pptx")
+    xy_deck = Presentation(out / "coordinates.pptx")
+    assert len(xy_deck.slides) >= 3
+    assert all(any(x.has_chart for x in slide.shapes) for slide in xy_deck.slides)
     p.get_by_text("星愿预测局", exact=True).first.click()
     p.fill("#chance", "67")
     p.wait_for_timeout(425)

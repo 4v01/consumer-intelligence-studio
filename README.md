@@ -27,6 +27,10 @@ git clone --depth 1 --single-branch --branch main https://github.com/4v01/consum
 
 ## 演示精选
 
+[30 页可编辑分析图表](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Editable.pptx)　·　[散点与气泡图数据版](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Coordinates.pptx)　·　[可编辑词云与测算矩阵](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/feb2aba4e8bcb1fe524eb501a8be0b05882bc37e/delivery/Studio-Editable-MKT.pptx)
+
+在「图表与报告」里点「单图 PPTX」即可下载当前图表。组装多页时，可以按页保留原图。[查看各类图表的编辑方式](docs/ASSEMBLY.md)
+
 [七表联动测算](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.xlsx?raw=true)　·　[六页演示 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Plan.pptx?raw=true)　·　[产品剪影词云](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Shape.png)
 
 [MKT 工具与计算口径](docs/MARKETING.md)　·　[下载 Sizing 工作簿](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-Sizing.xlsx?raw=true)　·　[词云与规模测算 PPT](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/a386c5f11bbfe3a954d71f246ff40485231f1f13/delivery/Studio-MKT.pptx?raw=true)

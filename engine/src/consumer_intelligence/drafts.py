@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 
 
 def validate_chart(chart):
@@ -23,7 +24,7 @@ def validate_chart(chart):
     for s in series:
         if not (
             isinstance(s, dict)
-            and s.get("type") in ("bar", "line")
+            and s.get("type") in ("bar", "line", "area")
             and isinstance(s.get("name"), str)
             and isinstance(s.get("values"), list)
             and len(s["values"]) == len(labels)
@@ -34,6 +35,119 @@ def validate_chart(chart):
             )
         ):
             raise ValueError("图表序列格式错误")
+
+
+def _number(value, limit=1e100):
+    return type(value) in (int, float) and abs(value) < limit
+
+
+def _paint(style):
+    if not isinstance(style, dict) or set(style) - {"color", "transparency"}:
+        return False
+    color = style.get("color", "000000")
+    alpha = style.get("transparency")
+    return (
+        isinstance(color, str)
+        and re.fullmatch("[0-9A-Fa-f]{6}", color)
+        and _number(alpha)
+        and 0 <= alpha <= 100
+    )
+
+
+def validate_art(slide):
+    if "underlay" in slide and not (
+        isinstance(slide["underlay"], str)
+        and slide["underlay"].startswith("data:image/png;base64,")
+    ):
+        raise ValueError("词云底图错误")
+    if slide.get("matrix"):
+        table = slide.get("table")
+        if not (
+            isinstance(table, dict)
+            and isinstance(table.get("columns"), list)
+            and len(table["columns"]) == 6
+            and all(isinstance(x, str) for x in table["columns"])
+            and isinstance(table.get("rows"), list)
+            and len(table["rows"]) == 5
+            and all(
+                isinstance(r, list)
+                and len(r) == 6
+                and isinstance(r[0], str)
+                and all(v is None or _number(v) for v in r[1:])
+                for r in table["rows"]
+            )
+        ):
+            raise ValueError("敏感性矩阵格式错误")
+    xy = slide.get("xy")
+    if xy is not None:
+        if not (
+            isinstance(xy, dict)
+            and type(xy.get("bubble")) is bool
+            and isinstance(xy.get("axes"), list)
+            and len(xy["axes"]) == 2
+            and all(isinstance(a, str) for a in xy["axes"])
+            and isinstance(xy.get("points"), list)
+            and 1 <= len(xy["points"]) <= 500
+            and isinstance(xy.get("names"), list)
+            and len(xy["names"]) == len(xy["points"])
+            and all(isinstance(n, str) for n in xy["names"])
+            and all(
+                isinstance(p, list)
+                and len(p) == 2 + xy["bubble"]
+                and all(map(_number, p))
+                and (not xy["bubble"] or p[2] >= 0)
+                for p in xy["points"]
+            )
+        ):
+            raise ValueError("坐标图格式错误")
+    shapes = slide.get("graphics")
+    if shapes is None:
+        return
+    if not isinstance(shapes, list) or not 1 <= len(shapes) <= 1200:
+        raise ValueError("图形数量异常")
+    remaining = 24000
+    for item in shapes:
+        if not isinstance(item, dict) or not _paint(item.get("fill")):
+            raise ValueError("填色格式错误")
+        if "text" in item:
+            f = item.get("frame")
+            if f is not None and not (
+                isinstance(f, dict)
+                and _paint(dict(color=f.get("color"), transparency=0))
+                and _number(f.get("width"), 100)
+                and type(f.get("dash")) is bool
+            ):
+                raise ValueError("词云边框格式错误")
+            if not (
+                isinstance(item["text"], str)
+                and type(item.get("bold")) is bool
+                and all(
+                    _number(item.get(k), 1000)
+                    for k in ("x", "y", "w", "h", "size", "rotate")
+                )
+            ):
+                raise ValueError("文本图形错误")
+            continue
+        path = item.get("path")
+        if not (
+            _paint(item.get("line"))
+            and _number(item.get("width"), 11)
+            and isinstance(path, list)
+            and 2 <= len(path) <= remaining
+        ):
+            raise ValueError("图形路径错误")
+        remaining -= len(path)
+        for step in path:
+            if not (
+                isinstance(step, list)
+                and step
+                and isinstance(step[0], str)
+                and len(step) == {"M": 3, "L": 3, "C": 7, "Q": 5, "Z": 1}.get(step[0])
+                and all(_number(v, 1000) for v in step[1:])
+            ):
+                raise ValueError("图形指令错误")
+        if path[0][0] != "M":
+            raise ValueError("缺少图形起点")
 
 
 def handle(db, req):
@@ -69,6 +183,7 @@ def handle(db, req):
             or not slide["img"].startswith("data:image/png;base64,")
         ):
             raise ValueError("图表快照格式错误")
+        validate_art(slide)
         if slide.get("native") is not None:
             validate_chart(slide["native"])
         if (

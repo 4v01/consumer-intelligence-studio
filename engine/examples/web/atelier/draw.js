@@ -1,4 +1,4 @@
-import { cards } from "./cards.js";
+import { cards, readings } from "./cards.js";
 
 const tau = Math.PI * 2;
 const key = "studio.clair.v1";
@@ -6,20 +6,43 @@ const numerals =
   "0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI".split(
     " ",
   );
-let memory;
+const memory = new Map();
+const spreads = [
+  ["每日一签"],
+  ["时间之河", "过去", "现在", "下一步"],
+  ["花园小径", "处境", "阻力", "建议"],
+];
+const prompts = [
+  "回望那时，你是否曾",
+  "看看当下，能否",
+  "接下来，不妨",
+  "这段处境邀请你",
+  "是什么让你很难",
+  "试着给自己一个机会，去",
+];
 function today() {
   const d = new Date();
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
     .map((n) => String(n).padStart(2, "0"))
     .join("-");
 }
-function saved(day) {
-  let item = memory;
+function saved(day, storage, mode) {
+  let item = memory.get(storage);
   try {
-    item = JSON.parse(localStorage.getItem(key)) ?? memory;
+    item = JSON.parse(localStorage.getItem(storage)) ?? item;
   } catch {}
-  return item?.day === day && Number.isInteger(item.index) && cards[item.index]
-    ? item
+  if (item?.day !== day) return null;
+  const hand = mode ? item.hand : [item];
+  return Array.isArray(hand) &&
+    hand.length === (mode ? 3 : 1) &&
+    hand.every(
+      (c) =>
+        Number.isInteger(c?.index) &&
+        cards[c.index] &&
+        (c.reversed === undefined || typeof c.reversed === "boolean"),
+    ) &&
+    new Set(hand.map((c) => c.index)).size === hand.length
+    ? hand
     : null;
 }
 function canvas(w, h) {
@@ -116,7 +139,7 @@ function back() {
   star(c, 0, 0, 61);
   return c.canvas;
 }
-async function front(index) {
+async function front({ index, reversed }) {
   const [id, , title] = cards[index];
   const c = canvas(600, 1000);
   const img = new Image();
@@ -158,6 +181,13 @@ async function front(index) {
   c.font = "italic 53px Georgia,serif";
   c.fillStyle = "#242846";
   c.fillText(title, 300, 952, 508);
+  if (reversed) {
+    const flipped = canvas(600, 1000);
+    flipped.translate(600, 1000);
+    flipped.rotate(Math.PI);
+    flipped.drawImage(c.canvas, 0, 0);
+    return flipped.canvas;
+  }
   return c.canvas;
 }
 
@@ -195,6 +225,7 @@ async function scene(stage, reverse) {
     return m;
   });
   let face, raf;
+  const faces = [];
   function paint(slot = -1, t = 0) {
     meshes.forEach((m, i) => {
       const x = i - 1;
@@ -238,9 +269,30 @@ async function scene(stage, reverse) {
       }
       step(start);
     },
+    spread(images, animate, done) {
+      images.forEach((image, i) => {
+        faces[i] = material(image);
+        meshes[i].material[5] = faces[i];
+      });
+      const start = performance.now();
+      function step(now) {
+        meshes.forEach((m, i) => {
+          const u = animate
+            ? Math.min(1, Math.max(0, (now - start - i * 185) / 680))
+            : 1;
+          m.rotation.set(0, Math.PI * u * u * (3 - 2 * u), 0);
+          m.position.set((i - 1) * 5.25, 0, Math.sin(Math.PI * u));
+          m.scale.setScalar(1);
+        });
+        renderer.render(world, camera);
+        if (animate && now - start < 1050) raf = requestAnimationFrame(step);
+        else done();
+      }
+      step(start);
+    },
     dispose() {
       cancelAnimationFrame(raf);
-      for (const m of [edge, cover, face]) {
+      for (const m of [edge, cover, face, ...faces]) {
         m?.map?.dispose();
         m?.dispose();
       }
@@ -251,15 +303,19 @@ async function scene(stage, reverse) {
   };
 }
 
-export async function draw() {
+export async function draw(mode = 0) {
+  if (!Number.isInteger(mode) || !spreads[mode]) mode = 0;
+  const storage = mode ? key + "." + mode : key;
   if (document.querySelector(".clair")) return;
   const box = document.createElement("dialog");
   box.className = "clair";
   box.setAttribute("aria-labelledby", "clairTitle");
   box.innerHTML = `<button class="auRevoir" aria-label="关闭塔罗">×</button>
     <div class="jour">LE TAROT <b>✧</b> DE GIVERNY</div>
+    <div class="spreads"></div>
     <h2 id="clairTitle">今天，哪一张在等你？</h2>
     <div class="tableau"></div>
+    <div class="positions"></div>
     <div class="verse" aria-live="polite">想着一件小事，选一张牌。</div>
     <div class="sign"></div>`;
   document.body.append(box);
@@ -268,10 +324,30 @@ export async function draw() {
     sign = box.querySelector(".sign");
   sign.textContent = today().replaceAll("-", "  ·  ") + "　✧　每日一签";
   box.querySelector("button").onclick = () => box.close();
-  let view;
+  let view, next;
+  const title = box.querySelector("h2"),
+    positions = box.querySelector(".positions");
+  spreads.forEach(([name], i) => {
+    const b = document.createElement("button");
+    b.textContent = name;
+    b.setAttribute("aria-pressed", String(i === mode));
+    b.onclick = () => {
+      if (i !== mode) {
+        next = i;
+        box.close();
+      }
+    };
+    box.querySelector(".spreads").append(b);
+  });
+  if (mode) {
+    title.textContent = spreads[mode].slice(1).join("  ·  ");
+    verse.textContent = "想一个问题，选一张起始牌。其余两张依次展开。";
+    sign.textContent = today() + "　✧　每阵每日一次";
+  }
   box.onclose = () => {
     view?.dispose();
     box.remove();
+    if (next !== undefined) draw(next);
   };
   box.showModal();
   const dust = canvas(1200, 698);
@@ -309,7 +385,10 @@ export async function draw() {
     img.className = "paper";
     img.src = image.toDataURL();
     img.style.left = 50 + x * 30.5 + "%";
-    img.style.transform = "translate(-50%,-50%) rotate(" + x * 6 + "deg)";
+    img.style.transform =
+      "translate(-50%,-50%) rotate(" +
+      (mode && stage.classList.contains("laid") ? 0 : x * 6) +
+      "deg)";
     if (!x && stage.classList.contains("read")) img.style.height = "89%";
     stage.append(img);
   }
@@ -319,38 +398,84 @@ export async function draw() {
     buttons.forEach((b) => b.remove());
     const day = today();
     const choose = () => {
-      const existing = saved(day);
+      const existing = saved(day, storage, mode);
       if (existing) return existing;
-      memory = { day, index: deal[slot] };
+      const bits = crypto.getRandomValues(new Uint32Array(3));
+      const hand = deal.slice(0, mode ? 3 : 1).map((_, i) => ({
+        index: deal[(slot + i) % 3],
+        reversed: !!(bits[i] & 1),
+      }));
+      const item = mode ? { day, hand } : { day, ...hand[0] };
+      memory.set(storage, item);
       try {
-        localStorage.setItem(key, JSON.stringify(memory));
+        localStorage.setItem(storage, JSON.stringify(item));
       } catch {}
-      return memory;
+      return hand;
     };
-    const item =
+    const hand =
       previous ||
       (await (navigator.locks
-        ? navigator.locks.request(key, choose)
+        ? navigator.locks.request(storage, choose)
         : choose()));
-    const image = await front(item.index);
+    const images = await Promise.all(hand.map(front));
     if (!box.open) return;
-    const [, name, , art, text] = cards[item.index];
-    const finish = () => {
-      stage.classList.add("read");
-      box.querySelector("h2").textContent = name;
-      verse.textContent = text;
-      const date = document.createElement("span");
-      date.textContent = item.day;
-      sign.replaceChildren("Claude Monet　·　" + art + "　✧　", date);
-    };
-    if (view) view.turn(slot, image, !previous, finish);
-    else {
-      stage.querySelectorAll(".paper").forEach((i) => i.remove());
-      finish();
-      paper(image, 0);
+    function focus(i) {
+      const { index, reversed } = hand[i];
+      const [, name, , art, text] = cards[index];
+      const direction = reversed ? "逆位" : "正位";
+      title.textContent = name;
+      const [theme, backwards] = readings[index];
+      const prompt = prompts[(mode - 1) * 3 + i];
+      const prefix = mode ? spreads[mode][i + 1] + "  ·  " : "";
+      verse.textContent = reversed
+        ? backwards
+        : mode
+          ? prompt +
+            theme +
+            ([0, 1, 4].includes((mode - 1) * 3 + i) ? "？" : "。")
+          : text;
+      sign.textContent =
+        prefix + direction + "　✧　Claude Monet · " + art + "　" + day;
+      Array.from(positions.children).forEach((b, j) =>
+        b.setAttribute("aria-pressed", String(i === j)),
+      );
     }
+    function finish() {
+      stage.classList.add(mode ? "laid" : "read");
+      if (!view) {
+        stage.querySelectorAll(".paper").forEach((i) => i.remove());
+        images.forEach((im, i) => paper(im, mode ? i - 1 : 0));
+      }
+      if (mode)
+        hand.forEach(({ index, reversed }, i) => {
+          const b = document.createElement("button");
+          b.textContent =
+            spreads[mode][i + 1] +
+            " · " +
+            cards[index][1] +
+            (reversed ? " ↓" : " ↑");
+          b.setAttribute(
+            "aria-label",
+            b.textContent + (reversed ? "逆位" : "正位"),
+          );
+          b.onclick = () => focus(i);
+          positions.append(b);
+          const hit = document.createElement("button");
+          hit.className = "pick inspect";
+          hit.setAttribute("aria-label", "解读" + spreads[mode][i + 1]);
+          hit.style.left = 5 + 30.5 * i + "%";
+          hit.onclick = b.onclick;
+          stage.append(hit);
+        });
+      focus(0);
+      if (!previous && mode)
+        positions.firstChild.focus({ preventScroll: true });
+    }
+    if (!view) finish();
+    else if (mode) view.spread(images, !previous, finish);
+    else view.turn(slot, images[0], !previous, finish);
   }
-  const prior = saved(today());
+  const prior = saved(today(), storage, mode);
   if (prior) return reveal(1, prior);
   [-1, 0, 1].forEach((x, i) => {
     if (!view) paper(reverse, x);

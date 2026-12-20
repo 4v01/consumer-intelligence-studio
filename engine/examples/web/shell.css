@@ -2021,3 +2021,18 @@ body dialog.clair {
 }
 @media(prefers-reduced-motion:reduce){.rail .petiteEtoile{transition:none}}
 .clair .sign span { white-space:nowrap }
+.clair .spreads,.clair .positions:not(:empty){
+ display:flex;justify-content:center;gap:5px;margin:14px auto 8px;
+}
+.clair .positions:not(:empty){max-width:560px;margin:-5px auto 14px}
+.clair .positions button,.clair .spreads button{
+ background:transparent;border:1px solid #e4cf942e;color:#e3d8ca;
+ padding:6px 12px;font:14px/1.5 Georgia,"Songti SC",serif;border-radius:18px;
+}
+.clair .positions button{flex:1;padding:6px 1px}
+.clair button[aria-pressed=true]{background:#f9dfab19;color:#ffe7ae;border-color:#ebcc8c99}
+.clair button:focus-visible{outline:2px solid #ffe7ae;outline-offset:2px}
+@media(max-width:550px){
+ .clair .positions button,.clair .spreads button{font-size:12px;padding:5px 3px}
+ .clair .spreads button{padding-inline:9px}
+}

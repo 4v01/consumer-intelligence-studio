@@ -406,26 +406,28 @@ async function exportChartPages(pages, fileName) {
     );
     text(c.title, 0.65, 0.53, 12, 0.52, 25, t.ink || "163B35", true);
     text(c.source, 0.65, style.footnote ? 6.94 : 1.07, 12, 0.34, 11, "49605F");
-    if (c.kind)
-      briefing.ppt(
-        c,
-        slide,
-        deck,
-        style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
-      );
-    else if (c.native && !c.asImage)
-      delivery.chart(
-        slide,
-        deck,
-        c,
-        style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
-        t,
-      );
+    const top = style.lead ? 2.45 : style.footnote ? 1.18 : 1.48;
+    if (c.kind) briefing.ppt(c, slide, deck, top);
+    else if (c.matrix && !c.asImage) pptGraphics.matrix(slide, c.table, top, t);
+    else if (c.xy && !c.asImage && (c.useXY || !c.graphics))
+      pptGraphics.xyChart(slide, deck, c.xy, top, t);
+    else if (c.graphics && !c.asImage) {
+      if (c.underlay)
+        slide.addImage({
+          data: c.underlay,
+          x: 0.66,
+          y: top,
+          w: 12,
+          h: 4.8,
+          altText: "词云底色与剪影",
+        });
+      pptGraphics.draw(slide, deck, c.graphics, top);
+    } else if (c.native && !c.asImage) delivery.chart(slide, deck, c, top, t);
     else
       slide.addImage({
         data: c.img,
         x: 0.66,
-        y: style.lead ? 2.45 : style.footnote ? 1.18 : 1.48,
+        y: top,
         w: 12,
         h: 4.8,
         altText: c.title,
@@ -440,7 +442,12 @@ async function exportChartPages(pages, fileName) {
       radius: 0.12,
     });
     text(
-      c.caption,
+      c.xy &&
+        !c.asImage &&
+        (c.useXY || !c.graphics) &&
+        c.caption === c.defaultCaption
+        ? c.caption.replace(/虚线为[^。]*。/g, "")
+        : c.caption,
       0.86,
       style.lead ? 1.52 : style.footnote ? 6.04 : 6.39,
       11.55,
@@ -465,7 +472,7 @@ function openAssembly(pages, save, library = {}) {
  <details id="asmStory"><summary></summary><div></div></details>
  <section><nav aria-label="报告页"></nav><div class="asmPage">
  <div class="asmTools"><select id="asmPart" aria-label="当前章节"></select><small id="asmHint"></small></div>
- <div id="asmMeta"><b></b><span></span><button id="asmNative"></button><button id="asmSuggest">套用结论标题</button></div>
+ <div id="asmMeta"><b></b><span></span><button id="asmNative"></button><button id="asmXY"></button><button id="asmSuggest">套用结论标题</button></div>
  <input aria-label="页标题" id="asmTitle" placeholder="填写页标题"><small id="asmSource"></small>
  <img alt="图表快照"><div id="asmFields"></div><textarea aria-label="结论" rows="3" placeholder="写下这一页的核心结论"></textarea>
  <div><button id="asmUp">上移</button> <button id="asmDown">下移</button> <button id="asmCopy">复制页</button> <button id="asmDelete">移除</button> <button id="asmUndo">撤销操作</button></div>
@@ -502,6 +509,11 @@ function openAssembly(pages, save, library = {}) {
     q("#asmMeta b").textContent = delivery.brand(list[at]);
     changed();
   };
+  q("#asmXY").onclick = () =>
+    edit(() => {
+      list[at].useXY = !list[at].useXY;
+      list[at].asImage = false;
+    });
   q("#asmNative").onclick = () =>
     edit(() => (list[at].asImage = !list[at].asImage));
   q("#asmSuggest").onclick = () =>
@@ -560,13 +572,23 @@ function openAssembly(pages, save, library = {}) {
     meta.hidden = !p;
     if (!p) return;
     meta.querySelector("b").textContent = delivery.brand(p);
+    const xy = p.xy && (p.useXY || !p.graphics);
     meta.querySelector("span").textContent = p.kind
       ? "可编辑形状"
-      : p.native && !p.asImage
-        ? "原生图表 · 含 Excel"
-        : "图表快照";
-    q("#asmNative").hidden = !p.native;
-    q("#asmNative").textContent = p.asImage ? "改用原生" : "保留原图";
+      : p.asImage
+        ? "图表快照"
+        : p.matrix
+          ? "原生可编辑表格"
+          : p.native || xy
+            ? "原生图表 · 含 Excel"
+            : p.graphics
+              ? "可编辑图形与文字"
+              : "图表快照";
+    q("#asmNative").hidden = !(p.native || p.graphics || p.xy || p.matrix);
+    q("#asmNative").textContent = p.asImage ? "恢复可编辑版" : "保留原图";
+    q("#asmXY").hidden = !(p.xy && p.graphics);
+    q("#asmXY").textContent = xy ? "恢复标注版" : "改用 Excel 坐标图";
+    q("#asmXY").title = "坐标图保留数值，均线等标注请使用图形版";
     const h = delivery.headline(p);
     q("#asmSuggest").disabled = !h || h === p.title;
     q("#asmSuggest").title = h || "当前页没有足够的结构化数据";

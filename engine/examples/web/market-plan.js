@@ -345,6 +345,7 @@ function marketPlan({ model, body, q, el, api, status, fmt, mount, update }) {
             rows: names.map((n, i) => [n, vals[i]]),
           },
       img: cv.toDataURL(),
+      matrix,
       native: matrix
         ? null
         : {

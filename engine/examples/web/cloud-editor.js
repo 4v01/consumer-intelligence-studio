@@ -322,12 +322,14 @@ function openCloudEditor({
           360,
           Math.max(10, Math.round(w.fontSize * scale)),
         );
-        if (!(
-          w.fontSize > 0 &&
-          (w.baseWidth || w.w) > 0 &&
-          (w.baseHeight || w.h) > 0 &&
-          ratio > 0
-        ))
+        if (
+          !(
+            w.fontSize > 0 &&
+            (w.baseWidth || w.w) > 0 &&
+            (w.baseHeight || w.h) > 0 &&
+            ratio > 0
+          )
+        )
           throw Error("词框尺寸无效");
         return {
           geometry: [
@@ -491,6 +493,40 @@ function openCloudEditor({
     w.y += k * ((e.key === "ArrowDown") - (e.key === "ArrowUp"));
     sync();
   };
+  function wordLayers() {
+    ctx.fillStyle = model.bg;
+    ctx.fillRect(0, 0, 1600, 640);
+    shapeTool.render(ctx, true);
+    const underlay = cv.toDataURL();
+    const scale = 12 / 1600;
+    const graphics = model.words.map((w) => {
+      const b = bound(w);
+      const stroke =
+        model[w.style] ||
+        { orange: "#ce7841", cyan: "#1babc2", dashed: "#272b36" }[w.style];
+      const frame = stroke
+        ? {
+            color: stroke.slice(1),
+            dash: w.style === "dashed",
+            width: (model[w.style + "Width"] || 4) * scale * 72,
+          }
+        : undefined;
+      return {
+        text: w.term,
+        x: w.x * scale,
+        y: w.y * scale,
+        w: b.width * scale,
+        h: b.height * scale,
+        size: w.size * scale * 72,
+        bold: true,
+        rotate: 0,
+        fill: { color: model.color.slice(1), transparency: 0 },
+        frame,
+      };
+    });
+    draw();
+    return { underlay, graphics };
+  }
   function png() {
     draw(true);
     const data = cv.toDataURL();
@@ -512,6 +548,7 @@ function openCloudEditor({
       caption: "共 " + model.words.length + " 个展示词，字号可人工调整。",
       source: model.source || "手动补词",
       img: png(),
+      ...wordLayers(),
       table: {
         columns: ["词语", "权重", "性质", "字号", "标注"],
         rows: model.words.map((w) => [

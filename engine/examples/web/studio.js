@@ -1220,7 +1220,7 @@ function gallery() {
  <div id="viz" role="img"></div><p id="insight"></p>
  <details><summary>查看底表与计算结果</summary><div id="rawData"></div></details>
  <label>汇报结论 · 可编辑，添加到 Deck 时保留<input id="caption" maxlength="120"></label>
- <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="wbChart">底表 Excel</button><button id="csv">底表 CSV</button></div>
+ <div class="row"><button id="pin" class="primary">＋ 加入 Deck</button><select id="pptMode" aria-label="散点和气泡图导出方式" hidden><option value="graphics">可编辑标注版</option><option value="xy">Excel 坐标图</option></select><button id="singlePpt">单图 PPTX</button><button id="png">高清 PNG</button><button id="svg">矢量 SVG</button><button id="wbChart">底表 Excel</button><button id="csv">底表 CSV</button></div>
  </article>
  <article><div class="row spread"><h2>报告组装</h2><button id="excelReport">Excel 报告</button><button id="assemble">组装报告</button><button id="ppt" class="violet">导出 PowerPoint</button></div>
  <small>按加入顺序生成，底表写入演讲者备注。点击 × 移除。按项目保存快照，复采不改变已加入的图。<b id="draftState" role="status"></b></small><div id="tray" class="row" aria-live="polite"></div></article>
@@ -1479,16 +1479,27 @@ function drawPlot() {
         },
       ],
     });
+  $("pptMode").hidden = !pptGraphics.xySpec(c.opt, c.head);
+  $("pptMode").value = "graphics";
+  const currentSlide = () => ({
+    useXY: $("pptMode").value === "xy",
+    ...chartSnapshot(c),
+    title: $("slideHeadline").value.trim() || c.title,
+    caption: $("caption").value,
+  });
+  $("singlePpt").onclick = async () => {
+    try {
+      await exportChartPages([currentSlide()], c.title + ".pptx");
+    } catch (err) {
+      $("error").textContent = "导出失败 · " + err.message;
+    }
+  };
   $("pin").onclick = () => {
     if (carton.length >= 32) {
       $("error").textContent = "每份 Deck 最多 32 页";
       return;
     }
-    carton.push({
-      ...chartSnapshot(c),
-      title: $("slideHeadline").value.trim() || c.title,
-      caption: $("caption").value,
-    });
+    carton.push(currentSlide());
     saveDraft();
     renderTray();
     $("pin").textContent = "已加入 · " + carton.length + " 页";
@@ -1517,20 +1528,26 @@ function drawPlot() {
     };
 }
 function chartSnapshot(c) {
+  const native = delivery.nativeSpec(c.opt);
+  const extra = {};
+  const img = imageFor(c, "png", native ? null : extra);
   return {
+    ...extra,
+    xy: pptGraphics.xySpec(c.opt, c.head),
+    defaultCaption: c.note,
     title: c.title,
     chartName: c.title,
     table: { columns: c.head, rows: c.rows },
-    native: delivery.nativeSpec(c.opt),
+    native,
     caption: c.note,
     source: context(c),
     notes: [c.head, ...c.rows]
       .map((row) => row.map((x) => x ?? "—").join(" | "))
       .join("\n"),
-    img: imageFor(c, "png"),
+    img,
   };
 }
-function imageFor(c, type) {
+function imageFor(c, type, extra) {
   const el = document.createElement("div");
   const out = echarts.init(el, null, {
     renderer: type === "svg" ? "svg" : "canvas",
@@ -1540,6 +1557,7 @@ function imageFor(c, type) {
   });
   try {
     out.setOption(options(c));
+    if (extra) extra.graphics = pptGraphics.capture(out);
     return out.getDataURL({ type, pixelRatio: 2, backgroundColor: "#fff" });
   } finally {
     out.dispose();
@@ -1798,7 +1816,10 @@ async function restoreDraft(project, seq) {
   if (draft?.project === project) return;
   await pendingSave;
   if (seq !== request) return;
-  if (draft?.dirty && !confirm("当前项目的 Deck 未保存。切换会丢失本次改动，仍要切换吗？"))
+  if (
+    draft?.dirty &&
+    !confirm("当前项目的 Deck 未保存。切换会丢失本次改动，仍要切换吗？")
+  )
     throw Error("已保留当前项目。可先导出 PPT 备份，再刷新或切换项目。");
   const token = draft?.saveToken;
   const d = await api("draft", { project });
@@ -1822,7 +1843,7 @@ function saveDraft() {
   const current = draft,
     body = { pages: [...carton], inputs };
   current.dirty = true;
-  const token = current.saveToken = Symbol();
+  const token = (current.saveToken = Symbol());
   current.status = "保存中…";
   pendingSave = pendingSave.then(async () => {
     try {
