@@ -16,6 +16,10 @@ api = ["openai>=1,<3"]
 report = ["lxml>=4.9", "matplotlib>=3.9", "scipy>=1.10", "python-pptx>=0.6.23", "Pillow>=9"]
 local = ["gensim>=4.4,<5"]
 [project.scripts]
+consumer-studio = "consumer_intelligence.app.workspace:main"
 consumer-intelligence = "consumer_intelligence.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"consumer_intelligence.app" = ["web/*.*", "web/atelier/*.*", "web/quick/*.*"]

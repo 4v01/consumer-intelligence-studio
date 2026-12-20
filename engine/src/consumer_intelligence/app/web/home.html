@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Studio · 研究工作台</title>
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/market-plan.js"></script><script src="/silhouette.js"></script>
+  <script src="/marketing.js"></script><script src="/cloud-editor.js"></script>
+  <script src="/workbook.js"></script>
+  <script src="/ppt-graphics.js"></script>
+  <script src="/delivery.js"></script>
+  <script src="/briefing.js"></script>
+  <link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/appearance.css"><script src="/shell.js"></script>
+  <header hidden>
+    <nav>
+      <button class="active" onclick="view(0)">工作台</button
+      ><button onclick="view(1)">研究项目</button
+      ><button onclick="view(2)">数据仓库</button>
+      <button onclick="view(3)">来源中心</button>
+    </nav>
+
+  </header>
+  <main>
+    <div class="row intro"><svg class="vista" viewBox="0 0 720 250" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="haze"><stop stop-color="#efeeff" stop-opacity="0"/><stop offset="1" stop-color="#b2befc"/></linearGradient>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#ffd590"/><stop offset="1" stop-color="#ff8f84"/></linearGradient>
+<linearGradient id="hills" x2="1" y2="1"><stop stop-color="#9988f3"/><stop offset="1" stop-color="#4d42bd"/></linearGradient>
+<linearGradient id="wash"><stop stop-color="#efeeff"/><stop offset=".37" stop-color="#efeeff" stop-opacity="0"/></linearGradient>
+<path id="glint" d="M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10" fill="#fff"/>
+</defs>
+<path fill="url(#haze)" d="M0 0h720v250H0z"/>
+<circle cx="535" cy="130" r="110" fill="#ffeedb" opacity=".26"/><circle cx="535" cy="130" r="87" fill="#fff3df" opacity=".45"/><circle cx="535" cy="130" r="68" fill="url(#dusk)"/>
+<path fill="#fff" opacity=".75" d="M501 97q25-12 40-4 26-32 50-7 25-1 38 11ZM200 128q10-10 26-8 26-31 54 1 26-6 40 7Z"/>
+<path fill="#b4a7ff" d="M0 242Q170 206 282 141C379 79 398 188 532 148S662 89 720 106V250H0Z"/>
+<path fill="#876de9" d="M0 250Q206 124 366 178C485 207 548 93 720 171v79Z"/>
+<path fill="#5341c1" d="M90 250c148-59 211-73 341-53S625 129 720 137v113Z"/>
+<path fill="url(#hills)" d="M260 250q223-93 329-75t131-3v78Z"/>
+<path fill="#332e8c" d="M420 250q168-64 300-45v45Z"/>
+<path d="M99 168Q290 236 330 99T210 99Q177 164 410 52" fill="none" stroke="white" stroke-dasharray="4 5" stroke-width="2" opacity=".86"/>
+<g class="kite"><path fill="#fff" d="m377 49 94-29-60 58-3-21Z"/><path fill="#6752d2" d="m399 56 72-36-60 58Z"/><path fill="#fff" d="m405 60 66-40-33 59Z"/></g>
+<use href="#glint" x="170" y="86"/><use href="#glint" x="514" y="43"/><use href="#glint" x="654" y="128"/><use href="#glint" x="369" y="132"/>
+<path fill="url(#wash)" d="M0 0h720v250H0z"/>
+</svg>
+
+      <div>
+        <div class="tag" id="date"></div>
+        <h1 id="title"></h1>
+        <small id="summary"></small>
+      </div>
+      <div class="group">
+        <button id="startCollect">采集</button
+        ><button class="dark" id="startStudy">＋ 新建研究 / 导入</button>
+      </div>
+    </div>
+    <details id="connections">
+      <summary>环境与连接 <span id="healthSummary" role="status">读取本机状态…</span> · SearXNG</summary>
+      <div id="pluginCards"></div>
+      <p>导入表格、人工复核和报告无需这些可选组件。Mac 源码版按需双击 Studio-Tools.command，输入对应编号，安装后重启。</p>
+      <h3>全网补充搜索</h3>
+      <p>仅使用可信的 SearXNG 实例。关键词会发送给该实例及上游引擎，不附带工作台账号。留空保存即可关闭。</p>
+      <div class="group"><input id="sxBase" aria-label="实例地址" placeholder="http://127.0.0.1:8080"><button id="sxSave">保存实例地址</button></div>
+      <div class="group"><input id="sxQuery" placeholder="品牌、产品或活动" aria-label="搜索关键词" maxlength="200"><select id="sxCategory" aria-label="搜索类型"><option value="general">网页</option><option value="news">新闻</option></select><button id="sxFind">搜索并预览</button></div>
+      <p>识别到的五平台作品登记详情任务。其他链接只保存摘要到独立的「项目名 · 网页线索」，不混入项目声量。</p>
+      <p id="sxStatus" role="status"></p><div id="sxResults"></div>
+      <div class="group"><input id="sxProject" aria-label="目标项目" placeholder="填写目标项目名" maxlength="120"><button id="sxApply" hidden>写入所选</button><a href="/lab#jobs">后台采集 ↗</a></div>
+    </details>
+    <section id="sources" hidden></section>
+    <section id="market">
+      <div class="row">
+        <h2>市场概览</h2>
+        <button class="link" id="refreshPrices">↻ 刷新行情</button>
+      </div>
+      <div class="grid">
+        <div class="card" id="au"></div>
+        <div class="card" id="xau"></div>
+        <div class="card" id="fx"></div>
+      </div>
+    </section>
+    <div id="launch" class="launch">
+      <a href="#sources" onclick="view(3);return false"><span class="eyebrow">DATA　 /　01</span><strong>来源中心　↗</strong><span>平台覆盖与缺失检查</span><svg viewBox="0 0 130 96" aria-hidden="true"><g fill="none" stroke="#6e5bd7" stroke-width="4"><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(32 66 50)"/><ellipse cx="66" cy="50" rx="56" ry="19" transform="rotate(-32 66 50)"/></g><circle cx="66" cy="50" r="11" fill="#8975ff"/><circle cx="103" cy="22" r="7" fill="#ff9360"/></svg></a>
+      <a href="/lab#charts"><span class="eyebrow">REPORT　 /　02</span><strong>图表与报告　↗</strong><span>PowerPoint 与 Excel 导出</span><svg viewBox="0 0 160 82" aria-hidden="true"><path d="M2 76Q48 -22 85 48T158 14" stroke="#55bb9c" fill="none" stroke-width="16"/><path d="M5 62Q40 97 88 28T157 65" stroke="#ffc488" stroke-width="7" fill="none"/></svg></a>
+      <a href="/lab#game"><span class="eyebrow">PLAY　 /　03</span><strong>星愿预测局　↗</strong><span>五轮概率练习</span><svg viewBox="0 0 160 82" aria-hidden="true"><ellipse cx="82" cy="41" rx="70" ry="20" stroke="#7e65bc" stroke-width="2" fill="none" transform="rotate(-20 82 41)"/><path d="M80 0Q84 35 118 40Q84 45 80 82Q74 45 42 40Q76 35 80 0" fill="#7852c8"/><circle cx="134" cy="11" r="8" fill="#fb945e"/></svg></a></div>
+    <div id="pulse"></div>
+    <section id="storage" hidden>
+      <div id="assets"></div>
+      <article>
+        <details id="advanced">
+          <summary style="cursor: pointer; font-weight: 650">
+            高级 · 场景搜索、营销分析、评论时序与 SQL 快查
+          </summary>
+          <div class="group" style="margin: 18px 0">
+            <button onclick="tool('network')">关联探索与经营风险</button><button onclick="tool('insight')">评论搜索与营销分析</button><button onclick="tool('audit')">采集核对</button
+            ><button onclick="tool('thread')">评论风向</button
+            ><button onclick="tool('sql')">SQL 快查</button>
+          </div>
+          <div id="network" hidden>
+            <article><h2>从已有样本找下一批线索</h2>
+            <p>按项目合并批次，优先展示样本中连接作品多、互动高的账号和活动。按层遍历已采集的关系，不会访问平台。点击下方起点可重新遍历。</p>
+            <div class="group">
+              <select id="graphProject" aria-label="研究项目"></select>
+              <select id="graphKind" aria-label="起点类型"><option value="auto">自动推荐</option><option>活动</option><option>检索</option><option>账号</option><option>作品</option></select>
+              <input id="graphSeed" placeholder="活动名或正文 / 评论关键词">
+              <label>层数 <input type="number" id="graphDepth" min="1" max="6" value="4" style="width:64px"></label>
+              <button class="dark" onclick="exploreGraph()">广度优先搜索</button>
+            </div>
+            <div id="graphOutput"></div></article>
+            <article><h2>语气、需求与经营影响</h2>
+            <p>按项目检查主帖与评论。反话和价格错位均需复核。抢购仅表示行为线索，不自动增加品牌好评或确认公司损失。</p>
+            <div id="signalOutput"></div></article>
+            <article><h2>金价情景试算</h2>
+            <p>比较同一批货调价前后的补货压力。所有单价按人民币每克折纯金计算。正值表示额外压力，负值表示售价增量超过未对冲成本增量。</p>
+            <div class="group"><label>补货成本变化（元/克）<input type="number" step="any" id="goldDelta" placeholder="例如 50"></label><label>实收单价变化（元/克）<input type="number" step="any" id="saleDelta" placeholder="例如 10"></label><label>未对冲比例 %<input type="number" step="any" id="exposed" min="0" max="100" placeholder="例如 60"></label><label>销量（克）<input type="number" id="grams" min="0" step="any" placeholder="例如 100"></label><button onclick="stressTest()">试算</button></div>
+            <p id="riskResult"></p><small>假定已对冲部分完全抵消成本变化，不计工费、折扣结构、库存成本、对冲基差或新增销量利润。这里只估算同等销量下的价差，不能推算净利润或品牌价值。</small></article>
+          </div>
+          <div id="insight" hidden>
+<p>合并同项目所有批次。作品按平台和编号去重。可输入品牌别名，用逗号分隔，大小写及空格不敏感。</p>
+<div class="group"><select id="projectPick" aria-label="项目"></select><input id="terms" aria-label="品牌词" value="SOINLOVE"><button class="dark" onclick="exploreProject()">检索项目</button></div>
+<div id="insights"></div></div>
+<div id="audit">
+            <p>
+              先在离线核对表中载入扩展样本，对照平台逐项判断。此处仅保存脱敏汇总。每一行代表一份核对报告，不合并重复样本。
+            </p>
+            <div class="group">
+              <a href="/trial" target="_blank" rel="noopener">打开核对表 ↗</a
+              ><label
+                >导入 quality 报告<input
+                  type="file"
+                  accept=".json"
+                  onchange="auditFile(this.files[0])" /></label
+              ><button onclick="auditHistory()">核对记录</button>
+            </div>
+            <div id="auditLog"></div>
+          </div>
+          <div id="thread" hidden>
+<article><h2>复采对比 · 高赞与风评</h2>
+<label><input type="checkbox" id="includeBackfill" onchange="pulseShow()"> 包含深页补采窗口（排序范围不同，谨慎比较）</label>
+<div class="group"><label>研究项目<select id="pulseProject"></select></label><label>已采作品<select id="pulsePost"></select></label><button onclick="pulseOpen()">刷新快照</button><button onclick="pulseAudit()">项目体检</button></div>
+<div id="pulseResult"></div></article><h2>评论导入与发布时间分析</h2><small>上方项目用于新增快照归属。下方活动前后分析沿用全库作品历史。</small>
+            <p>
+              选已入库作品的独立详情页，用扩展读取可见评论，核对发布时间并为本次快照标注情感。日期统一使用北京时间。没有完整时间的评论请取消勾选。
+            </p>
+            <label
+              >载入本地评论快照 JSON<input
+                type="file"
+                accept=".json"
+                onchange="threadFile(this.files[0])"
+            /></label>
+            <div id="threadPreview"></div>
+            <label
+              >作品链接<input
+                id="threadUrl"
+                placeholder="https://www.douyin.com/video/…"
+            /></label>
+            <div class="group">
+              <label
+                >活动开始时间<input
+                  id="eventTime"
+                  type="datetime-local" /></label
+              ><label
+                >前后各几天<input
+                  type="number"
+                  value="7"
+                  min="1"
+                  max="90"
+                  id="days" /></label
+              ><label
+                >回看到何时（可选）<input
+                  type="datetime-local"
+                  id="asof" /></label
+              ><button class="dark" onclick="compare()">对比前后</button>
+            </div>
+            <div id="trend"></div>
+          </div>
+          <div id="sql" hidden>
+            <p>
+              只读 SQLite。仅限 SELECT 和 WITH，最多展示 200 行，每格 300
+              字。不能写库、附加外部文件或访问模型缓存。
+            </p>
+            <div class="group">
+              <button onclick="preset(0)">平台资产</button
+              ><button onclick="preset(1)">评论按日去重</button
+              ><button onclick="preset(2)">采集核对</button
+              ><button onclick="preset(3)">作品及原始标签</button>
+            </div>
+            <textarea
+              style="
+                width: 100%;
+                margin: 12px 0;
+                border: 1px solid #d3dbd2;
+                border-radius: 10px;
+                padding: 12px;
+                font: 14px/1.5 monospace;
+              "
+              rows="6"
+              id="sqlText"
+              aria-label="SQL"
+            ></textarea>
+            <button class="dark" onclick="query()">运行查询</button>
+            <div id="result"></div>
+          </div>
+        </details>
+      </article>
+
+      <article>
+        <h2>本地数据维护</h2>
+        <p>
+          备份含原始文本与所有回传记录，请妥善保管。恢复时按仓库指南另存为新库。
+        </p>
+        <div class="group">
+          <button onclick="check()">完整性检查</button
+          ><button onclick="backup()">下载备份</button>
+        </div>
+      </article>
+    </section>
+    <div class="row" id="listTitle">
+      <h2 id="heading">最近研究</h2>
+      <input
+        type="search"
+        id="search"
+        placeholder="搜索项目名称"
+        oninput="render()"
+        aria-label="搜索项目"
+      />
+    </div>
+    <div id="list"></div>
+    <footer class="row">
+      <small>Consumer Intelligence Studio · 1.21.1</small
+      ><button class="link" onclick="demo()">载入 SOINLOVE 模拟数据</button>
+    </footer>
+  </main>
+  <dialog id="modal">
+    <div class="row">
+      <h2 id="caption"></h2>
+      <button class="link" onclick="closeModal()" aria-label="关闭">✕</button>
+    </div>
+    <div id="form"></div>
+    <div id="error" role="alert"></div>
+  </dialog>
+  <div id="toast" hidden role="status"></div>
+  <script src="/jszip.min.js"></script><script src="/pptxgen.min.js"></script><script src="/echarts.min.js"></script><script src="/sources.js"></script><script src="/home.js"></script><script type="module" src="/environment.js"></script>
+</html>

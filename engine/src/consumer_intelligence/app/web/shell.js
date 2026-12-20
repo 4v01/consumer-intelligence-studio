@@ -62,6 +62,7 @@ function shell(lab) {
   rail.append(star);
   document.body.prepend(rail);
   installJump(rail, lab);
+  themeControl(rail);
   const menu = document.createElement("button");
   menu.className = "switchNav";
   menu.textContent = "全部功能";
@@ -980,3 +981,66 @@ function openAssembly(pages, save, library = {}) {
   box.showModal();
   paint();
 }
+
+function studioError(reason) {
+  return (
+    (typeof reason === "string" ? reason : reason?.message) ||
+    "操作未完成，请检查本地工作台连接"
+  );
+}
+function notifyStudio(message) {
+  let queue = document.getElementById("toast");
+  if (!queue) {
+    queue = document.createElement("div");
+    queue.id = "toast";
+    queue.setAttribute("role", "status");
+    document.body.append(queue);
+  }
+  queue.hidden = false;
+  const row = document.createElement("div");
+  const close = document.createElement("button");
+  close.textContent = "×";
+  close.setAttribute("aria-label", "关闭消息");
+  const dismiss = () => {
+    row.remove();
+    queue.hidden = !queue.childElementCount;
+  };
+  close.onclick = dismiss;
+  row.append(String(message), close);
+  queue.append(row);
+  setTimeout(dismiss, 8500);
+}
+function themeControl(rail) {
+  const control = document.createElement("div");
+  control.className = "themeSwitch";
+  control.setAttribute("role", "group");
+  control.setAttribute("aria-label", "工作台外观");
+  const update = () => {
+    const mode = document.documentElement.dataset.mode || "auto";
+    for (const button of control.children)
+      button.setAttribute("aria-pressed", button.dataset.choice === mode);
+  };
+  for (const [choice, text] of [
+    ["light", "亮色"],
+    ["auto", "默认"],
+    ["dark", "暗色"],
+  ]) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.dataset.choice = choice;
+    button.onclick = () => {
+      document.documentElement.dataset.mode = choice;
+      try {
+        localStorage.setItem("studio-mode", choice);
+      } catch {}
+      update();
+    };
+    control.append(button);
+  }
+  rail.querySelector(".identity").before(control);
+  update();
+}
+try {
+  document.documentElement.dataset.mode =
+    localStorage.getItem("studio-mode") || "auto";
+} catch {}

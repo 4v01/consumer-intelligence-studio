@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         assert "ignored" not in str(raw)
         assert len(raw["rows"]) == 3 and raw["rows"][2]["content"] == ""
         assert raw["rows"][2]["id"] == ids[2]
-        tab.set_content((root / "web/trial.html").read_text(encoding="utf-8"))
+        tab.set_content((root.parent / "src/consumer_intelligence/app/web/trial.html").read_text(encoding="utf-8"))
         tab.locator("#upload").set_input_files(
             dict(
                 name="trial.json",

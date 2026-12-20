@@ -1,0 +1,278 @@
+.themeSwitch {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 30px;
+  background: #859ba422;
+  border: 1px solid #91a5bc30;
+}
+.themeSwitch button {
+  flex: 1;
+  font-size: 12px;
+  border: 0;
+  border-radius: 24px;
+  padding: 6px 7px;
+  color: inherit;
+  background: transparent;
+}
+.themeSwitch button[aria-pressed="true"],
+.themeSwitch button:hover {
+  background: #ffffff;
+  color: #243342;
+  box-shadow: 0 1px 6px #19233018;
+}
+@media (max-width: 960px) {
+  .rail .themeSwitch {
+    position: absolute;
+    right: 101px;
+    top: 10px;
+    padding: 2px;
+  }
+  .themeSwitch button {
+    padding: 5px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 440px) {
+  .rail .themeSwitch {
+    position: static;
+    align-self: flex-start;
+    margin: 0;
+  }
+}
+#connections {
+  margin: 14px 0 22px;
+  border-radius: 17px;
+  padding: 13px 20px;
+  border: 1px solid #8199ac46;
+  background: #fcfdff;
+  color: #253d51;
+  font-size: 13px;
+}
+#connections summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#healthSummary {
+  font-weight: 400;
+  margin-left: 12px;
+  color: #257565;
+}
+#connections .group {
+  margin: 10px 0;
+}
+#pluginCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+#pluginCards div {
+  padding: 12px;
+  border-radius: 12px;
+  background: #86a0b61c;
+  font-weight: 600;
+}
+#pluginCards small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+}
+#sxResults {
+  max-height: 315px;
+  overflow: auto;
+}
+#sxResults label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-top: 1px solid #91a5bc33;
+}
+#sxResults span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#sxResults input {
+  width: auto;
+}
+#connections input {
+  max-width: 100%;
+}
+#sxStatus {
+  font-weight: 600;
+}
+body #toast {
+  position: fixed;
+  z-index: 30;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0;
+  background: transparent;
+  max-height: 55vh;
+  overflow: auto;
+  width: min(90vw, 490px);
+}
+#toast > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  margin: 6px;
+  padding: 10px 18px;
+  background: #142f32;
+  color: white;
+  border: 1px solid #a0baaf60;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+#toast button {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 20px;
+  padding: 4px;
+}
+:root:not([data-mode="light"]) [data-view="0"] #connections {
+  background: #111b23ed;
+  color: #edf6fa;
+}
+:root:not([data-mode="light"]) [data-view="0"] #healthSummary {
+  color: #98dec8;
+}
+[data-mode="light"] body.studioHome[data-view="0"] {
+  background: #f0f5f8;
+  color: #1b3443;
+}
+[data-mode="light"] [data-view="0"] .rail {
+  background: #fcfdff;
+  color: #183548;
+}
+[data-mode="light"]
+  [data-view="0"]
+  .rail
+  :is(a, nav button, small, .quickJump) {
+  color: #324b5c;
+}
+[data-mode="light"]
+  [data-view="0"]
+  .rail
+  :is(a:hover, nav button:hover, nav button.active, .quickJump) {
+  background: #e6eff4;
+}
+[data-mode="light"] [data-view="0"] :is(#market, #listTitle) h2,
+[data-mode="light"] [data-view="0"] #market button {
+  color: #1f4051;
+}
+[data-mode="light"] [data-view="0"] #market .card,
+[data-mode="light"] [data-view="0"] #launch a,
+[data-mode="light"] [data-view="0"] :is(#pulse, #list) article,
+[data-mode="light"] [data-view="0"] #search {
+  background: white;
+  color: #203848;
+  border-color: #dee6eb;
+  box-shadow: 0 5px 18px #30445408;
+}
+[data-mode="light"]
+  [data-view="0"]
+  :is(#market, #list, #pulse)
+  :is(small, .tag, em, p),
+[data-mode="light"] [data-view="0"] #launch :is(span, .eyebrow),
+[data-mode="light"] [data-view="0"] #search::placeholder {
+  color: #526677;
+}
+[data-mode="dark"] body {
+  --ink: #eff6fa;
+  --muted: #b1c3d1;
+  --accent: #a6ddcc;
+  --line: #344452;
+  background: #0b131a;
+  color: var(--ink);
+}
+[data-mode="dark"] body:not([data-view="0"]) .rail {
+  background: #101b24;
+  color: #ecf5fc;
+}
+[data-mode="dark"] .rail :is(a, nav button, .quickJump, .railLabel, small) {
+  color: #c6d9e5;
+}
+[data-mode="dark"]
+  .rail
+  :is(nav button.active, nav button:hover, a:hover, .quickJump) {
+  background: #253744;
+  color: #f4faff;
+}
+[data-mode="dark"]
+  body
+  :is(
+    article,
+    dialog,
+    .card,
+    #connections,
+    .lensPanel,
+    .jumpBox,
+    .sourceToolbar,
+    .coverageStats article,
+    aside#chartList,
+    .plotFilters,
+    .directory,
+    details
+  ) {
+  background: #15212c;
+  color: #eef6fa;
+  border-color: #344452;
+  box-shadow: none;
+}
+[data-mode="dark"]
+  body
+  :is(small, .eyebrow, .tag, p, label, td, summary, .link) {
+  color: #c1d4df;
+}
+[data-mode="dark"]
+  body
+  :is(
+    input,
+    textarea,
+    select,
+    th,
+    pre,
+    code,
+    tbody tr:hover,
+    button:not(.primary, .dark, .violet),
+    main a
+  ) {
+  background: #223544;
+  color: #e1eef5;
+  border-color: #405365;
+  color-scheme: dark;
+}
+[data-mode="dark"] body :is(td, th, table) {
+  border-color: #344452;
+}
+[data-mode="dark"]
+  body
+  :is(
+    .themeSwitch button[aria-pressed="true"],
+    button:hover,
+    #chartList button.active,
+    button.selected
+  ) {
+  background: #bce6db;
+  color: #133531;
+}
+[data-mode="dark"] body :is(.primary, .dark, .violet) {
+  background: #6253c9;
+  color: white;
+}
+[data-mode="dark"] body :is(#error, .warn) {
+  color: #ffb9a5;
+}
+[data-mode="dark"] #viz {
+  background: white;
+  border-radius: 12px;
+}
+[data-mode="dark"] #healthSummary {
+  color: #98dec8;
+}

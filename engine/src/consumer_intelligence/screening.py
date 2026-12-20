@@ -3,10 +3,7 @@
 import re
 import unicodedata
 
-try:
-    from ahocorasick_rs import AhoCorasick
-except ImportError:
-    AhoCorasick = None
+from functools import lru_cache
 
 GROUPS = {
     "合作披露": (
@@ -113,14 +110,30 @@ GROUPS = {
     ),
 }
 LEXICON = [(phrase, group) for group, phrases in GROUPS.items() for phrase in phrases]
-ENGINE = AhoCorasick([word for word, _ in LEXICON]) if AhoCorasick else None
+@lru_cache(maxsize=1)
+def matcher():
+    try:
+        from ahocorasick_rs import AhoCorasick
+    except ImportError:
+        return None
+    return AhoCorasick([word for word, _ in LEXICON])
+
+
+def __getattr__(name):
+    if name == "ENGINE":
+        return matcher()
+    raise AttributeError(name)
+
+
 TAG = re.compile(r"#[^#\s]+")
 PROMOTIONAL = re.compile(
     "推广|广告|营销|品牌方|商业合作|导购|商家|员工|软广|创作合作|品牌自营|商务合作"
 )
 
 
-def screen(headline, content, *, engine=ENGINE):
+def screen(headline, content, *, engine=...):
+    if engine is ...:
+        engine = matcher()
     text = unicodedata.normalize("NFKC", headline + "\n" + content).lower()
     if not TAG.sub("", text).strip():
         return "信息不足", "仅话题或无文字"

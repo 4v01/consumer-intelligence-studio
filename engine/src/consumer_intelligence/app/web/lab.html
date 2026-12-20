@@ -248,7 +248,7 @@
   <script src="/ppt-graphics.js"></script>
   <script src="/delivery.js"></script>
   <script src="/briefing.js"></script>
-  <script src="/shell.js"></script>
+  <link rel="stylesheet" href="/appearance.css"><script src="/shell.js"></script>
   <header class="spread">
     <a href="/"><b>◈ Studio</b>　 /　返回工作台</a
     ><select id="sid" aria-label="研究项目"></select>
@@ -475,8 +475,7 @@
       offset = 0,
       request = 0,
       tab = 0;
-    window.onunhandledrejection = (e) =>
-      ($("error").textContent = e.reason.message);
+    window.addEventListener("unhandledrejection", (e) => notifyStudio(studioError(e.reason)));
     async function api(name, body) {
       let r = await fetch(
           "/" + name,
@@ -1090,7 +1089,7 @@
   <script src="/jszip.min.js"></script>
   <script src="/pptxgen.min.js"></script>
   <script src="/lens.js"></script>
-  <script src="/studio.js"></script>
+  <script src="/tracker.js"></script><script src="/studio.js"></script>
   <script>
     document
       .querySelectorAll("nav button")

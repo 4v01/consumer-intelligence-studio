@@ -83,7 +83,7 @@ def projection(docs, meta):
     try:
         from umap import UMAP
     except ImportError:
-        return [], "请双击 Install-UMAP.command，完成后重启工作台"
+        return [], "请双击 Studio-Tools.command 选择 2，完成后重启工作台"
     x = vectorizer().fit_transform(texts)
     valid = np.flatnonzero(x.getnnz(axis=1))
     if len(valid) < 30:

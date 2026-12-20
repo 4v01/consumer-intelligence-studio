@@ -23,7 +23,7 @@
 
 ## 在 Mac 上启动
 
-下载解压项目，双击 **Start-Studio.command**。首次启动会准备依赖，推荐 Python 3.12。保留启动窗口，关闭时按 Control+C。工作台使用本机 8766 端口。
+下载解压项目，双击 **Start-Studio.command**。首次启动会准备依赖，推荐 Python 3.12。保留启动窗口，关闭时按 Control+C。默认使用本机 8766 端口，被占用时自动换端口，请以启动时打开的地址为准。登录采集、UMAP、Rust 和句向量为可选组件，双击 Studio-Tools.command 按需安装。
 
 [官网登录与自动入库图解](LOGIN.md)
 
@@ -35,7 +35,7 @@
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[report,browser]'
 .venv/bin/python -m playwright install chromium
-.venv/bin/python examples/workspace.py --open
+.venv/bin/consumer-studio --open
 ```
 
 </details>
@@ -50,7 +50,7 @@ python3 -m venv .venv
 
 ## 行情与网络
 
-工作台打开时以及每 15 分钟向公开行情源请求数据。手动刷新有一分钟缓存。上海黄金交易所 Au99.99 显示最近可取得的收盘价，北京时间 16 点之前查询截至前一天。国际黄金报价来自 Gold API，时间按 UTC 标注。美元兑人民币来自 Frankfurter，显示参考汇率日期。各来源可能延迟，不能直接作为零售报价。点击来源查看原始数据。请求失败会标注离线缓存或暂无行情，不影响本地研究。行情请求不含项目内容。
+只有点击「刷新行情」才向公开源请求数据。手动刷新有一分钟缓存。上海黄金交易所 Au99.99 显示最近可取得的收盘价，北京时间 16 点之前查询截至前一天。国际黄金报价来自 Gold API，时间按 UTC 标注。美元兑人民币来自 Frankfurter，显示参考汇率日期。各来源可能延迟，不能直接作为零售报价。点击来源查看原始数据。请求失败会标注离线缓存或暂无行情，不影响本地研究。行情请求不含项目内容。
 
 ## 开发验收
 
