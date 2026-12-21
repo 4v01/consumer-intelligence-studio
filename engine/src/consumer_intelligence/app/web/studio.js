@@ -1337,22 +1337,22 @@ function gallery() {
       $("chartList").querySelector("button:not([hidden])")?.click();
   };
   filterPlots();
-  $("excelReport").onclick = () =>
+  $("excelReport").onclick = async () => {
+    await flushDraft();
     openWorkbook({ project: draft?.project, pages: carton });
+  };
   $("assemble").onclick = async () => {
-    await pendingSave;
+    const owner = draft;
+    await flushDraft();
+    if (owner !== draft || document.querySelector(".assembly")) return;
+    if (draft.dirty) return notifyStudio("请先保存当前 Deck 或导出备份");
     const current = draft;
     openAssembly(
       carton,
       async (pages) => {
-        const result = await api("draft", {
-          project: current.project,
-          version: current.version,
-          body: { pages, inputs },
-        });
-        current.version = result.version;
-        current.dirty = false;
-        current.status = "已保存 · v" + result.version;
+        await deckStore.write(current, { pages, inputs });
+        current.body = { pages, inputs };
+        saveStatus(current, "已保存 · v" + current.version);
         if (current === draft) {
           carton = pages;
           renderTray();
@@ -1360,6 +1360,8 @@ function gallery() {
       },
       {
         project: current.project,
+        doc: current,
+        inputs,
         charts,
         tracker: data.tracker,
         source: $("sid").selectedOptions[0]?.text + " · 季度去重主帖",
@@ -1498,6 +1500,7 @@ function drawPlot() {
   });
   $("singlePpt").onclick = async () => {
     try {
+      await flushDraft();
       await exportChartPages([currentSlide()], c.title + ".pptx");
     } catch (err) {
       $("error").textContent = "导出失败 · " + err.message;
@@ -1607,68 +1610,116 @@ function renderTray() {
     $("tray").append(chip);
   });
 }
-function writePpt() {
+async function writePpt() {
+  await flushDraft();
   return exportChartPages(carton, "Studio-Insights.pptx");
 }
 async function watchDesk() {
-  const mod=await import("/watch.js");
-  if(tab===7) mod.watchDesk();
+  const mod = await import("/watch.js");
+  if (tab === 7) mod.watchDesk();
 }
 async function mediaDesk() {
-  const mod=await import("/media.js");
-  if(tab===8 && !$("media").childElementCount) mod.mediaDesk();
+  const mod = await import("/media.js");
+  if (tab === 8 && !$("media").childElementCount) mod.mediaDesk();
 }
 let draft,
-  pendingSave = Promise.resolve();
+  pendingSave = Promise.resolve(),
+  saveTimer;
+function saveStatus(current, text) {
+  current.status = text;
+  if (current !== draft) return;
+  if ($("draftState")) $("draftState").textContent = text;
+  const button = $("saveNow");
+  button.textContent = text;
+  button.dataset.pending = String(!!current.dirty);
+  button.disabled = !current.dirty;
+}
 async function restoreDraft(project, seq) {
   if (draft?.project === project) return;
-  await pendingSave;
+  await flushDraft();
   if (seq !== request) return;
   if (
     draft?.dirty &&
-    !confirm("当前项目的 Deck 未保存。切换会丢失本次改动，仍要切换吗？")
+    !confirm("当前项目的 Deck 未保存。切换可能丢失本次改动，仍要切换吗？")
   )
     throw Error("已保留当前项目。可先导出 PPT 备份，再刷新或切换项目。");
   const token = draft?.saveToken;
-  const d = await api("draft", { project });
-  if (seq !== request) return;
-  if (token !== draft?.saveToken)
+  const d = await deckStore.read(project);
+  if (seq !== request || token !== draft?.saveToken) {
+    d.release?.();
+    if (seq !== request) return;
     throw Error("切换期间 Deck 有新改动，请确认保存状态后再切换。");
-  draft = {
-    project,
-    version: d.version,
-    status: d.version ? "已恢复 · v" + d.version : "尚未保存",
-  };
+  }
+  draft?.release?.();
+  draft = d;
   carton = d.body?.pages || [];
   inputs = d.body?.inputs || [1000, 80, 1000, 100, 180, 70, 70];
+  d.dirty = !!d.recovered;
+  saveStatus(
+    d,
+    d.dirty
+      ? "未保存（本地已暂存）"
+      : d.version
+        ? "已恢复 · v" + d.version
+        : "尚未保存",
+  );
 }
 window.addEventListener("beforeunload", (event) => {
-  if (!draft?.dirty) return;
+  if (!draft?.dirty || draft.discard) return;
   event.preventDefault();
   event.returnValue = true;
 });
 function saveDraft() {
-  const current = draft,
-    body = { pages: [...carton], inputs };
+  const current = draft;
+  current.body = { pages: [...carton], inputs: [...inputs] };
   current.dirty = true;
+  current.failed = false;
+  current.mirrored = false;
   const token = (current.saveToken = Symbol());
-  current.status = "保存中…";
+  saveStatus(current, "等待保存…");
+  deckStore.mirror(current, current.body).then((ok) => {
+    if (current.saveToken !== token || !current.dirty) return;
+    current.mirrored = ok;
+    if (!ok) saveStatus(current, "未保存 · 本地暂存不可用");
+    else if (current.failed) saveStatus(current, "未保存（本地已暂存）");
+  });
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => flushDraft(), 650);
+}
+function flushDraft() {
+  clearTimeout(saveTimer);
+  const current = draft;
+  if (!current?.dirty || current.queued) return pendingSave;
+  current.queued = true;
   pendingSave = pendingSave.then(async () => {
+    current.queued = false;
+    if (!current.dirty) return;
+    const token = current.saveToken,
+      body = current.body;
+    saveStatus(current, "保存中…");
     try {
-      const r = await api("draft", {
-        project: current.project,
-        version: current.version,
-        body,
-      });
-      current.version = r.version;
-      if (current.saveToken !== token) return;
+      await deckStore.write(current, body);
+      if (current.saveToken !== token) {
+        // Edits arrived during this write. Their base is now the acknowledged version.
+        deckStore.mirror(current, current.body);
+        return;
+      }
       current.dirty = false;
-      current.status = "已保存 · v" + r.version;
+      saveStatus(current, "已保存 · v" + current.version);
+      await deckStore.clear(current);
     } catch (e) {
       if (current.saveToken !== token) return;
-      current.status = "未保存 · " + e.message;
+      current.failed = true;
+      saveStatus(
+        current,
+        current.mirrored || (current.recovered && !token)
+          ? "未保存（本地已暂存）"
+          : "未保存 · 请重试",
+      );
+      notifyStudio(studioError(e));
+      if (e.latest !== undefined) await deckStore.conflict(current, body, e);
     }
-    if (current === draft && $("draftState"))
-      $("draftState").textContent = current.status;
   });
+  return pendingSave;
 }
+$("saveNow").onclick = () => flushDraft();

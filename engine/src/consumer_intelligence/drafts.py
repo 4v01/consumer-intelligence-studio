@@ -1,5 +1,7 @@
 """Project-specific chart snapshots in the warehouse backup."""
 
+import base64
+import hashlib
 import json
 import math
 import re
@@ -150,40 +152,193 @@ def validate_art(slide):
             raise ValueError("缺少图形起点")
 
 
-def handle(db, req):
+PNG = "data:image/png;base64,"
+IMAGE_KEYS = ("img", "underlay")
+
+
+class Conflict(ValueError):
+    def __init__(self, latest):
+        self.latest = latest
+        super().__init__(f"其他窗口已更新至 v{latest}，本次未覆盖。请先导出备份。")
+
+
+def _schema(db):
     db.execute(
         "CREATE TABLE IF NOT EXISTS deck_draft (project INTEGER PRIMARY KEY, version INTEGER, body TEXT)"
     )
+    db.execute("""CREATE TABLE IF NOT EXISTS deck_image (
+        project INTEGER, id TEXT, png BLOB NOT NULL, staged INTEGER,
+        PRIMARY KEY (project, id))""")
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS deck_workspace (id INTEGER PRIMARY KEY, token TEXT)"
+    )
+    if not db.execute("SELECT 1 FROM deck_workspace WHERE id=1").fetchone():
+        with db:
+            db.execute(
+                "INSERT OR IGNORE INTO deck_workspace VALUES (1,lower(hex(randomblob(16))))"
+            )
+
+
+def _project(db, req):
+    _schema(db)
     pid = int(req["project"])
     if pid and not db.execute("SELECT 1 FROM project WHERE id=?", (pid,)).fetchone():
         raise ValueError("项目不存在")
-    if "body" not in req:
-        row = db.execute(
-            "SELECT version,body FROM deck_draft WHERE project=?", (pid,)
-        ).fetchone()
-        return (
-            dict(version=row[0], body=json.loads(row[1]))
-            if row
-            else dict(version=0, body=None)
+    return pid
+
+
+def _png(data):
+    if not isinstance(data, str) or not data.startswith(PNG):
+        raise ValueError("需要 PNG 快照")
+    raw = base64.b64decode(data[len(PNG) :], validate=True)
+    if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("无效 PNG")
+    return "png:" + hashlib.sha256(raw).hexdigest(), raw
+
+
+def _latest(db, pid):
+    row = db.execute(
+        "SELECT version FROM deck_draft WHERE project=?", (pid,)
+    ).fetchone()
+    return row[0] if row else 0
+
+
+def upload(db, req):
+    """Stage immutable images. A failed or stale save cannot remove live references."""
+    pid = _project(db, req)
+    key, raw = _png(req["data"])
+    if key != req["id"]:
+        raise ValueError("图像校验失败")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        latest = _latest(db, pid)
+        if latest != int(req["version"]):
+            raise Conflict(latest)
+        db.execute("DELETE FROM deck_image WHERE staged < strftime('%s','now') - 86400")
+        db.execute(
+            """INSERT INTO deck_image VALUES(?,?,?,strftime('%s','now'))
+          ON CONFLICT(project,id) DO UPDATE SET staged=excluded.staged
+          WHERE deck_image.staged IS NOT NULL""",
+            (pid, key, raw),
         )
+    return dict(id=key)
+
+
+def _expand(db, pid, body):
+    # Read body and blobs in the same snapshot, even during concurrent deletion.
+    images = {}
+    for page in body["pages"]:
+        for field in IMAGE_KEYS:
+            key = page.get(field)
+            if not isinstance(key, str) or not key.startswith("png:"):
+                continue
+            if key not in images:
+                row = db.execute(
+                    "SELECT png FROM deck_image WHERE project=? AND id=?", (pid, key)
+                ).fetchone()
+                if row is None:
+                    raise ValueError("快照资源缺失，请检查工作区备份")
+                images[key] = PNG + base64.b64encode(row[0]).decode("ascii")
+            page[field] = images[key]
+    return list(images)
+
+
+def handle(db, req):
+    pid = _project(db, req)
+    if "body" not in req:
+        with db:
+            if not db.in_transaction:
+                db.execute("BEGIN")
+            row = db.execute(
+                "SELECT version,body FROM deck_draft WHERE project=?", (pid,)
+            ).fetchone()
+            body = json.loads(row[1]) if row else None
+            known = _expand(db, pid, body) if row else []
+            result = dict(version=row[0] if row else 0, body=body)
+            if req.get("resources"):
+                result.update(
+                    known=known,
+                    workspace=db.execute(
+                        "SELECT token FROM deck_workspace WHERE id=1"
+                    ).fetchone()[0],
+                )
+            return result
     body = req["body"]
-    if (
-        not isinstance(body, dict)
-        or not isinstance(body.get("pages"), list)
-        or len(body["pages"]) > 32
-    ):
-        raise ValueError("每份 Deck 最多 32 页")
-    for slide in body["pages"]:
+    version = int(req["version"])
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        latest = _latest(db, pid)
+        if version != latest:
+            raise Conflict(latest)
         if (
-            not isinstance(slide, dict)
-            or not all(
-                isinstance(slide.get(k), str)
-                for k in ("title", "caption", "source", "notes", "img")
+            not isinstance(body, dict)
+            or not isinstance(body.get("pages"), list)
+            or len(body["pages"]) > 32
+        ):
+            raise ValueError("每份 Deck 最多 32 页")
+        compact = dict(body, pages=[])
+        used = set()
+        for page in body["pages"]:
+            if not isinstance(page, dict):
+                raise ValueError("无效快照")
+            slide = page.copy()
+            for field in IMAGE_KEYS:
+                if field not in slide:
+                    continue
+                key = slide[field]
+                if isinstance(key, str) and key.startswith(PNG):
+                    key, raw = _png(key)
+                    db.execute(
+                        "INSERT OR IGNORE INTO deck_image VALUES(?,?,?,NULL)",
+                        (pid, key, raw),
+                    )
+                    slide[field] = key
+                if not isinstance(key, str) or not re.fullmatch(
+                    "png:[0-9a-f]{64}", key
+                ):
+                    raise ValueError("图表快照格式错误")
+                used.add(key)
+            compact["pages"].append(slide)
+        _validate(compact)
+        raw = json.dumps(compact, ensure_ascii=False, allow_nan=False)
+        existing = {
+            key
+            for (key,) in db.execute(
+                "SELECT id FROM deck_image WHERE project=?", (pid,)
             )
-            or not slide["img"].startswith("data:image/png;base64,")
+        }
+        if not used <= existing:
+            raise ValueError("图片尚未上传或已过期，请重新保存")
+        db.executemany(
+            "DELETE FROM deck_image WHERE project=? AND id=?",
+            [(pid, key) for key in existing - used],
+        )
+        db.execute(
+            "UPDATE deck_image SET staged=NULL WHERE project=? AND staged IS NOT NULL",
+            (pid,),
+        )
+        if version == 0:
+            result = db.execute(
+                "INSERT OR IGNORE INTO deck_draft VALUES(?,1,?)", (pid, raw)
+            )
+        else:
+            result = db.execute(
+                "UPDATE deck_draft SET version=version+1,body=? WHERE project=? AND version=?",
+                (raw, pid, version),
+            )
+        if not result.rowcount:
+            raise Conflict(_latest(db, pid))
+    return dict(version=version + 1)
+
+
+def _validate(body):
+    for slide in body["pages"]:
+        if not isinstance(slide, dict) or not all(
+            isinstance(slide.get(k), str)
+            for k in ("title", "caption", "source", "notes", "img")
         ):
             raise ValueError("图表快照格式错误")
-        validate_art(slide)
+        validate_art({k: v for k, v in slide.items() if k != "underlay"})
         if slide.get("native") is not None:
             validate_chart(slide["native"])
         if (
@@ -217,18 +372,3 @@ def handle(db, req):
         )
     ):
         raise ValueError("试算参数错误")
-    version = int(req["version"])
-    raw = json.dumps(body, ensure_ascii=False, allow_nan=False)
-    with db:
-        if version == 0:
-            result = db.execute(
-                "INSERT OR IGNORE INTO deck_draft VALUES(?,1,?)", (pid, raw)
-            )
-        else:
-            result = db.execute(
-                "UPDATE deck_draft SET version=version+1,body=? WHERE project=? AND version=?",
-                (raw, pid, version),
-            )
-        if not result.rowcount:
-            raise ValueError("其他窗口已更新，请先导出本页再刷新")
-    return dict(version=version + 1)

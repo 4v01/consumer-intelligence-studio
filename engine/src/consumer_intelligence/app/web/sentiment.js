@@ -1,9 +1,10 @@
 // Deliberately loaded only when opening the batch wizard.
 export async function startReview(item) {
   const sid = item.id;
-  modal(
-    "情感分析 · 批次 #" + sid,
-    `
+  if (
+    !modal(
+      "情感分析 · 批次 #" + sid,
+      `
  <p>按最新版本处理。有人工记录的行不再送审。混合、无法判断和高风险结果留给你核对。</p>
  <label>这次要评价哪个品牌或产品？<input id="sentTarget" maxlength="100" value="${esc(item.target || "SOINLOVE")}" ${item.target ? "readonly" : ""}></label>
  <p id="sentStats" role="status">正在初筛…</p>
@@ -23,12 +24,74 @@ export async function startReview(item) {
  <p id="sentETA" role="status"></p><small>仅连接本机服务。请确认所选模型没有把请求转发到云端。先跑 1 行估时，再每组最多 10 行保存一次。</small></article>
  <p id="sentTip" role="status"></p>
  <div class="group"><button id="sentBack">回到批次</button><button id="sentAudit">下载判断记录（含原始信息）</button><button id="sentML" hidden>保存初筛结果</button></div>`,
-  );
+    )
+  )
+    return;
+  const badge = document.createElement("button");
+  badge.id = "sentSaveNow";
+  badge.className = "saveStatus";
+  badge.setAttribute("aria-live", "polite");
+  badge.hidden = true;
+  $("caption").after(badge);
+  let dirty = false,
+    saving = false;
+  function indicate() {
+    badge.hidden = !dirty && !saving && !preview?.run;
+    badge.textContent = saving
+      ? "保存中…"
+      : dirty
+        ? "初筛未保存 · 点击保存"
+        : "已保存 · v" + preview?.run;
+    badge.disabled = !dirty || busy;
+    badge.dataset.pending = String(dirty);
+  }
+  function protect(event) {
+    if (!dirty && !saving) return;
+    event.preventDefault();
+    event.returnValue = true;
+  }
+  window.addEventListener("beforeunload", protect);
+  leaveModal = () => {
+    if (saving) {
+      tip.textContent = "正在保存，请稍候";
+      return false;
+    }
+    if (dirty && !confirm("初筛结果尚未保存。离开后需要重新计算，确定离开吗？"))
+      return false;
+    stop = true;
+    badge.remove();
+    window.removeEventListener("beforeunload", protect);
+    return true;
+  };
   const stats = $("sentStats"),
     tip = $("sentTip"),
     target = $("sentTarget");
-  const call = (action, extra = {}) =>
-    api("sentiment", { sid, target: target.value, action, ...extra });
+  const call = async (action, extra = {}) => {
+    const write = ["screen", "merge", "local"].includes(action);
+    if (write) {
+      saving = true;
+      indicate();
+    }
+    try {
+      const result = await api("sentiment", {
+        sid,
+        target: target.value,
+        action,
+        ...extra,
+      });
+      if (write) {
+        dirty = false;
+        preview.run = result.run;
+        $("sentML").hidden = true;
+      }
+      return result;
+    } finally {
+      if (write) {
+        saving = false;
+        indicate();
+      }
+    }
+  };
   let preview,
     servers = [],
     stop = false,
@@ -92,7 +155,9 @@ export async function startReview(item) {
           "% · 宏 F1 " +
           r.macro_f1.toFixed(3)
         : " ｜ 使用原始标签与规则，未加载金标准模型。");
-    $("sentML").hidden = !r || !!preview.run;
+    dirty = !!r && !preview.run && preview.screenable !== false;
+    $("sentML").hidden = !dirty;
+    indicate();
     target.readOnly =
       !!preview.run && !!items.find((i) => i.id === sid)?.target;
   }
@@ -114,6 +179,7 @@ export async function startReview(item) {
       busy = false;
       controls.forEach((c) => (c.disabled = false));
       if (stats.isConnected) {
+        indicate();
         $("sentRun").disabled = !servers.length || !preview?.local;
         $("sentPack").disabled = !preview?.count;
       }
@@ -131,6 +197,7 @@ export async function startReview(item) {
   });
   bind("sentPack", () => requestFile("export"));
   bind("sentAudit", () => requestFile("trace"));
+  badge.onclick = () => $("sentML").click();
   bind("sentML", async () => {
     await call("screen");
     await load();
@@ -189,6 +256,8 @@ export async function startReview(item) {
   });
   target.oninput = () => {
     preview = null;
+    badge.disabled = true;
+    $("sentML").hidden = true;
     $("sentPack").disabled = true;
     $("sentRun").disabled = true;
   };

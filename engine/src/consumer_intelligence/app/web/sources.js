@@ -435,24 +435,23 @@ function renderStudy(d, filters, tab) {
     }
     if (!slide) return alert("当前图表暂无可导出的数据");
     try {
-      const doc = await api("draft", { project });
+      const doc = await deckStore.read(project);
       const body = doc.body || {
         pages: [],
         inputs: [1000, 80, 1000, 100, 180, 70, 70],
       };
-      if (body.pages.length >= 32)
+      if (body.pages.length >= 32) {
+        doc.release?.();
         return alert("草稿已有 32 页，请先移除部分页面");
+      }
       openAssembly(
         [...body.pages, slide],
         async (pages) => {
-          await api("draft", {
-            project,
-            version: doc.version,
-            body: { ...body, pages },
-          });
+          await deckStore.write(doc, { ...body, pages });
+          await deckStore.clear(doc);
           message("已保存到项目 Deck");
         },
-        { project, charts: available, snapshot: (p) => p },
+        { project, doc, inputs: body.inputs, appended: true, charts: available, snapshot: (p) => p },
       );
     } catch (e) {
       alert(e.message);

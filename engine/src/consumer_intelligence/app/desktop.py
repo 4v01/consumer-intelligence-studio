@@ -50,6 +50,7 @@ def run():
                 for path in (
                     "/home.js",
                     "/sentiment.js",
+                    "/draft-store.js",
                     "/volume.js",
                     "/radar.js",
                     "/radar.css",

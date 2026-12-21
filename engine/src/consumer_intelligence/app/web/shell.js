@@ -864,10 +864,22 @@ function openAssembly(pages, save, library = {}) {
     q("#asmCopy").disabled = !p || list.length >= 32;
     q("#asmUndo").disabled = !undo.length;
   }
+  // Keep private edits recoverable without publishing them before explicit Save.
+  const rescue = deckStore.session(library.doc);
+  let editNumber = 0;
   function changed() {
     story();
     dirty = true;
-    status.textContent = "待保存 · 图表为固定快照，备注保留研究信息";
+    const n = ++editNumber;
+    status.textContent = "待保存…";
+    deckStore
+      .mirror(rescue, { pages: list, inputs: library.inputs })
+      .then((ok) => {
+        if (n === editNumber && !busy)
+          status.textContent = ok
+            ? "未保存（本地已暂存）"
+            : "未保存 · 本地暂存不可用";
+      });
   }
   title.oninput = () => {
     list[at].title = title.value;
@@ -944,11 +956,21 @@ function openAssembly(pages, save, library = {}) {
     box.inert = true;
     try {
       if (write) {
+        status.textContent = "保存中…";
         await save(list);
+        dirty = false;
         box.close();
       } else await exportChartPages(list, "Studio-Report.pptx");
     } catch (e) {
       status.textContent = e.message;
+      if (e.latest !== undefined) {
+        busy = false;
+        await deckStore.conflict(
+          rescue,
+          { pages: list, inputs: library.inputs },
+          e,
+        );
+      }
     } finally {
       busy = false;
       box.inert = false;
@@ -970,13 +992,16 @@ function openAssembly(pages, save, library = {}) {
     if (!busy && (!dirty || confirm("放弃本次编辑？"))) box.close();
   };
   function preventLoss(event) {
-    if (dirty || busy) {
+    if ((dirty || busy) && !rescue.discard) {
       event.preventDefault();
       event.returnValue = true;
     }
   }
   window.addEventListener("beforeunload", preventLoss);
   box.onclose = () => {
+    deckStore.clear(rescue);
+    rescue.release?.();
+    if (library.appended) library.doc.release?.();
     window.removeEventListener("beforeunload", preventLoss);
     box.remove();
   };

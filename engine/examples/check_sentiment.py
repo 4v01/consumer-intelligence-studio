@@ -99,6 +99,50 @@ with TemporaryDirectory() as tmp, serve(Path(tmp), 0) as server, HTTPServer(
     p.click("#sentHuman")
     p.wait_for_selector("#quote")
     assert "掉钻" in p.inner_text("#quote")
+    # Trigger the actual screening path with a deterministic synthetic fit.
+    with closing(open_db(folder)) as db:
+        row = dict(
+            source="模拟平台", external_id="blank", content="送礼", sentiment_c=""
+        )
+        feeds.ingest_rows(db, "初筛保护", [row], {k: k for k in row})
+    (folder / "sentiment-gold.csv").touch()
+    with patch(
+        "consumer_intelligence.sentiment_tuning.trained_screen",
+        return_value=(
+            {"sizes": [10, 10, 10], "agreement": 0.8, "macro_f1": 0.7},
+            [(0, 0.9)],
+        ),
+    ):
+        p.reload()
+        p.locator("#list .row").filter(has_text="初筛保护").locator(
+            "button.dark"
+        ).click()
+        p.click("#routeSentiment")
+        p.wait_for_selector("#sentSaveNow:enabled")
+        assert not p.evaluate(
+            "window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"
+        )
+        prompts = []
+
+        def stay(dialog):
+            prompts.append(dialog.message)
+            dialog.dismiss()
+
+        p.on("dialog", stay)
+        p.click("#sentBack")
+        p.keyboard.press("Escape")
+        p.click('#modal [aria-label="关闭"]')
+        p.click("#sentHuman")
+        p.wait_for_selector("#sentHuman:enabled")
+        assert len(prompts) == 4 and p.is_visible("#sentML"), prompts
+        p.click("#sentSaveNow")
+        p.get_by_text("已保存 · v", exact=False).wait_for()
+        p.click("#sentBack")
+        p.wait_for_selector("#routeSentiment")
+        assert len(prompts) == 4
+        assert p.evaluate(
+            "window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"
+        )
     assert not errors, errors
     browser.close()
     for app in (server, fixture):

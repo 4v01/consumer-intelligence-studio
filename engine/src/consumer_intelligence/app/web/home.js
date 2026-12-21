@@ -114,14 +114,26 @@ async function load() {
   render();
   if (page === 3) loadCoverage();
 }
+let leaveModal;
+function allowModalExit() {
+  if (leaveModal && !leaveModal()) return false;
+  leaveModal = null;
+  return true;
+}
+$("modal").addEventListener("cancel", (event) => {
+  if (!allowModalExit()) event.preventDefault();
+});
 function closeModal() {
+  if (!allowModalExit()) return;
   $("modal").close();
 }
 function modal(title, body) {
+  if (!allowModalExit()) return false;
   $("caption").textContent = title;
   $("form").innerHTML = body;
   $("error").textContent = "";
   $("modal").showModal();
+  return true;
 }
 async function demo() {
   const id = await api("upload", { demo: true });
@@ -230,6 +242,7 @@ async function save() {
   detail(id);
 }
 async function detail(id, version) {
+  if (!allowModalExit()) return;
   if (items.find((i) => i.id === id)?.large)
     return (await import("/volume.js")).summary(id);
   const i = items.find((i) => i.id === id),
@@ -571,6 +584,7 @@ const words = {
 };
 async function openReview(sid, run, prior) {
   const q = await api("queue", { sid, run });
+  if (!allowModalExit()) return;
   desk = { ...q, sid, run };
   const pending = q.rows.findIndex((r) => r.verdict === "pending");
   modal(

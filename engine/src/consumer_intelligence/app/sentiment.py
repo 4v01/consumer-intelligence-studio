@@ -402,6 +402,9 @@ def handle(db, folder, req, download, records, validate):
         return dict(
             run=p["run"],
             total=len(p["results"]),
+            screenable=not p["run"] and any(
+                events[-1]["source"] == "LocalEncoder" for events in p["traces"].values()
+            ),
             count=len(p["candidates"]),
             reasons=p["reasons"],
             report=p["report"],

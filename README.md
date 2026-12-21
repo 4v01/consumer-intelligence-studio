@@ -3,7 +3,7 @@
 [![Consumer Intelligence Studio · 从一条评论，追溯到可审计的 Excel 与可编辑的 PPTX](https://raw.githubusercontent.com/4v01/consumer-intelligence-studio/5c67681f38fce3d072cebf6a7cca35be32b62911/docs/assets/social.png)](USER.md)
 
 [![CI](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml/badge.svg)](https://github.com/4v01/consumer-intelligence-studio/actions/workflows/public.yml)
-[![Version](https://img.shields.io/badge/Studio-1.23.1-295863)](engine/pyproject.toml)
+[![Version](https://img.shields.io/badge/Studio-1.23.2-295863)](engine/pyproject.toml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-46637A)
 ![Local First](https://img.shields.io/badge/Local--First-176C59)
 

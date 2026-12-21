@@ -85,6 +85,7 @@ with TemporaryDirectory() as tmp, serve(
     p.click("#asmUndo")
     p.click("#asmBuild")
     p.click("#asmSave")
+    p.locator(".assembly").wait_for(state="detached")
     p.reload()
     p.locator("#tray span").nth(7).wait_for()
     with p.expect_download() as d:
@@ -157,6 +158,7 @@ with TemporaryDirectory() as tmp, serve(
     p.fill("#asmTitle", "季度追踪 · 市场规模与增长来源")
     p.screenshot(path=out / "assembly.png")
     p.click("#asmSave")
+    p.locator(".assembly").wait_for(state="detached")
     p.reload()
     p.locator("#tray span").nth(5).wait_for()
     p.click("#assemble")

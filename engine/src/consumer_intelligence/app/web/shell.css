@@ -2129,3 +2129,17 @@ body.studioHome[data-view="0"] {
   color:#d3e2eb;
 }
 [data-view="0"] #list article p {color:#b9cad5}
+
+.saveChoice {
+  max-width: min(420px, 90vw);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  color: var(--ink, inherit);
+  background: var(--panel, Canvas);
+}
+.saveChoice::backdrop { background: #0c182b85; }
+.saveChoice button { margin: 5px 6px 0 0; }
+button.saveStatus { font-size: 12px; padding: 6px 12px; border-radius: 20px; }
+button.saveStatus[data-pending="true"] { border-color: #c58b40; }
+.studioLab header.spread { flex-wrap: wrap; }

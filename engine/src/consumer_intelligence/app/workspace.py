@@ -413,7 +413,8 @@ class Handler(BaseHTTPRequestHandler):
             ):
                 return self.send({}, status=403)
             size = int(self.headers["Content-Length"])
-            if not 0 < size < (64000000 if path == "/draft" else 24000000):
+            limit = 64000000 if path in ("/draft", "/draft-assets") else 24000000
+            if not 0 < size < limit:
                 raise ValueError("文件过大，建议分批上传")
             req = json.loads(self.rfile.read(size))
             if path == "/searxng":
@@ -495,8 +496,15 @@ class Handler(BaseHTTPRequestHandler):
                             )
                         )
                     return self.send(pulse.compare(db, req))
-                if path == "/draft":
-                    return self.send(drafts.handle(db, req))
+                if path in ("/draft", "/draft-assets"):
+                    action = drafts.upload if path == "/draft-assets" else drafts.handle
+                    try:
+                        return self.send(action(db, req))
+                    except drafts.Conflict as exc:
+                        return self.send(
+                            dict(error=str(exc), code="draft_conflict", latest=exc.latest),
+                            status=409,
+                        )
                 if path == "/monitor":
                     return self.send(
                         dict(
@@ -613,6 +621,7 @@ class Handler(BaseHTTPRequestHandler):
             "/delivery.js",
             "/briefing.js",
             "/shell.js",
+            "/draft-store.js",
             "/sources.js",
         }:
             base = ROOT / "third_party" if ".min." in path else WEB
