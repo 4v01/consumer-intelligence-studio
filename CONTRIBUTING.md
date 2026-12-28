@@ -2,6 +2,8 @@
 
 请先阅读[安全说明](SECURITY.md)。复现问题优先使用 [samples](samples/) 内的合成样本。提交说明请写清数据口径、验证命令及可见变化。新图表请同时覆盖缺失值、零值、样本不足和导出底表。新增依赖请记录上游地址、版本与许可。
 
+开发任务的范围、分级验收和交接见 [Studio 开发工作流](docs/DEVELOPMENT_WORKFLOW.md)。Codex 等仓库 Agent 从 [AGENTS.md](AGENTS.md) 进入。
+
 在仓库根目录检查暂存区，再进入 engine 运行测试。
 
 ```bash
